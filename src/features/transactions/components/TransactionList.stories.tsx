@@ -33,6 +33,7 @@ const transactions: Transaction[] = [
         id: 'transaction-income',
         type: 'INCOME',
         amount: 3250,
+        date: '2026-10-01',
         merchant: 'Payroll',
         categoryId: 'category-salary',
         category: {
@@ -83,8 +84,12 @@ const meta = {
     title: 'Design System/Product/Transactions/Transaction List',
     component: TransactionList,
     tags: ['autodocs'],
+    argTypes: {
+        sectionColorsById: { control: { type: 'object' } },
+    },
     args: {
         transactions,
+        sectionColorsById: { needs: 'secondary', income: 'success' },
         onEdit: fn(),
         onArchive: fn(),
     },
@@ -96,4 +101,21 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const FilteredResults: Story = {
     args: { transactions: transactions.filter((transaction) => transaction.type === 'EXPENSE') },
+}
+export const Empty: Story = { args: { transactions: [] } }
+export const Mobile: Story = {
+    ...Default,
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <TransactionList {...args} />
+        </div>
+    ),
+}
+export const DarkTheme: Story = {
+    ...Default,
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <TransactionList {...args} />
+        </div>
+    ),
 }

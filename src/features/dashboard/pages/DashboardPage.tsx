@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { QueryState } from '@/components/feedback'
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import CategoryBreakdownCard from '@/features/dashboard/components/CategoryBreakdownCard'
@@ -29,6 +29,10 @@ export const DashboardPage = () => {
     const accountsQuery = useAccounts()
     const sectionsQuery = useSections()
     const createTransaction = useCreateTransaction()
+    const sectionColorsById = useMemo(
+        () => Object.fromEntries((sectionsQuery.data ?? []).map(({ id, color }) => [id, color])),
+        [sectionsQuery.data],
+    )
 
     const [isCreateOpen, setCreateOpen] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
@@ -133,7 +137,10 @@ export const DashboardPage = () => {
                             </div>
                         </div>
 
-                        <RecentTransactionsCard transactions={data.recentTransactions} />
+                        <RecentTransactionsCard
+                            transactions={data.recentTransactions}
+                            sectionColorsById={sectionColorsById}
+                        />
                     </div>
                 ) : null}
             </section>

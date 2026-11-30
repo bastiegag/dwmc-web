@@ -328,7 +328,8 @@ test('creates and archives an expense while keeping the account balance synchron
     await expect(page.locator('.text-2xl.font-semibold').filter({ hasText: /925/ })).toBeVisible()
 
     await page.goto('/transactions?month=2026-01')
-    await page.getByRole('button', { name: 'Archive' }).click()
+    await page.getByRole('button', { name: /Actions for transaction/ }).click()
+    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
     await expect(page.getByText('Coffee shop')).not.toBeVisible()
 
@@ -387,8 +388,8 @@ test('keeps the archive confirmation open and reports archive failures', async (
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    const archiveButton = page.getByRole('button', { name: 'Archive' })
-    await archiveButton.click()
+    await page.getByRole('button', { name: /Actions for transaction/ }).click()
+    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
 
     const confirmation = page.getByRole('alertdialog')
     const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
@@ -416,7 +417,8 @@ test('keeps archive confirmation pending and prevents duplicate confirmation', a
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    await page.getByRole('button', { name: 'Archive' }).click()
+    await page.getByRole('button', { name: /Actions for transaction/ }).click()
+    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
     const confirmation = page.getByRole('alertdialog')
     const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
     await confirmButton.click()
@@ -453,7 +455,9 @@ test('creates a transfer and synchronizes both account balances', async ({ page 
     await dialog.getByRole('button', { name: 'Save' }).click()
 
     await expect(
-        page.getByRole('list', { name: 'Transactions' }).getByText('TRANSFER', { exact: true }),
+        page
+            .getByRole('list', { name: 'Transactions', exact: true })
+            .getByText('TRANSFER', { exact: true }),
     ).toBeVisible()
     await page.goto('/accounts')
     await expect(page.locator('.text-2xl.font-semibold').filter({ hasText: /900/ })).toBeVisible()
@@ -470,7 +474,8 @@ test('moves a transaction from May to June through the edit workflow', async ({ 
 
     await page.goto('/transactions?month=2026-05')
     await expect(page.getByText('May expense')).toBeVisible()
-    await page.getByRole('button', { name: 'Edit' }).click()
+    await page.getByRole('button', { name: /Actions for transaction/ }).click()
+    await page.getByRole('menuitem', { name: /Edit transaction/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit transaction' })
     await dialog.getByLabel(/Date/).fill('2026-06-01')
     await dialog.getByRole('button', { name: 'Save' }).click()
@@ -499,8 +504,11 @@ test('keeps long transaction content and the dialog within supported viewports',
             .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
             .toBeLessThanOrEqual(width)
 
-        const transactionList = page.getByRole('list', { name: 'Transactions' })
-        const itemBox = await transactionList.getByRole('listitem').first().boundingBox()
+        await expect(page.getByRole('list', { name: 'Transactions', exact: true })).toBeVisible()
+        const itemBox = await page
+            .getByText(longMerchant)
+            .locator('xpath=ancestor::li[1]')
+            .boundingBox()
         expect(itemBox).not.toBeNull()
         expect(itemBox?.width).toBeLessThanOrEqual(width)
 

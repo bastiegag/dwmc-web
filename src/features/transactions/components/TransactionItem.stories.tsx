@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { TransactionItem } from './TransactionItem'
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 
 const transaction: Transaction = {
     id: 'transaction-groceries',
@@ -35,6 +36,12 @@ const meta = {
     title: 'Design System/Product/Transactions/Transaction Item',
     component: TransactionItem,
     tags: ['autodocs'],
+    argTypes: {
+        sectionColor: {
+            control: { type: 'select' },
+            options: SEMANTIC_COLOR_OPTIONS.map(({ value }) => value),
+        },
+    },
     parameters: {
         layout: 'padded',
         docs: {
@@ -50,9 +57,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Expense: Story = { args: { transaction } }
+export const Expense: Story = { args: { transaction, sectionColor: 'secondary' } }
 export const Income: Story = {
     args: {
+        sectionColor: 'success',
         transaction: withTransaction({
             id: 'transaction-income',
             type: 'INCOME',
@@ -157,3 +165,30 @@ export const MissingOptionalInformation: Story = {
     },
 }
 export const AccountActions: Story = { args: { transaction } }
+export const MissingCategoryContext: Story = {
+    args: {
+        transaction: withTransaction({
+            categoryId: null,
+            category: null,
+        }),
+        sectionColor: 'secondary',
+    },
+}
+
+export const Mobile: Story = {
+    args: { transaction, sectionColor: 'secondary' },
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <TransactionItem {...args} />
+        </div>
+    ),
+}
+
+export const DarkTheme: Story = {
+    args: { transaction, sectionColor: 'secondary' },
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <TransactionItem {...args} />
+        </div>
+    ),
+}

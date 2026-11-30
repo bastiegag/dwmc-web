@@ -5,6 +5,19 @@ import TransactionItem from '@/features/transactions/components/TransactionItem'
 import { createTransaction } from '@/test/fixtures/domain'
 import { formatCurrency } from '@/lib/format-currency'
 
+const openArchiveDialog = async (
+    user: ReturnType<typeof userEvent.setup>,
+    transactionId = 'tx-1',
+) => {
+    await user.click(
+        screen.getByRole('button', { name: `Actions for transaction ${transactionId}` }),
+    )
+    await user.click(
+        await screen.findByRole('menuitem', { name: `Archive transaction ${transactionId}` }),
+    )
+    return screen.getByRole('alertdialog')
+}
+
 describe('TransactionItem', () => {
     it('renders fallback descriptions and transfer account labels', () => {
         const transaction = createTransaction({
@@ -20,7 +33,7 @@ describe('TransactionItem', () => {
         render(<TransactionItem transaction={transaction} onEdit={vi.fn()} onArchive={vi.fn()} />)
 
         expect(screen.getByText('not-a-date')).toBeInTheDocument()
-        expect(screen.getByText('No description')).toBeInTheDocument()
+        expect(screen.getByText('Transfer')).toBeInTheDocument()
         expect(screen.getByText('From → To')).toBeInTheDocument()
     })
 
@@ -32,8 +45,9 @@ describe('TransactionItem', () => {
         render(<TransactionItem transaction={transaction} onEdit={onEdit} onArchive={vi.fn()} />)
 
         expect(screen.getByText('Opening balance')).toBeInTheDocument()
-        expect(screen.getByText('Checking')).toBeInTheDocument()
-        await user.click(screen.getByRole('button', { name: 'Edit transaction tx-1' }))
+        expect(screen.getByText(/Checking/)).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Actions for transaction tx-1' }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Edit transaction tx-1' }))
         expect(onEdit).toHaveBeenCalledWith(transaction)
     })
 
@@ -72,10 +86,12 @@ describe('TransactionItem', () => {
 
         expect(
             screen.getByText(
-                'A very long category name that should remain readable on narrow screens',
+                /A very long category name that should remain readable on narrow screens/,
             ),
         ).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Edit transaction tx-1' })).toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: 'Actions for transaction tx-1' }),
+        ).toBeInTheDocument()
     })
 
     it('requires confirmation before archiving and supports cancel and Escape', async () => {
@@ -85,10 +101,7 @@ describe('TransactionItem', () => {
 
         render(<TransactionItem transaction={transaction} onEdit={vi.fn()} onArchive={onArchive} />)
 
-        const archiveButton = screen.getByRole('button', { name: 'Archive transaction tx-1' })
-        await user.click(archiveButton)
-
-        const dialog = screen.getByRole('alertdialog')
+        const dialog = await openArchiveDialog(user)
         const cancelButton = within(dialog).getByRole('button', { name: 'Cancel' })
 
         await waitFor(() => expect(cancelButton).toHaveFocus())
@@ -96,13 +109,14 @@ describe('TransactionItem', () => {
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
         expect(onArchive).not.toHaveBeenCalled()
 
-        await user.click(archiveButton)
+        const trigger = screen.getByRole('button', { name: 'Actions for transaction tx-1' })
+        await openArchiveDialog(user)
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
         await user.keyboard('{Escape}')
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-        expect(archiveButton).toHaveFocus()
+        expect(trigger).toHaveFocus()
 
-        await user.click(archiveButton)
+        await openArchiveDialog(user)
         const reopenedDialog = screen.getByRole('alertdialog')
         const reopenedCancelButton = within(reopenedDialog).getByRole('button', { name: 'Cancel' })
         const reopenedConfirmButton = within(reopenedDialog).getByRole('button', {
@@ -127,8 +141,7 @@ describe('TransactionItem', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive transaction tx-1' }))
-        const dialog = screen.getByRole('alertdialog')
+        const dialog = await openArchiveDialog(user)
         await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
 
         expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive request failed')
@@ -155,8 +168,7 @@ describe('TransactionItem', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive transaction tx-1' }))
-        const dialog = screen.getByRole('alertdialog')
+        const dialog = await openArchiveDialog(user)
         await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
         await waitFor(() =>
             expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled(),
@@ -189,8 +201,7 @@ describe('TransactionItem', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive transaction tx-1' }))
-        const dialog = screen.getByRole('alertdialog')
+        const dialog = await openArchiveDialog(user)
         await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
         await waitFor(() =>
             expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled(),

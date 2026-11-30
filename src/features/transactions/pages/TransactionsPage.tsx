@@ -62,6 +62,10 @@ export const TransactionsPage = () => {
 
     const accounts = accountsQuery.data ?? []
     const sections = sectionsQuery.data ?? []
+    const sectionColorsById = useMemo(
+        () => Object.fromEntries((sectionsQuery.data ?? []).map(({ id, color }) => [id, color])),
+        [sectionsQuery.data],
+    )
 
     const transactions = transactionsQuery.data?.data ?? []
     const pagination = transactionsQuery.data?.meta
@@ -230,6 +234,7 @@ export const TransactionsPage = () => {
                     transactions={transactions}
                     onEdit={openEdit}
                     onArchive={handleArchive}
+                    sectionColorsById={sectionColorsById}
                 />
             ) : null}
 

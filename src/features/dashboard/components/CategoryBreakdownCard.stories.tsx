@@ -65,3 +65,38 @@ export const LongCategoryName: Story = {
         ],
     },
 }
+
+export const InvalidProgressAndFallbacks: Story = {
+    args: {
+        title: 'Top expense categories',
+        items: [
+            {
+                categoryId: 'category-unknown',
+                name: 'Other',
+                icon: 'not-a-finance-icon',
+                section: { id: 'section-unknown', name: 'Other', color: 'not-a-semantic-color' },
+                total: 123456789.99,
+                transactionCount: 2,
+                percentage: 140,
+            },
+        ],
+    },
+}
+
+export const Mobile: Story = {
+    args: { title: 'Top expense categories', items: categories },
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <CategoryBreakdownCard {...args} />
+        </div>
+    ),
+}
+
+export const DarkTheme: Story = {
+    args: { title: 'Top expense categories', items: categories },
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <CategoryBreakdownCard {...args} />
+        </div>
+    ),
+}
