@@ -1,5 +1,6 @@
-import SummaryCard from './SummaryCard'
+import { Card } from '@/components/ui'
 import type { MonthlySummary } from '@/features/dashboard/types/summary.types'
+import { SummaryCard } from './SummaryCard'
 
 type SummaryCardsProps = {
     totals: MonthlySummary['totals']
@@ -8,15 +9,21 @@ type SummaryCardsProps = {
 export const SummaryCards = ({ totals }: SummaryCardsProps) => {
     const { incomeTotal, expenseTotal, netTotal, transactionCount } = totals
 
-    const netSubtitle = netTotal < 0 ? `Net loss` : netTotal > 0 ? `Net income` : `Break-even`
-
     return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <SummaryCard label="Income" value={incomeTotal} />
-            <SummaryCard label="Expenses" value={expenseTotal} />
-            <SummaryCard label="Net" value={netTotal} subtitle={netSubtitle} />
-            <SummaryCard label="Transactions" value={String(transactionCount)} />
-        </div>
+        <Card className="shadow-none">
+            <dl
+                aria-label="Monthly totals"
+                className="grid grid-cols-3 gap-1 rounded-lg bg-muted px-2 py-3 sm:gap-3 sm:px-4 sm:py-4"
+            >
+                <SummaryCard label="Income" value={incomeTotal} />
+                <SummaryCard label="Expenses" value={expenseTotal} />
+                <SummaryCard label="Net balance" value={netTotal} />
+            </dl>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+                {transactionCount} {transactionCount === 1 ? 'transaction' : 'transactions'} this
+                month
+            </p>
+        </Card>
     )
 }
 

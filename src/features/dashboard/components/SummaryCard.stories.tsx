@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import { SummaryCard } from './SummaryCard'
 
 const meta = {
@@ -10,8 +10,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'A compact dashboard metric card. Use a concise label, a formatted currency value, and optional supporting context.',
+                    'A centered dashboard metric display used within the monthly summary. Values are formatted as CAD currency.',
             },
+        },
+        viewport: {
+            defaultViewport: 'smallMobile',
         },
     },
 } satisfies Meta<typeof SummaryCard>
@@ -19,20 +22,24 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+const SingleMetric = (args: ComponentProps<typeof SummaryCard>) => (
+    <dl aria-label="Dashboard metric" className="rounded-lg bg-muted p-4">
+        <SummaryCard {...args} />
+    </dl>
+)
+
 export const Income: Story = {
     args: {
         label: 'Income',
         value: 3200,
-        subtitle: 'This month',
-        icon: <ArrowUpRight className="size-4 text-success" aria-hidden="true" />,
     },
+    render: (args) => <SingleMetric {...args} />,
 }
 
 export const Spending: Story = {
     args: {
         label: 'Spending',
         value: 1280,
-        subtitle: 'Across 12 transactions',
-        icon: <ArrowDownRight className="size-4 text-destructive" aria-hidden="true" />,
     },
+    render: (args) => <SingleMetric {...args} />,
 }

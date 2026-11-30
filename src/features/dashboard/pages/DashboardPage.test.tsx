@@ -37,15 +37,13 @@ describe('DashboardPage', () => {
 
     it('shows summary cards when data is present', async () => {
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
-        expect(
-            await screen.findByRole('heading', { name: /income/i, level: 2 }),
-        ).toBeInTheDocument()
-        expect(screen.getByRole('heading', { name: /expenses/i, level: 2 })).toBeInTheDocument()
-        expect(screen.getByRole('heading', { name: /net/i, level: 2 })).toBeInTheDocument()
+        expect(await screen.findByText('Income')).toBeInTheDocument()
+        expect(screen.getByText('Expenses')).toBeInTheDocument()
+        expect(screen.getByText('Net balance')).toBeInTheDocument()
         expect(screen.getAllByText(/5.*000,00/)).toHaveLength(2)
         expect(screen.getByText(/3.*200,00/)).toBeInTheDocument()
         expect(screen.getByText(/1.*800,00/)).toBeInTheDocument()
-        expect(screen.getByText('23')).toBeInTheDocument()
+        expect(screen.getByText('23 transactions this month')).toBeInTheDocument()
         expect(screen.getByText('Groceries')).toBeInTheDocument()
         expect(screen.getByText('Grocery Store')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: /view all transactions/i })).toHaveAttribute(
@@ -60,7 +58,7 @@ describe('DashboardPage', () => {
         expect(
             await screen.findByRole('heading', { name: /no activity this month/i }),
         ).toBeInTheDocument()
-        expect(screen.queryByRole('heading', { name: /income/i, level: 2 })).not.toBeInTheDocument()
+        expect(screen.queryByText('Income')).not.toBeInTheDocument()
     })
 
     it('shows an error state when the summary request fails and retries successfully', async () => {
@@ -79,9 +77,7 @@ describe('DashboardPage', () => {
         expect(await screen.findByText('Summary unavailable')).toBeInTheDocument()
         server.resetHandlers()
         await user.click(screen.getByRole('button', { name: 'Retry' }))
-        expect(
-            await screen.findByRole('heading', { name: /income/i, level: 2 }),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Income')).toBeInTheDocument()
     })
 
     it('announces transaction option loading inside the open transaction dialog', async () => {
@@ -157,7 +153,7 @@ describe('DashboardPage', () => {
             { initialEntries: ['/dashboard?month=2026-06'] },
         )
 
-        expect(await screen.findByText('23')).toBeInTheDocument()
+        expect(await screen.findByText('23 transactions this month')).toBeInTheDocument()
 
         server.use(
             http.get('http://localhost:8787/summary/monthly*', () =>
@@ -170,8 +166,8 @@ describe('DashboardPage', () => {
         await user.click(screen.getByRole('button', { name: 'Refresh dashboard summary' }))
 
         expect(await screen.findByText('Summary unavailable')).toBeInTheDocument()
-        expect(screen.getByRole('heading', { name: /income/i, level: 2 })).toBeInTheDocument()
-        expect(screen.getByText('23')).toBeInTheDocument()
+        expect(screen.getByText('Income')).toBeInTheDocument()
+        expect(screen.getByText('23 transactions this month')).toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent(/summary refresh failed/i)
     })
 
@@ -185,10 +181,10 @@ describe('DashboardPage', () => {
             '2026-06',
         )
 
-        await screen.findByRole('heading', { name: /income/i, level: 2 })
+        await screen.findByText('Income')
         await user.click(screen.getByRole('button', { name: 'Go to next month' }))
 
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard?month=2026-07')
-        expect(await screen.findByText('23')).toBeInTheDocument()
+        expect(await screen.findByText('23 transactions this month')).toBeInTheDocument()
     })
 })
