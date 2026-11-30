@@ -20,7 +20,9 @@ type TransactionFormProps = {
     sections: SectionWithCategories[]
     initialValues?: TransactionFormValues
     isPending?: boolean
+    isArchivePending?: boolean
     errorMessage?: string | null
+    onArchive?: () => void
     onSubmit: (values: TransactionFormValues) => Promise<void> | void
 }
 
@@ -29,7 +31,9 @@ export const TransactionForm = ({
     sections,
     initialValues,
     isPending = false,
+    isArchivePending = false,
     errorMessage,
+    onArchive,
     onSubmit,
 }: TransactionFormProps) => {
     const {
@@ -307,6 +311,23 @@ export const TransactionForm = ({
             >
                 Save
             </Button>
+
+            {onArchive ? (
+                <div className="border-t border-border/60 pt-4">
+                    <Button
+                        type="button"
+                        color="destructive"
+                        variant="outlined"
+                        className="w-full"
+                        disabled={isPending || isSubmitting || isArchivePending}
+                        isLoading={isArchivePending}
+                        loadingText="Archiving..."
+                        onClick={onArchive}
+                    >
+                        Archive transaction
+                    </Button>
+                </div>
+            ) : null}
         </form>
     )
 }

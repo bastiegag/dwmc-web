@@ -136,7 +136,7 @@ test('authenticated users can create an account and record an expense', async ({
     await expect(page.getByText('Daily Checking')).toBeVisible()
     await expect(
         page
-            .locator('.text-2xl.font-semibold')
+            .locator('.text-3xl.font-semibold')
             .filter({ hasText: /1,250\.00|1\s*250,00|1\s*250\.00/ }),
     ).toBeVisible()
 
@@ -158,7 +158,7 @@ test('authenticated users can create an account and record an expense', async ({
     await page.goto('/accounts')
     await expect(
         page
-            .locator('.text-2xl.font-semibold')
+            .locator('.text-3xl.font-semibold')
             .filter({ hasText: /1,175\.00|1\s*175,00|1\s*175\.00/ }),
     ).toBeVisible()
 })

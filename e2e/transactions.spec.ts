@@ -325,11 +325,14 @@ test('creates and archives an expense while keeping the account balance synchron
     await expect(page.getByText('Coffee shop')).toBeVisible()
 
     await page.goto('/accounts')
-    await expect(page.locator('.text-2xl.font-semibold').filter({ hasText: /925/ })).toBeVisible()
+    await expect(page.locator('.text-3xl.font-semibold').filter({ hasText: /925/ })).toBeVisible()
 
     await page.goto('/transactions?month=2026-01')
-    await page.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
+    await page.getByRole('button', { name: /Coffee shop/ }).click()
+    await page
+        .getByRole('dialog', { name: 'Edit transaction' })
+        .getByRole('button', { name: 'Archive transaction' })
+        .click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
     await expect(page.getByText('Coffee shop')).not.toBeVisible()
 
@@ -338,7 +341,7 @@ test('creates and archives an expense while keeping the account balance synchron
 
     await page.goto('/accounts')
     await expect(
-        page.locator('.text-2xl.font-semibold').filter({ hasText: /1,000|1\s*000/ }),
+        page.locator('.text-3xl.font-semibold').filter({ hasText: /1,000|1\s*000/ }),
     ).toBeVisible()
 })
 
@@ -388,8 +391,14 @@ test('keeps the archive confirmation open and reports archive failures', async (
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    await page.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
+    await page
+        .getByRole('button', { name: /transaction/ })
+        .first()
+        .click()
+    await page
+        .getByRole('dialog', { name: 'Edit transaction' })
+        .getByRole('button', { name: 'Archive transaction' })
+        .click()
 
     const confirmation = page.getByRole('alertdialog')
     const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
@@ -417,8 +426,14 @@ test('keeps archive confirmation pending and prevents duplicate confirmation', a
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    await page.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
+    await page
+        .getByRole('button', { name: /transaction/ })
+        .first()
+        .click()
+    await page
+        .getByRole('dialog', { name: 'Edit transaction' })
+        .getByRole('button', { name: 'Archive transaction' })
+        .click()
     const confirmation = page.getByRole('alertdialog')
     const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
     await confirmButton.click()
@@ -460,8 +475,8 @@ test('creates a transfer and synchronizes both account balances', async ({ page 
             .getByText('TRANSFER', { exact: true }),
     ).toBeVisible()
     await page.goto('/accounts')
-    await expect(page.locator('.text-2xl.font-semibold').filter({ hasText: /900/ })).toBeVisible()
-    await expect(page.locator('.text-2xl.font-semibold').filter({ hasText: /600/ })).toBeVisible()
+    await expect(page.locator('.text-3xl.font-semibold').filter({ hasText: /900/ })).toBeVisible()
+    await expect(page.locator('.text-3xl.font-semibold').filter({ hasText: /600/ })).toBeVisible()
 })
 
 test('moves a transaction from May to June through the edit workflow', async ({ page }) => {
@@ -474,8 +489,7 @@ test('moves a transaction from May to June through the edit workflow', async ({ 
 
     await page.goto('/transactions?month=2026-05')
     await expect(page.getByText('May expense')).toBeVisible()
-    await page.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Edit transaction/ }).click()
+    await page.getByRole('button', { name: /May expense/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit transaction' })
     await dialog.getByLabel(/Date/).fill('2026-06-01')
     await dialog.getByRole('button', { name: 'Save' }).click()

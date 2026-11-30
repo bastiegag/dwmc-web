@@ -25,7 +25,6 @@ describe('TransactionList', () => {
                     }),
                 ]}
                 onEdit={vi.fn()}
-                onArchive={vi.fn()}
             />,
         )
 

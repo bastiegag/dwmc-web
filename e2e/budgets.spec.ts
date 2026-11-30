@@ -369,8 +369,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/transactions?month=2026-06')
     await expect(page.getByText('June groceries')).toBeVisible()
     const juneTransaction = page.getByText('June groceries').locator('xpath=ancestor::li[1]')
-    await juneTransaction.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Edit transaction/ }).click()
+    await juneTransaction.getByRole('button', { name: /June groceries/ }).click()
     const editDialog = page.getByRole('dialog', { name: 'Edit transaction' })
     await editDialog.getByLabel('Date').fill('2026-07-01')
     await editDialog.getByRole('button', { name: 'Save' }).click()
@@ -397,8 +396,11 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     const archivedTransaction = page
         .getByText('Archived groceries')
         .locator('xpath=ancestor::li[1]')
-    await archivedTransaction.getByRole('button', { name: /Actions for transaction/ }).click()
-    await page.getByRole('menuitem', { name: /Archive transaction/ }).click()
+    await archivedTransaction.getByRole('button', { name: /Archived groceries/ }).click()
+    await page
+        .getByRole('dialog', { name: 'Edit transaction' })
+        .getByRole('button', { name: 'Archive transaction' })
+        .click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
     await expect(page.getByText('Archived groceries')).not.toBeVisible()
 

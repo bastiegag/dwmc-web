@@ -91,7 +91,6 @@ const meta = {
         transactions,
         sectionColorsById: { needs: 'secondary', income: 'success' },
         onEdit: fn(),
-        onArchive: fn(),
     },
 } satisfies Meta<typeof TransactionList>
 

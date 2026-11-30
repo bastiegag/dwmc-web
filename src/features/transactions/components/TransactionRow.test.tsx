@@ -39,7 +39,8 @@ describe('TransactionRow', () => {
         expect(
             screen.getByText(
                 (_, element) =>
-                    element?.tagName === 'P' && element.textContent === formatCurrency(-125.75),
+                    element?.children.length === 0 &&
+                    element.textContent === formatCurrency(-125.75),
             ),
         ).toBeInTheDocument()
         expect(screen.queryByText('Nov 6, 2026')).not.toBeInTheDocument()

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import { render, screen, within } from '@/test/utils/render'
 import { RecentTransactionsCard } from './RecentTransactionsCard'
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
@@ -41,11 +42,14 @@ const transactions: SummaryRecentTransaction[] = [
 ]
 
 describe('RecentTransactionsCard', () => {
-    it('renders shared rows, category context, formatted amounts, and selected-month navigation', () => {
+    it('renders clickable shared rows and selected-month navigation', async () => {
+        const user = userEvent.setup()
+        const onEdit = vi.fn()
         render(
             <RecentTransactionsCard
                 transactions={transactions}
                 sectionColorsById={{ needs: 'secondary', income: 'success' }}
+                onEdit={onEdit}
             />,
             { initialEntries: ['/dashboard?month=2026-06'] },
         )
@@ -62,6 +66,8 @@ describe('RecentTransactionsCard', () => {
             'href',
             '/transactions?month=2026-06',
         )
+        await user.click(screen.getByRole('button', { name: /Grocery Store/ }))
+        expect(onEdit).toHaveBeenCalledWith('expense')
     })
 
     it('uses a neutral badge and fallback context when category data is unavailable', () => {
@@ -71,14 +77,14 @@ describe('RecentTransactionsCard', () => {
             categoryId: 'missing-category',
         }
 
-        render(<RecentTransactionsCard transactions={[missingCategory]} />)
+        render(<RecentTransactionsCard transactions={[missingCategory]} onEdit={vi.fn()} />)
 
         expect(screen.getByText(/Category unavailable/)).toBeInTheDocument()
         expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass('bg-muted')
     })
 
     it('keeps the card and navigation for an empty recent list', () => {
-        render(<RecentTransactionsCard transactions={[]} />, {
+        render(<RecentTransactionsCard transactions={[]} onEdit={vi.fn()} />, {
             initialEntries: ['/dashboard?month=2026-06'],
         })
 

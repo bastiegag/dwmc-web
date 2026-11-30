@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { fn, userEvent, within } from 'storybook/test'
 import { Button } from '@/components/ui'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 import { TransactionOptionsState } from './TransactionOptionsState'
@@ -97,7 +97,54 @@ type Story = StoryObj<typeof meta>
 
 export const Create: Story = { args: { initialValues: createValues } }
 export const Edit: Story = {
-    args: { mode: 'edit', initialValues },
+    args: { mode: 'edit', initialValues, onArchive: fn() },
+}
+export const ArchiveConfirmation: Story = {
+    args: { mode: 'edit', initialValues, onArchive: fn() },
+    play: async () => {
+        await userEvent.click(
+            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+        )
+        await within(document.body).findByRole('alertdialog', {
+            name: 'Archive transaction?',
+        })
+    },
+}
+export const ArchiveError: Story = {
+    args: {
+        mode: 'edit',
+        initialValues,
+        onArchive: async () => {
+            throw new Error('Archive unavailable.')
+        },
+    },
+    play: async () => {
+        await userEvent.click(
+            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+        )
+        const confirmation = within(document.body).getByRole('alertdialog', {
+            name: 'Archive transaction?',
+        })
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
+        await within(confirmation).findByRole('alert')
+    },
+}
+export const PendingArchive: Story = {
+    args: {
+        mode: 'edit',
+        initialValues,
+        onArchive: () => new Promise<void>(() => {}),
+    },
+    play: async () => {
+        await userEvent.click(
+            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+        )
+        const confirmation = within(document.body).getByRole('alertdialog', {
+            name: 'Archive transaction?',
+        })
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
+        await within(confirmation).findByRole('button', { name: 'Archiving...' })
+    },
 }
 export const Pending: Story = {
     args: { isPending: true, initialValues },

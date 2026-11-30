@@ -7,6 +7,7 @@ import { render, renderMonthAwareNavigation } from '@/test/utils/render'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { MonthNavigator } from '@/shared/month'
 import { server } from '@/test/mocks/server'
+import { createTransaction } from '@/test/fixtures/domain'
 import { dashboardQueryKeys } from '@/features/dashboard/hooks/use-monthly-summary'
 import { PrimaryActionButton } from '@/shared/primary-action'
 
@@ -186,5 +187,69 @@ describe('DashboardPage', () => {
 
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard?month=2026-07')
         expect(await screen.findByText('23 transactions this month')).toBeInTheDocument()
+    })
+
+    it('loads the complete transaction before opening its dashboard edit form', async () => {
+        const user = userEvent.setup()
+        let releaseDetail: (() => void) | undefined
+        let requestCount = 0
+        const detailWait = new Promise<void>((resolve) => {
+            releaseDetail = resolve
+        })
+        server.use(
+            http.get('http://localhost:8787/transactions/tx1', async () => {
+                requestCount += 1
+                await detailWait
+                return HttpResponse.json({
+                    data: createTransaction({
+                        id: 'tx1',
+                        merchant: 'Complete transaction detail',
+                        note: 'Full note',
+                    }),
+                })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+        await user.click(await screen.findByRole('button', { name: /Grocery Store/ }))
+
+        expect(await screen.findByText('Loading transaction details')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Merchant (optional)')).not.toBeInTheDocument()
+        expect(requestCount).toBe(1)
+
+        releaseDetail?.()
+        expect(await screen.findByLabelText('Merchant (optional)')).toHaveValue(
+            'Complete transaction detail',
+        )
+        expect(screen.getByLabelText('Note (optional)')).toHaveValue('Full note')
+    })
+
+    it('provides a retry path when dashboard transaction details fail to load', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions/tx1', () => {
+                requestCount += 1
+                if (requestCount === 1) {
+                    return HttpResponse.json(
+                        { error: { message: 'Transaction details unavailable' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({
+                    data: createTransaction({ id: 'tx1', merchant: 'Loaded after retry' }),
+                })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+        await user.click(await screen.findByRole('button', { name: /Grocery Store/ }))
+
+        expect(await screen.findByText('Transaction details unavailable')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Retry' }))
+        expect(await screen.findByLabelText('Merchant (optional)')).toHaveValue(
+            'Loaded after retry',
+        )
+        expect(requestCount).toBe(2)
     })
 })

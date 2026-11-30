@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { TransactionIconBadge } from './TransactionIconBadge'
 import type { TransactionType } from '@/features/transactions/types/transaction.types'
 import { formatCurrency } from '@/lib/format-currency'
@@ -18,7 +17,7 @@ type Props = {
     sectionColor?: string | null
     showDate?: boolean
     badgeSize?: 'sm' | 'md'
-    actions?: ReactNode
+    onSelect?: () => void
 }
 
 export const TransactionRow = ({
@@ -31,23 +30,25 @@ export const TransactionRow = ({
     sectionColor,
     showDate = true,
     badgeSize = 'md',
-    actions,
+    onSelect,
 }: Props) => {
     const dateKey = getTransactionDateKey(date)
     const dateTime = isValidDateOnly(dateKey) ? dateKey : undefined
 
-    return (
-        <div className="flex min-w-0 items-center gap-3">
+    const content = (
+        <span className="flex min-w-0 items-center gap-3">
             <TransactionIconBadge
                 type={type}
                 categoryIcon={categoryIcon}
                 sectionColor={sectionColor}
                 size={badgeSize}
             />
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm font-medium leading-snug">{description}</p>
-                    <p className="break-words text-xs text-muted-foreground">
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm font-medium leading-snug">
+                        {description}
+                    </span>
+                    <span className="block break-words text-xs text-muted-foreground">
                         <span className="font-semibold tracking-wide">{type}</span>
                         {secondaryText ? (
                             <>
@@ -55,20 +56,31 @@ export const TransactionRow = ({
                                 <span>{secondaryText}</span>
                             </>
                         ) : null}
-                    </p>
-                </div>
-                <div className="min-w-0 max-w-[42%] shrink-0 text-right">
-                    <p className="break-all text-sm font-semibold leading-snug tabular-nums">
+                    </span>
+                </span>
+                <span className="min-w-0 max-w-[42%] shrink-0 text-right">
+                    <span className="block break-all text-sm font-semibold leading-snug tabular-nums">
                         {formatCurrency(amount)}
-                    </p>
+                    </span>
                     {showDate ? (
                         <time dateTime={dateTime} className="text-xs text-muted-foreground">
                             {formatTransactionDate(date)}
                         </time>
                     ) : null}
-                </div>
-            </div>
-            {actions}
-        </div>
+                </span>
+            </span>
+        </span>
+    )
+
+    return onSelect ? (
+        <button
+            type="button"
+            className="min-h-11 w-full rounded-md text-left transition-colors hover:bg-accent/50 active:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            onClick={onSelect}
+        >
+            {content}
+        </button>
+    ) : (
+        content
     )
 }

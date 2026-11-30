@@ -10,14 +10,12 @@ import {
 type TransactionListProps = {
     transactions: Transaction[]
     onEdit: (t: Transaction) => void
-    onArchive: (t: Transaction) => Promise<void> | void
     sectionColorsById?: Readonly<Record<string, string>>
 }
 
 export const TransactionList = ({
     transactions,
     onEdit,
-    onArchive,
     sectionColorsById = {},
 }: TransactionListProps) => {
     const listId = useId()
@@ -68,7 +66,6 @@ export const TransactionList = ({
                                             <TransactionItem
                                                 transaction={transaction}
                                                 onEdit={onEdit}
-                                                onArchive={onArchive}
                                                 sectionColor={
                                                     transaction.category
                                                         ? sectionColorsById[

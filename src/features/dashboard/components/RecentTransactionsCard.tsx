@@ -6,6 +6,7 @@ import { TransactionRow } from '@/features/transactions/components/TransactionRo
 type Props = {
     transactions: SummaryRecentTransaction[]
     sectionColorsById?: Readonly<Record<string, string>>
+    onEdit: (transactionId: string) => void
 }
 
 const getSecondaryText = (transaction: SummaryRecentTransaction): string => {
@@ -23,7 +24,7 @@ const getSecondaryText = (transaction: SummaryRecentTransaction): string => {
     return transaction.account?.name ? `${category} · ${transaction.account.name}` : category
 }
 
-export const RecentTransactionsCard = ({ transactions, sectionColorsById = {} }: Props) => {
+export const RecentTransactionsCard = ({ transactions, sectionColorsById = {}, onEdit }: Props) => {
     const { month } = useSelectedMonth()
 
     return (
@@ -58,6 +59,7 @@ export const RecentTransactionsCard = ({ transactions, sectionColorsById = {} }:
                                     t.category ? sectionColorsById[t.category.sectionId] : undefined
                                 }
                                 badgeSize="sm"
+                                onSelect={() => onEdit(t.id)}
                             />
                         </li>
                     ))}

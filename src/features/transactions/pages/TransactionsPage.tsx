@@ -123,7 +123,10 @@ export const TransactionsPage = () => {
         }
     }
 
-    const handleArchive = (t: Transaction) => deleteMutation.mutateAsync(t.id)
+    const handleArchive = () => {
+        if (!activeTransaction) return
+        return deleteMutation.mutateAsync(activeTransaction.id)
+    }
 
     const dialogInitialValues = useMemo<TransactionFormValues | undefined>(() => {
         if (activeTransaction) {
@@ -233,7 +236,6 @@ export const TransactionsPage = () => {
                 <TransactionList
                     transactions={transactions}
                     onEdit={openEdit}
-                    onArchive={handleArchive}
                     sectionColorsById={sectionColorsById}
                 />
             ) : null}
@@ -255,9 +257,11 @@ export const TransactionsPage = () => {
                 optionsState={transactionOptionsState}
                 initialValues={dialogInitialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
+                isArchivePending={deleteMutation.isPending}
                 errorMessage={formError}
                 onOpenChange={handleDialogOpenChange}
                 onSubmit={handleSubmit}
+                onArchive={activeTransaction ? handleArchive : undefined}
             />
         </section>
     )

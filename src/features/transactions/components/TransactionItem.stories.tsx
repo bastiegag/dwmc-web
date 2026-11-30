@@ -47,11 +47,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'A transaction summary with its type, date, amount, description, account, category, and archive/edit actions.',
+                    'Select the full transaction row to open its edit dialog. The circular badge keeps the transaction category color and icon.',
             },
         },
     },
-    args: { onEdit: fn(), onArchive: fn() },
+    args: { onEdit: fn() },
 } satisfies Meta<typeof TransactionItem>
 
 export default meta
@@ -164,7 +164,7 @@ export const MissingOptionalInformation: Story = {
         }),
     },
 }
-export const AccountActions: Story = { args: { transaction } }
+export const ClickToEdit: Story = { args: { transaction, onEdit: fn() } }
 export const MissingCategoryContext: Story = {
     args: {
         transaction: withTransaction({

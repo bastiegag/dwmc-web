@@ -22,7 +22,9 @@ type AccountFormProps = {
     initialValues?: AccountFormValues
     submitLabel: string
     isPending?: boolean
+    isArchivePending?: boolean
     errorMessage?: string | null
+    onArchive?: () => Promise<void> | void
     onSubmit: (values: AccountFormValues) => Promise<void> | void
 }
 
@@ -49,7 +51,9 @@ export const AccountForm = ({
     initialValues,
     submitLabel,
     isPending = false,
+    isArchivePending = false,
     errorMessage,
+    onArchive,
     onSubmit,
 }: AccountFormProps) => {
     const {
@@ -208,6 +212,23 @@ export const AccountForm = ({
             >
                 {submitLabel}
             </Button>
+
+            {onArchive ? (
+                <div className="border-t border-border/60 pt-4">
+                    <Button
+                        type="button"
+                        color="destructive"
+                        variant="outlined"
+                        className="w-full"
+                        disabled={isPending || isSubmitting || isArchivePending}
+                        isLoading={isArchivePending}
+                        loadingText="Archiving..."
+                        onClick={onArchive}
+                    >
+                        Archive account
+                    </Button>
+                </div>
+            ) : null}
         </form>
     )
 }
