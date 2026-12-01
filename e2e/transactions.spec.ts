@@ -220,11 +220,29 @@ const setupTransactionApi = async (
 
         const url = new URL(route.request().url())
         const month = url.searchParams.get('month')
-        const data = transactions
-            .filter(
-                (transaction) =>
-                    !transaction.isArchived && (!month || monthOf(transaction.date) === month),
-            )
+        const startDate = url.searchParams.get('startDate')
+        const endDate = url.searchParams.get('endDate')
+        const search = url.searchParams.get('search')
+        const type = url.searchParams.get('type')
+        const accountId = url.searchParams.get('accountId')
+        const categoryId = url.searchParams.get('categoryId')
+        const pageNumber = Number(url.searchParams.get('page') ?? 1)
+        const pageSize = Number(url.searchParams.get('pageSize') ?? 25)
+        const filteredTransactions = transactions.filter(
+            (transaction) =>
+                !transaction.isArchived &&
+                (!month || monthOf(transaction.date) === month) &&
+                (!startDate || transaction.date >= startDate) &&
+                (!endDate || transaction.date <= endDate) &&
+                (!search ||
+                    transaction.merchant?.includes(search) ||
+                    transaction.note?.includes(search)) &&
+                (!type || transaction.type === type) &&
+                (!accountId || transaction.accountId === accountId) &&
+                (!categoryId || transaction.categoryId === categoryId),
+        )
+        const data = filteredTransactions
+            .slice((pageNumber - 1) * pageSize, pageNumber * pageSize)
             .map((transaction) => {
                 const account = accounts.find(({ id }) => id === transaction.accountId)
                 return account
@@ -245,10 +263,10 @@ const setupTransactionApi = async (
             body: JSON.stringify({
                 data,
                 meta: {
-                    page: 1,
-                    pageSize: 25,
-                    total: data.length,
-                    totalPages: data.length ? 1 : 0,
+                    page: pageNumber,
+                    pageSize,
+                    total: filteredTransactions.length,
+                    totalPages: Math.ceil(filteredTransactions.length / pageSize),
                 },
             }),
         })
@@ -302,6 +320,78 @@ const chooseOption = async (page: Page, label: string, option: string) => {
     await page.getByRole('combobox', { name: label }).click()
     await page.getByRole('option', { name: option, exact: true }).click()
 }
+
+test('applies a weekly period and transaction filters together without draft requests', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 10, 30, 12) })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page, [
+        createTransaction('inside-match', {
+            date: '2026-11-25',
+            merchant: 'coffee shop',
+        }),
+        createTransaction('inside-other', {
+            date: '2026-11-26',
+            merchant: 'fuel',
+        }),
+        createTransaction('outside-match', {
+            date: '2026-11-30',
+            merchant: 'coffee shop',
+        }),
+    ])
+    const transactionRequests: URL[] = []
+    page.on('request', (request) => {
+        const url = new URL(request.url())
+        if (request.method() === 'GET' && url.pathname.endsWith('/api/v1/transactions')) {
+            transactionRequests.push(url)
+        }
+    })
+    await login(page)
+
+    await page.goto('/transactions?period=weekly&week=2026-11-23')
+    await expect(page.getByText('coffee shop')).toBeVisible()
+    await expect(page.getByText('fuel')).toBeVisible()
+    expect(transactionRequests).toHaveLength(1)
+
+    await page.getByRole('button', { name: 'Choose period: Nov 23 – Nov 29, 2026' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Period & Filters' })
+    await dialog.getByRole('tab', { name: 'Filters' }).click()
+    await chooseOption(page, 'Type', 'Expense')
+    await dialog.getByLabel('Search').fill('coffee')
+
+    expect(transactionRequests).toHaveLength(1)
+    await dialog.getByRole('button', { name: 'Apply' }).click()
+
+    await expect(page).toHaveURL(
+        '/transactions?period=weekly&week=2026-11-23&search=coffee&type=EXPENSE',
+    )
+    await expect(page.getByText('coffee shop')).toBeVisible()
+    await expect(page.getByText('fuel')).not.toBeVisible()
+    await expect(page.getByText('1 transaction')).toBeVisible()
+    expect(transactionRequests).toHaveLength(2)
+    expect(transactionRequests[1]?.searchParams.get('startDate')).toBe('2026-11-23')
+    expect(transactionRequests[1]?.searchParams.get('endDate')).toBe('2026-11-29')
+    expect(transactionRequests[1]?.searchParams.get('search')).toBe('coffee')
+    expect(transactionRequests[1]?.searchParams.get('type')).toBe('EXPENSE')
+    expect(transactionRequests[1]?.searchParams.has('month')).toBe(false)
+})
+
+test('period navigation supports browser back and forward', async ({ page }) => {
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page)
+    await login(page)
+
+    await page.goto('/transactions?month=2026-11')
+    await page.getByLabel('Go to next period').click()
+    await expect(page).toHaveURL('/transactions?month=2026-12')
+
+    await page.goBack()
+    await expect(page).toHaveURL('/transactions?month=2026-11')
+    await page.goForward()
+    await expect(page).toHaveURL('/transactions?month=2026-12')
+})
 
 test('creates and archives an expense while keeping the account balance synchronized', async ({
     page,
@@ -392,10 +482,7 @@ test('keeps the archive confirmation open and reports archive failures', async (
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    await page
-        .getByRole('button', { name: /transaction/ })
-        .first()
-        .click()
+    await page.getByRole('button', { name: /Test transaction/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
         .getByRole('button', { name: 'Archive transaction' })
@@ -427,10 +514,7 @@ test('keeps archive confirmation pending and prevents duplicate confirmation', a
     await login(page)
 
     await page.goto('/transactions?month=2026-01')
-    await page
-        .getByRole('button', { name: /transaction/ })
-        .first()
-        .click()
+    await page.getByRole('button', { name: /Test transaction/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
         .getByRole('button', { name: 'Archive transaction' })

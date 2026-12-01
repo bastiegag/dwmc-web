@@ -44,14 +44,17 @@ describe('AppLayout', () => {
         )
     })
 
-    it.each(['/transactions?month=2026-06', '/budgets?month=2026-06'])(
-        'renders the period navigator on %s',
-        (path) => {
-            renderAppLayout(path)
-            expect(screen.getByRole('button', { name: /previous period/i })).toBeInTheDocument()
-            expect(screen.getByRole('button', { name: /next period/i })).toBeInTheDocument()
-        },
-    )
+    it('renders the monthly period navigator on Budgets', () => {
+        renderAppLayout('/budgets?month=2026-06')
+        expect(screen.getByRole('button', { name: /previous period/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /next period/i })).toBeInTheDocument()
+    })
+
+    it('leaves the transaction period navigator to the Transactions page', () => {
+        renderAppLayout('/transactions?month=2026-06')
+        expect(screen.queryByRole('button', { name: /previous period/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /next period/i })).not.toBeInTheDocument()
+    })
 
     it('hides the period navigator on routes that do not need it', () => {
         renderAppLayout('/accounts')

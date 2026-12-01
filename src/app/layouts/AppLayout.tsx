@@ -12,7 +12,7 @@ import {
     SkipLink,
 } from '@/components/layout'
 
-const monthNavRoutes = ['/transactions', '/budgets']
+const monthNavRoutes = ['/budgets']
 
 export const AppLayout = () => {
     const { logout, isPending: isLoggingOut } = useLogout()

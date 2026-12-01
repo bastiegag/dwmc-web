@@ -1,5 +1,12 @@
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT'
 
+export type TransactionFilterValues = {
+    search: string
+    type?: TransactionType
+    accountId?: string
+    categoryId?: string
+}
+
 export type TransactionAccountSummary = {
     id: string
     name: string

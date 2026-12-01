@@ -1,21 +1,13 @@
-import { useState, useEffect, useRef } from 'react'
-import { Button, Input } from '@/components/ui'
+import { Input } from '@/components/ui'
 import { FormField, SelectField } from '@/components/form'
 import type {
-    GetTransactionsParams,
+    TransactionFilterValues,
     TransactionType,
 } from '@/features/transactions/types/transaction.types'
 import type { Account } from '@/features/accounts'
 import type { SectionWithCategories } from '@/features/categories/types'
 
 const ALL_FILTERS_VALUE = '__all__'
-const SEARCH_DEBOUNCE_MS = 300
-
-const getFilterValue = (value: unknown): string | null => {
-    if (value === null || typeof value === 'string') return value
-
-    throw new TypeError('Transaction filter values must be strings or null.')
-}
 
 const isTransactionType = (value: string): value is TransactionType =>
     value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER' || value === 'ADJUSTMENT'
@@ -23,64 +15,33 @@ const isTransactionType = (value: string): value is TransactionType =>
 type TransactionFiltersProps = {
     accounts: Account[]
     sections: SectionWithCategories[]
-    onChange: (filters: GetTransactionsParams) => void
+    values: TransactionFilterValues
+    onChange: (filters: TransactionFilterValues) => void
 }
 
-export const TransactionFilters = ({ accounts, sections, onChange }: TransactionFiltersProps) => {
-    const [type, setType] = useState<string | null>(null)
-    const [accountId, setAccountId] = useState<string | null>(null)
-    const [categoryId, setCategoryId] = useState<string | null>(null)
-    const [search, setSearch] = useState<string>('')
-    const [appliedSearch, setAppliedSearch] = useState('')
-    const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-    useEffect(() => {
-        if (search === appliedSearch) return
-
-        searchTimeoutRef.current = setTimeout(() => {
-            searchTimeoutRef.current = null
-            setAppliedSearch(search)
-        }, SEARCH_DEBOUNCE_MS)
-
-        return () => {
-            if (searchTimeoutRef.current !== null) {
-                clearTimeout(searchTimeoutRef.current)
-                searchTimeoutRef.current = null
-            }
-        }
-    }, [search, appliedSearch])
-
-    useEffect(() => {
-        const filters: GetTransactionsParams = {}
-        if (type && isTransactionType(type)) filters.type = type
-        if (accountId) filters.accountId = accountId
-        if (categoryId) filters.categoryId = categoryId
-        if (appliedSearch) filters.search = appliedSearch
-        onChange(filters)
-    }, [type, accountId, categoryId, appliedSearch, onChange])
-
-    const clearFilters = () => {
-        if (searchTimeoutRef.current !== null) {
-            clearTimeout(searchTimeoutRef.current)
-            searchTimeoutRef.current = null
-        }
-        setType(null)
-        setAccountId(null)
-        setCategoryId(null)
-        setSearch('')
-        setAppliedSearch('')
+export const TransactionFilters = ({
+    accounts,
+    sections,
+    values,
+    onChange,
+}: TransactionFiltersProps) => {
+    const removeFilter = (key: 'type' | 'accountId' | 'categoryId') => {
+        const nextValues = { ...values }
+        delete nextValues[key]
+        onChange(nextValues)
     }
 
     return (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SelectField
                 id="filter-type"
                 label="Type"
                 placeholder="All"
-                value={type}
+                value={values.type ?? ALL_FILTERS_VALUE}
                 onValueChange={(value) => {
-                    const filterValue = getFilterValue(value)
-                    setType(filterValue === ALL_FILTERS_VALUE ? null : filterValue)
+                    if (value === ALL_FILTERS_VALUE) return removeFilter('type')
+                    if (typeof value === 'string' && isTransactionType(value))
+                        onChange({ ...values, type: value })
                 }}
                 options={[
                     { value: ALL_FILTERS_VALUE, label: 'All' },
@@ -95,10 +56,11 @@ export const TransactionFilters = ({ accounts, sections, onChange }: Transaction
                 id="filter-account"
                 label="Account"
                 placeholder="All accounts"
-                value={accountId}
+                value={values.accountId ?? ALL_FILTERS_VALUE}
                 onValueChange={(value) => {
-                    const filterValue = getFilterValue(value)
-                    setAccountId(filterValue === ALL_FILTERS_VALUE ? null : filterValue)
+                    if (typeof value !== 'string') return
+                    if (value === ALL_FILTERS_VALUE) return removeFilter('accountId')
+                    onChange({ ...values, accountId: value })
                 }}
                 options={[
                     { value: ALL_FILTERS_VALUE, label: 'All accounts' },
@@ -110,10 +72,11 @@ export const TransactionFilters = ({ accounts, sections, onChange }: Transaction
                 id="filter-category"
                 label="Category"
                 placeholder="All categories"
-                value={categoryId}
+                value={values.categoryId ?? ALL_FILTERS_VALUE}
                 onValueChange={(value) => {
-                    const filterValue = getFilterValue(value)
-                    setCategoryId(filterValue === ALL_FILTERS_VALUE ? null : filterValue)
+                    if (typeof value !== 'string') return
+                    if (value === ALL_FILTERS_VALUE) return removeFilter('categoryId')
+                    onChange({ ...values, categoryId: value })
                 }}
                 options={[{ value: ALL_FILTERS_VALUE, label: 'All categories' }]}
                 groups={sections.map((section) => ({
@@ -131,12 +94,10 @@ export const TransactionFilters = ({ accounts, sections, onChange }: Transaction
                         id="filter-search"
                         className="min-w-0 flex-1"
                         placeholder="merchant or note"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        maxLength={120}
+                        value={values.search}
+                        onChange={(event) => onChange({ ...values, search: event.target.value })}
                     />
-                    <Button type="button" className="shrink-0" onClick={clearFilters}>
-                        Clear
-                    </Button>
                 </div>
             </FormField>
         </div>

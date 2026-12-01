@@ -9,41 +9,57 @@ import {
 } from '@/features/transactions/hooks'
 import { useAccounts } from '@/features/accounts'
 import { useSections } from '@/features/categories'
-import TransactionFilters from '@/features/transactions/components/TransactionFilters'
 import TransactionList from '@/features/transactions/components/TransactionList'
 import TransactionDialog from '@/features/transactions/components/TransactionDialog'
+import TransactionFilterDialog from '@/features/transactions/components/TransactionFilterDialog'
 import { TransactionOptionsState } from '@/features/transactions/components/TransactionOptionsState'
 import EmptyTransactionsState from '@/features/transactions/components/EmptyTransactionsState'
 import { PaginationControls } from '@/features/transactions/components/PaginationControls'
-import type { Transaction } from '@/features/transactions/types/transaction.types'
-import type { GetTransactionsParams } from '@/features/transactions/types/transaction.types'
+import type {
+    Transaction,
+    TransactionFilterValues,
+} from '@/features/transactions/types/transaction.types'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
-import { useSelectedMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 import { PageHeader } from '@/components/layout'
 import { useAuth } from '@/features/auth'
-import {
-    getRememberedTransactionDate,
-    rememberTransactionDate,
-} from '@/features/transactions/utils/transaction-date-storage'
 import { toCreateTransactionPayload } from '@/features/transactions'
 import { formatLocalDate } from '@/shared/date'
+import {
+    formatPeriodLabel,
+    getNextPeriod,
+    getPeriodRange,
+    getPreviousPeriod,
+    PeriodNavigator,
+} from '@/shared/period'
+import type { Period } from '@/shared/period'
+import {
+    getRememberedTransactionDateInRange,
+    rememberTransactionDate,
+} from '@/features/transactions/utils/transaction-date-storage'
+import { useTransactionUrlState } from '@/features/transactions/hooks/use-transaction-url-state'
+import {
+    getTransactionUrlStateKey,
+    normalizeTransactionFilterValues,
+    toTransactionRequestParams,
+} from '@/features/transactions/utils/transaction-url-state'
 import { getErrorMessage } from '@/shared/errors'
 
 export const TransactionsPage = () => {
-    const { month } = useSelectedMonth()
+    const { period, filters, commit } = useTransactionUrlState()
     const { user } = useAuth()
-    const [filters, setFilters] = useState<Omit<GetTransactionsParams, 'month'>>({})
-    const [paginationState, setPaginationState] = useState({ month, page: 1 })
-    const page = paginationState.month === month ? paginationState.page : 1
+    const selectionKey = getTransactionUrlStateKey(period, filters)
+    const [paginationState, setPaginationState] = useState({ selectionKey: '', page: 1 })
+    const page = paginationState.selectionKey === selectionKey ? paginationState.page : 1
 
     const [isDialogOpen, setDialogOpen] = useState(false)
+    const [isFilterDialogOpen, setFilterDialogOpen] = useState(false)
     const [activeTransaction, setActiveTransaction] = useState<Transaction | null>(null)
     const [formError, setFormError] = useState<string | null>(null)
 
     const accountsQuery = useAccounts({ includeArchived: Boolean(activeTransaction) })
     const sectionsQuery = useSections({ includeArchived: Boolean(activeTransaction) })
-    const transactionsQuery = useTransactions({ ...filters, month, page })
+    const transactionsQuery = useTransactions(toTransactionRequestParams(period, filters, page))
 
     const createMutation = useCreateTransaction()
     const updateMutation = useUpdateTransaction()
@@ -86,20 +102,24 @@ export const TransactionsPage = () => {
                 error: sectionsQuery.error,
                 onRetry: () => void sectionsQuery.refetch(),
             }}
-            showLoading={isDialogOpen}
+            showLoading={isDialogOpen || isFilterDialogOpen}
         />
     )
 
-    const handleFiltersChange = useCallback(
-        (nextFilters: GetTransactionsParams) => {
-            setFilters(nextFilters)
-            setPaginationState({ month, page: 1 })
+    const handleCommitSelection = useCallback(
+        (nextPeriod: Period, nextFilters: TransactionFilterValues) => {
+            const normalizedFilters = normalizeTransactionFilterValues(nextFilters)
+            setPaginationState({
+                selectionKey: getTransactionUrlStateKey(nextPeriod, normalizedFilters),
+                page: 1,
+            })
+            commit(nextPeriod, normalizedFilters)
         },
-        [month],
+        [commit],
     )
 
     const handlePageChange = (nextPage: number) => {
-        setPaginationState({ month, page: nextPage })
+        setPaginationState({ selectionKey, page: nextPage })
     }
 
     const openEdit = (t: Transaction) => {
@@ -114,7 +134,7 @@ export const TransactionsPage = () => {
                 await updateMutation.mutateAsync({ id: activeTransaction.id, input: values })
             } else {
                 await createMutation.mutateAsync(toCreateTransactionPayload(values))
-                rememberTransactionDate(user?.id, month, values.date)
+                rememberTransactionDate(user?.id, values.date.slice(0, 7), values.date)
             }
 
             setDialogOpen(false)
@@ -143,15 +163,11 @@ export const TransactionsPage = () => {
             }
         }
         // Default date logic for new transactions
-        const lastDate = getRememberedTransactionDate(user?.id, month)
+        const { startDate, endDate } = getPeriodRange(period)
+        const lastDate = getRememberedTransactionDateInRange(user?.id, startDate, endDate)
         const today = formatLocalDate()
-        const firstDayOfMonth = `${month}-01`
-        const isCurrentMonth = month === today.slice(0, 7)
-
-        let defaultDate = isCurrentMonth ? today : firstDayOfMonth
-        if (lastDate && lastDate.startsWith(month)) {
-            defaultDate = lastDate
-        }
+        const isTodayInPeriod = today >= startDate && today <= endDate
+        const defaultDate = lastDate ?? (isTodayInPeriod ? today : startDate)
 
         return {
             type: 'EXPENSE',
@@ -164,7 +180,7 @@ export const TransactionsPage = () => {
             merchant: null,
             note: null,
         }
-    }, [activeTransaction, month, user?.id])
+    }, [activeTransaction, period, user?.id])
 
     const handleDialogOpenChange = useCallback(
         (open: boolean) => {
@@ -176,6 +192,18 @@ export const TransactionsPage = () => {
         },
         [setDialogOpen, setActiveTransaction, setFormError],
     )
+
+    const previousPeriod = getPreviousPeriod(period)
+    const nextPeriod = getNextPeriod(period)
+    const transactionTotal = transactionsQuery.data?.meta?.total
+    const showTransactionTotal =
+        typeof transactionTotal === 'number' &&
+        !transactionsQuery.isFetching &&
+        !transactionsQuery.isError
+    const transactionCountLabel =
+        showTransactionTotal && transactionTotal !== undefined
+            ? `${transactionTotal} ${transactionTotal === 1 ? 'transaction' : 'transactions'}`
+            : undefined
 
     return (
         <section className="space-y-6" aria-labelledby="transactions-heading">
@@ -190,15 +218,25 @@ export const TransactionsPage = () => {
                 }
             />
 
-            <div className="pt-4">
-                <TransactionFilters
-                    accounts={accounts}
-                    sections={sections}
-                    onChange={handleFiltersChange}
-                />
-            </div>
+            <PeriodNavigator
+                label={formatPeriodLabel(period)}
+                subtitle={transactionCountLabel}
+                isSubtitleLoading={
+                    (transactionsQuery.isLoading || transactionsQuery.isFetching) &&
+                    !transactionsQuery.isError
+                }
+                onPrevious={
+                    previousPeriod
+                        ? () => handleCommitSelection(previousPeriod, filters)
+                        : undefined
+                }
+                onNext={nextPeriod ? () => handleCommitSelection(nextPeriod, filters) : undefined}
+                onPeriodClick={() => setFilterDialogOpen(true)}
+                previousDisabled={!previousPeriod}
+                nextDisabled={!nextPeriod}
+            />
 
-            {!isDialogOpen ? transactionOptionsState : null}
+            {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
 
             <QueryState
                 isLoading={transactionsQuery.isLoading && !hasTransactionsData}
@@ -248,6 +286,17 @@ export const TransactionsPage = () => {
                     onPageChange={handlePageChange}
                 />
             ) : null}
+
+            <TransactionFilterDialog
+                open={isFilterDialogOpen}
+                period={period}
+                filters={filters}
+                accounts={accounts}
+                sections={sections}
+                optionsState={transactionOptionsState}
+                onOpenChange={setFilterDialogOpen}
+                onApply={handleCommitSelection}
+            />
 
             <TransactionDialog
                 open={isDialogOpen}

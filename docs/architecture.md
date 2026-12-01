@@ -84,17 +84,18 @@ not-found page.
 
 ## State ownership
 
-| State                                                 | Owner                                                        |
-| ----------------------------------------------------- | ------------------------------------------------------------ |
-| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.             |
-| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                 |
-| Monthly summary                                       | Backend plus TanStack Query.                                 |
-| Selected month                                        | URL query parameter `month=YYYY-MM`.                         |
-| Form inputs and validation                            | React Hook Form plus Zod.                                    |
-| Dialog visibility and temporary UI state              | Local component state.                                       |
-| Contextual primary action                             | Shared primary-action context registered by the active page. |
-| Theme preference                                      | Existing ThemeProvider and its storage key.                  |
-| Last transaction date per month                       | Local-storage UX helper.                                     |
+| State                                                 | Owner                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.                         |
+| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                             |
+| Monthly summary                                       | Backend plus TanStack Query.                                             |
+| Transactions period and filters                       | Transactions URL query parameters; dialog edits temporary drafts.        |
+| Selected month                                        | URL query parameter `month=YYYY-MM` on Budgets and monthly Transactions. |
+| Form inputs and validation                            | React Hook Form plus Zod.                                                |
+| Dialog visibility and temporary UI state              | Local component state.                                                   |
+| Contextual primary action                             | Shared primary-action context registered by the active page.             |
+| Theme preference                                      | Existing ThemeProvider and its storage key.                              |
+| Last transaction date per month                       | Local-storage UX helper.                                                 |
 
 TanStack Query keys include every response-changing filter, including `month`
 and the dashboard summary's `recentLimit`. Mutations invalidate affected query
@@ -103,10 +104,12 @@ intentional when a transaction affects accounts, budgets, or dashboard data.
 
 ## Month and navigation rules
 
-The selected month is URL state on Transactions and Budgets routes. Missing or
+Budgets stores its selected month in the URL as `month=YYYY-MM`; missing or
 invalid values fall back to the current local calendar month without rewriting
-the URL. Month navigation uses replacement history and preserves unrelated
-query parameters.
+the URL. Monthly Transactions URLs retain the same convention. Transaction
+periods and filters are committed URL state, while the Period & Filters dialog
+owns only temporary drafts. Applying a selection or navigating a period updates
+the URL as one history entry and resets pagination.
 
 The Dashboard always requests the current local calendar month. Its
 `useCurrentMonth` hook updates at the next month boundary and refreshes on
@@ -115,9 +118,10 @@ an obsolete `month` parameter using replacement history; unrelated query
 parameters remain intact.
 
 `src/shared/period` contains the date-only period model, pure period utilities,
-and controlled `PeriodNavigator`. The layout supplies the selected-month label
-and navigation callbacks; the shared component does not own URL state or fetch
-data.
+and controlled `PeriodNavigator`. Transactions supplies its selected-period
+label, result count, and callbacks from the feature page; the app layout uses
+the same component for Budgets. The shared component does not own URL state or
+fetch data.
 
 Mobile global navigation exposes Overview, Budgets, Accounts, and Tools.
 Transactions remains an independent route exposed through dashboard secondary
