@@ -12,7 +12,8 @@ test.describe('Logout', () => {
         await expect(page).toHaveURL('/dashboard')
         await expect(page.getByText('Income')).toBeVisible()
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
         await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible()
 
@@ -57,7 +58,8 @@ test.describe('Logout', () => {
         const incomeMetric = page.getByText('Income').locator('..')
         await expect(incomeMetric).toContainText(/1.?000/)
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
 
         summary = { ...summary, totals: { ...summary.totals, incomeTotal: 25 } }

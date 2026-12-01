@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { LogOut, Wrench } from 'lucide-react'
 
-import { Button, Stack } from '@/components/ui'
+import { Stack } from '@/components/ui'
+import { AppMenuDrawer } from './AppMenuDrawer'
 import { ThemeToggle } from './ThemeToggle'
 import { Logo } from './Logo'
 
 export interface AppTopBarProps {
-    onLogout: () => void
+    onLogout: () => void | Promise<void>
     isLoggingOut?: boolean
 }
 
@@ -26,27 +26,7 @@ export const AppTopBar = ({ onLogout, isLoggingOut = false }: AppTopBarProps) =>
 
                 <Stack direction="horizontal" gap={1} align="center">
                     <ThemeToggle />
-
-                    <Link
-                        to="/tools"
-                        aria-label="Tools and settings"
-                        className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-medium hover:bg-primary-border/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary sm:px-2 lg:hidden"
-                    >
-                        <Wrench className="size-4" aria-hidden="true" />
-                        <span className="sr-only sm:not-sr-only">Tools</span>
-                    </Link>
-
-                    <Button
-                        type="button"
-                        variant="link"
-                        color="theme"
-                        icon
-                        aria-label="Sign out"
-                        onClick={onLogout}
-                        disabled={isLoggingOut}
-                    >
-                        <LogOut aria-hidden="true" />
-                    </Button>
+                    <AppMenuDrawer onLogout={onLogout} isLoggingOut={isLoggingOut} />
                 </Stack>
             </Stack>
         </header>

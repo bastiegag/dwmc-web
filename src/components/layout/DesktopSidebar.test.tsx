@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { MonthLocationProbe, render, renderMonthAwareNavigation, screen } from '@/test/utils/render'
+import {
+    MonthLocationProbe,
+    render,
+    renderMonthAwareNavigation,
+    screen,
+    within,
+} from '@/test/utils/render'
 import { DesktopSidebar } from '@/components/layout/DesktopSidebar'
 
 describe('DesktopSidebar', () => {
@@ -8,12 +14,23 @@ describe('DesktopSidebar', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('uses clean URLs for Home and Accounts and preserves the month for Budgets', async () => {
+    it('shows the four primary sections and preserves the month for Budgets', async () => {
         const user = userEvent.setup()
 
         renderMonthAwareNavigation(<DesktopSidebar />, '2026-07')
 
         expect(screen.getByRole('link', { name: 'DWMC — Home' })).toHaveAttribute(
+            'href',
+            '/dashboard',
+        )
+        const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
+        expect(
+            within(navigation)
+                .getAllByRole('link')
+                .map((link) => link.textContent),
+        ).toEqual(['Dashboard', 'Transactions', 'Budgets', 'Accounts'])
+        expect(within(navigation).queryByRole('link', { name: 'Tools' })).not.toBeInTheDocument()
+        expect(within(navigation).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
             'href',
             '/dashboard',
         )

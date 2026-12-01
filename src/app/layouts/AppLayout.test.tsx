@@ -45,10 +45,7 @@ describe('AppLayout', () => {
             'href',
             '/dashboard',
         )
-        expect(screen.getByRole('link', { name: 'Tools and settings' })).toHaveAttribute(
-            'href',
-            '/tools',
-        )
+        expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument()
     })
 
     it('renders the monthly period navigator on Budgets', () => {
@@ -78,17 +75,20 @@ describe('AppLayout', () => {
         expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
     })
 
-    it('calls logout when Sign out is clicked', async () => {
+    it('calls the existing logout action from the menu', async () => {
         mockLogout.mockResolvedValueOnce(undefined)
         const user = userEvent.setup()
         renderAppLayout()
-        await user.click(screen.getByRole('button', { name: /sign out/i }))
+        await user.click(screen.getByRole('button', { name: 'Open menu' }))
+        await user.click(screen.getByRole('button', { name: 'Logout' }))
         expect(mockLogout).toHaveBeenCalledOnce()
     })
 
-    it('disables the Sign out button while logging out', async () => {
+    it('disables Logout while the existing mutation is pending', async () => {
         mockIsLoggingOut = true
+        const user = userEvent.setup()
         renderAppLayout()
-        expect(screen.getByRole('button', { name: /sign out/i })).toBeDisabled()
+        await user.click(screen.getByRole('button', { name: 'Open menu' }))
+        expect(screen.getByRole('button', { name: 'Logging out...' })).toBeDisabled()
     })
 })

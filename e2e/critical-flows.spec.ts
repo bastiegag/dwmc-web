@@ -43,11 +43,11 @@ test('a new user can understand the empty application and reach core sections', 
     await page.getByRole('link', { name: 'Accounts' }).click()
     await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible()
 
-    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Tools' }).click()
+    await page.getByRole('button', { name: 'Open menu' }).click()
     await page.getByRole('link', { name: 'Categories' }).click()
     await expect(page.getByRole('heading', { name: 'No categories yet' })).toBeVisible()
 
-    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Tools' }).click()
+    await page.getByRole('button', { name: 'Open menu' }).click()
     await page.getByRole('link', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
 })

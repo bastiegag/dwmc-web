@@ -1,4 +1,5 @@
 export { AppTopBar } from './AppTopBar'
+export { AppMenuDrawer } from './AppMenuDrawer'
 export { AppBottomNavigation } from './AppBottomNavigation'
 export { DesktopSidebar } from './DesktopSidebar'
 export { ContextualFloatingActionButton } from './ContextualFloatingActionButton'

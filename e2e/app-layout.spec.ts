@@ -18,6 +18,7 @@ test.describe('App Layout', () => {
         test('shows the mobile bottom navigation', async ({ page }) => {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
             await expect(page.getByTestId('desktop-sidebar')).not.toBeVisible()
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
         test('floating action button opens the transaction dialog on the dashboard', async ({
@@ -176,6 +177,13 @@ test.describe('App Layout', () => {
         test('shows the desktop sidebar', async ({ page }) => {
             await expect(page.getByTestId('desktop-sidebar')).toBeVisible()
             await expect(page.getByTestId('mobile-bottom-nav')).not.toBeVisible()
+            const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+            await expect(navigation.getByRole('link')).toHaveCount(4)
+            for (const section of ['Dashboard', 'Transactions', 'Budgets', 'Accounts']) {
+                await expect(navigation.getByRole('link', { name: section })).toBeVisible()
+            }
+            await expect(navigation.getByRole('link', { name: 'Tools' })).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
         test('period navigator updates the Transactions URL', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
-import { LayoutDashboard, Target, WalletCards, Wrench, ReceiptText } from 'lucide-react'
+import { LayoutDashboard, Target, WalletCards, ReceiptText } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useSelectedMonth } from '@/shared/month'
@@ -9,14 +9,9 @@ import { Logo } from './Logo'
 
 const navigation = [
     {
-        name: 'Overview',
+        name: 'Dashboard',
         to: '/dashboard',
         icon: LayoutDashboard,
-    },
-    {
-        name: 'Budgets',
-        to: '/budgets',
-        icon: Target,
     },
     {
         name: 'Transactions',
@@ -25,15 +20,14 @@ const navigation = [
         matchPrefix: true,
     },
     {
+        name: 'Budgets',
+        to: '/budgets',
+        icon: Target,
+    },
+    {
         name: 'Accounts',
         to: '/accounts',
         icon: WalletCards,
-    },
-    {
-        name: 'Tools',
-        to: '/tools',
-        icon: Wrench,
-        matchPrefix: true,
     },
 ] as const
 

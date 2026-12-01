@@ -131,11 +131,13 @@ label, result count, and callbacks from the feature page; the app layout uses
 the same component for Budgets. The shared component does not own URL state or
 fetch data.
 
-Mobile global navigation exposes Home, Transactions, Budgets, and Accounts;
-Tools is available in the top bar. The Transactions item is active for both
-its Overview and History routes. Desktop navigation includes those same
-destinations and Tools. The contextual floating action is registered by the
-active page and rendered by the layout.
+Mobile global navigation exposes Home, Transactions, Budgets, and Accounts.
+The top-bar hamburger menu exposes Categories, Profile, Settings, and Logout
+on mobile and desktop; `/tools` redirects to `/tools/settings`. Desktop
+navigation exposes Dashboard, Transactions, Budgets, and Accounts. The
+Transactions item is active for both its Overview and History routes. The
+contextual floating action is registered by the active page and rendered by
+the layout.
 
 ## Feature boundaries
 

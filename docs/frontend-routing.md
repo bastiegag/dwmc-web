@@ -15,7 +15,8 @@ The current route map includes:
 - `/transactions/list` (Transaction History)
 - `/budgets`
 - `/accounts`
-- `/tools`
+- `/tools/profile`
+- `/tools/settings`
 - `/categories`
 - `/login`
 - `/signup`
@@ -24,6 +25,7 @@ The current route map includes:
 
 The root route redirects to `/login`.
 The protected app index route redirects to `/dashboard`.
+The protected `/tools` index redirects to `/tools/settings`.
 The `/tools/categories` path redirects to `/categories`.
 
 ## Period and Filter Navigation
@@ -114,24 +116,24 @@ Current mobile global destinations:
 - Budgets
 - Accounts
 
-Tools and settings remain available from the top bar.
+Categories, Profile, Settings, and Logout are available from the hamburger menu
+in the top bar on mobile and desktop.
 
 The Transactions item is active on both `/transactions` and
 `/transactions/list`. The Dashboard Home item is active only on `/dashboard`.
 Transactions has its own secondary Overview/History navigation; Dashboard no
 longer has a secondary section navigation.
-Tools uses prefix matching so nested tool routes remain active when the user drills into them.
-
 Example:
 
 If the current URL is `/budgets?month=2026-05`, tapping Accounts navigates to `/accounts?month=2026-05`.
 
 ## Desktop Navigation
 
-The desktop sidebar links to Home, Budgets, Transactions, Accounts, and Tools.
-It preserves the month for Budgets and transaction period/filter state when
-already inside Transactions, while dropping History pagination. The
-Transactions item is active for both nested views.
+The desktop sidebar links to Dashboard, Transactions, Budgets, and Accounts.
+The hamburger menu in the top bar provides Categories, Profile, Settings, and
+Logout. The sidebar preserves the month for Budgets and transaction
+period/filter state when already inside Transactions, while dropping History
+pagination. The Transactions item is active for both nested views.
 
 ## Contextual Floating Action
 
@@ -144,21 +146,25 @@ Current behavior:
 - Budgets: add budget
 - Accounts: add account
 - Categories: add section or add category, depending on whether any sections exist
-- Tools: hidden unless a page registers an action
+- Profile and Settings: hidden unless a page registers an action
 
 The action is page-driven so the layout can stay generic.
 
-## Tools Route
+## Hamburger Menu
 
-The current Tools page contains:
+The top-bar hamburger menu is available at mobile and desktop widths and
+contains:
 
 - Categories
 - Profile
 - Settings
+- Logout
 
 Categories links to `/categories`; Profile and Settings link to `/tools/profile`
-and `/tools/settings`. Profile owns the user's application profile fields, while
-Settings currently owns the device-local theme preference.
+and `/tools/settings`. Logout uses the existing authentication flow. Selecting
+a destination closes the menu and navigates without carrying month, period, or
+filter query parameters. `/tools` redirects to `/tools/settings` for existing
+bookmarks.
 
 ## Route Guidelines
 

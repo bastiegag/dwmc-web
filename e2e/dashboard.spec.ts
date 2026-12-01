@@ -108,7 +108,7 @@ test('canonicalizes Dashboard month state while preserving Transactions and Budg
     await expect(page).toHaveURL('/budgets?month=2026-05')
     await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
 
-    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Overview' }).click()
+    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Dashboard' }).click()
     await expect(page).toHaveURL('/dashboard')
     await page.goBack()
     await expect(page).toHaveURL('/budgets?month=2026-05')
