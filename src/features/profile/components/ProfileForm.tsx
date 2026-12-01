@@ -67,8 +67,8 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
         )
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-            <fieldset disabled={updateProfile.isPending} className="min-w-0 space-y-8 border-0 p-0">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-3xl space-y-6">
+            <fieldset disabled={updateProfile.isPending} className="min-w-0 space-y-6 border-0 p-0">
                 <section aria-labelledby="personal-information-heading" className="space-y-4">
                     <div>
                         <h2 id="personal-information-heading" className="text-lg font-semibold">
@@ -103,13 +103,15 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                     />
                 </section>
 
+                <hr className="border-border" aria-hidden="true" />
+
                 <section aria-labelledby="preferences-heading" className="space-y-4">
                     <div>
                         <h2 id="preferences-heading" className="text-lg font-semibold">
                             Preferences
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            This preference affects presentation only; it does not convert stored
+                            Changing your preferred currency does not convert stored financial
                             amounts.
                         </p>
                     </div>
@@ -137,7 +139,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
 
                 <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full sm:w-auto"
                     isLoading={updateProfile.isPending}
                     loadingText="Saving..."
                 >

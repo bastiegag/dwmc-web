@@ -237,7 +237,8 @@ describe('categories forms and actions', () => {
 
         render(<CategoriesPage />)
 
-        await user.click(screen.getByRole('button', { name: /archive section food/i }))
+        await user.click(screen.getByRole('button', { name: 'More actions for section Food' }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Archive section' }))
 
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
         expect(screen.getByText(/archive section\?/i)).toBeInTheDocument()

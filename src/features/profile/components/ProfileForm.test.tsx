@@ -30,6 +30,7 @@ describe('ProfileForm', () => {
         expect(screen.getByRole('combobox', { name: 'Preferred currency' })).toHaveTextContent(
             'CAD',
         )
+        expect(screen.getByText(/does not convert stored financial amounts/i)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
     })
 

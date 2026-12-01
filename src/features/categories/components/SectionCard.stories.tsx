@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { SectionCard } from './SectionCard'
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+import { ThemeProvider } from '@/shared/theme'
 
 const categories: Category[] = [
     {
@@ -94,5 +95,34 @@ export const Actions: Story = {
         onArchiveSection: fn(),
         onEditCategory: fn(),
         onArchiveCategory: fn(),
+    },
+}
+
+export const Mobile: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Desktop: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    render: (args) => (
+        <ThemeProvider defaultTheme="dark">
+            <SectionCard {...args} />
+        </ThemeProvider>
+    ),
+}
+
+export const KeyboardSectionEdit: Story = {
+    args: { onEditSection: fn() },
+    play: async ({ canvas, userEvent, args }) => {
+        const actions = canvas.getByRole('button', {
+            name: 'More actions for section Needs',
+        })
+        actions.focus()
+        await userEvent.keyboard('{Enter}')
+        await userEvent.keyboard('{Enter}')
+        await expect(args.onEditSection).toHaveBeenCalledWith(section)
     },
 }

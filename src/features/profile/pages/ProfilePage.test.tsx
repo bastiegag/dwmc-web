@@ -47,6 +47,10 @@ describe('ProfilePage', () => {
         const { queryClient } = renderPage()
 
         expect(await screen.findByLabelText('First name')).toHaveValue('Ada')
+        expect(screen.getByRole('heading', { name: 'Profile' })).toBeVisible()
+        expect(screen.getByText('Email address')).toBeVisible()
+        expect(screen.getByText('ada@example.com')).toBeVisible()
+        expect(screen.getByText('Read-only')).toBeVisible()
 
         let shouldFailRefresh = true
         server.use(

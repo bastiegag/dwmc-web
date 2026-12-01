@@ -329,7 +329,8 @@ test('category archive confirmation has no automated accessibility violations', 
 }) => {
     await loginWithPopulatedData(page)
     await page.goto('/categories')
-    await page.getByRole('button', { name: `Archive category ${category.name}` }).click()
+    await page.getByRole('button', { name: `More actions for category ${category.name}` }).click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     const archiveDialog = page.getByRole('alertdialog')
     await expect(archiveDialog).toBeVisible()
     await expect(archiveDialog).toHaveCSS('opacity', '1')

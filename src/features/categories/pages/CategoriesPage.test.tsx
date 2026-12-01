@@ -156,13 +156,25 @@ describe('CategoriesPage', () => {
         )
     })
 
+    it('keeps section creation available after sections exist', async () => {
+        const user = userEvent.setup()
+        sectionsData = [createSectionWithCategories()]
+        render(<CategoriesPage />)
+
+        await user.click(screen.getByRole('button', { name: 'Add section' }))
+        expect(screen.getByRole('dialog', { name: 'Create section' })).toBeVisible()
+    })
+
     it('shows an error when archiving a category fails', async () => {
         const user = userEvent.setup()
         deleteCategoryMock.mockRejectedValueOnce(new Error('Category archive failed'))
         sectionsData = [createSectionWithCategories()]
         render(<CategoriesPage />)
 
-        await user.click(screen.getByRole('button', { name: /Archive category Groceries/i }))
+        await user.click(
+            screen.getByRole('button', { name: 'More actions for category Groceries' }),
+        )
+        await user.click(await screen.findByRole('menuitem', { name: 'Archive category' }))
         const dialog = await screen.findByRole('alertdialog')
         await user.click(within(dialog).getByRole('button', { name: /Archive/i }))
 

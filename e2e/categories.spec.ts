@@ -142,15 +142,19 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect(page.getByText('Weekly groceries')).toBeVisible()
 
-    const archiveCategory = page.getByRole('button', { name: 'Archive category Weekly groceries' })
-    await archiveCategory.click()
+    const categoryActions = page.getByRole('button', {
+        name: 'More actions for category Weekly groceries',
+    })
+    await categoryActions.click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation.locator(':focus')).toBeVisible()
     await confirmation.getByRole('button', { name: 'Cancel' }).click()
     await expect(confirmation).not.toBeVisible()
-    await expect(archiveCategory).toBeFocused()
+    await expect(categoryActions).toBeFocused()
 
-    await archiveCategory.click()
+    await categoryActions.click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     await confirmation.getByRole('button', { name: 'Archive' }).click()
     await expect(
         page
@@ -158,9 +162,11 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
             .locator('span.text-sm.font-medium', { hasText: 'Weekly groceries' }),
     ).not.toBeVisible()
 
-    await page.getByRole('button', { name: 'Archive section Food' }).click()
+    const sectionActions = page.getByRole('button', { name: 'More actions for section Food' })
+    await sectionActions.click()
+    await page.getByRole('menuitem', { name: 'Archive section' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
-    await expect(page.getByRole('button', { name: 'Archive section Food' })).not.toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Food' })).not.toBeVisible()
 })
 
 test('a new user can create a section and then organize a category inside it', async ({ page }) => {
