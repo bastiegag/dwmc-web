@@ -50,14 +50,17 @@ Examples:
 - `/transactions?month=2026-06`
 - `/budgets?month=2026-06`
 
-## Month Navigator
+## Period Navigator
 
-The shared month navigator appears in the app layout on Transactions and
-Budgets. It is not rendered on the Dashboard, which is current-month-only.
+The shared PeriodNavigator appears in the app layout on Transactions and
+Budgets, using their URL-selected month. It is not rendered on the Dashboard,
+which is current-month-only.
 
 It uses the selected month from the URL and moves one month backward or forward
 at a time. Navigation updates the query string with `replace: true` so month
 changes do not create extra history entries.
+The current Transactions and Budgets integrations use monthly navigation; the
+shared period model and utilities do not yet drive page queries.
 
 ## Bottom Navigation
 

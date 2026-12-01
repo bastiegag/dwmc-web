@@ -114,6 +114,11 @@ window focus or document visibility restoration. Dashboard URLs discard only
 an obsolete `month` parameter using replacement history; unrelated query
 parameters remain intact.
 
+`src/shared/period` contains the date-only period model, pure period utilities,
+and controlled `PeriodNavigator`. The layout supplies the selected-month label
+and navigation callbacks; the shared component does not own URL state or fetch
+data.
+
 Mobile global navigation exposes Overview, Budgets, Accounts, and Tools.
 Transactions remains an independent route exposed through dashboard secondary
 navigation. Desktop navigation also includes Transactions. The contextual
