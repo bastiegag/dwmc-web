@@ -3,6 +3,7 @@ import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { LoginPage } from './pages/login.page.js'
 
 test('mobile users can navigate and safely cancel a transaction form', async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 7, 15, 12) })
     await mockAuthenticatedSession(page)
 
     const loginPage = new LoginPage(page)
@@ -29,7 +30,7 @@ test('mobile users can navigate and safely cancel a transaction form', async ({ 
     await expect(dialog).not.toBeVisible()
 
     await page.goBack()
-    await expect(page).toHaveURL('/dashboard?month=2026-08')
+    await expect(page).toHaveURL('/dashboard')
     await page.goForward()
     await expect(page).toHaveURL('/transactions?month=2026-08')
 })

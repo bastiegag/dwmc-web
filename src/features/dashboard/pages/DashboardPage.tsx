@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { QueryState } from '@/components/feedback'
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import CategoryBreakdownCard from '@/features/dashboard/components/CategoryBreakdownCard'
@@ -7,7 +8,7 @@ import RecentTransactionsCard from '@/features/dashboard/components/RecentTransa
 import { Activity } from 'lucide-react'
 import { Alert, EmptyState } from '@/components/ui'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
-import { useSelectedMonth } from '@/shared/month'
+import { useCurrentMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 import { useAccounts } from '@/features/accounts'
 import { useSections } from '@/features/categories'
@@ -28,7 +29,8 @@ import { getErrorMessage } from '@/shared/errors'
 import { formatLocalDate } from '@/shared/date'
 
 export const DashboardPage = () => {
-    const { month } = useSelectedMonth()
+    const month = useCurrentMonth()
+    const [searchParams, setSearchParams] = useSearchParams()
     const { user } = useAuth()
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
@@ -45,6 +47,14 @@ export const DashboardPage = () => {
     )
 
     const [formError, setFormError] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (!searchParams.has('month')) return
+
+        const canonicalSearchParams = new URLSearchParams(searchParams)
+        canonicalSearchParams.delete('month')
+        setSearchParams(canonicalSearchParams, { replace: true })
+    }, [searchParams, setSearchParams])
 
     const openCreate = () => {
         setActiveTransactionId(null)
@@ -140,10 +150,7 @@ export const DashboardPage = () => {
 
         const lastDate = getRememberedTransactionDate(user?.id, month)
         const today = formatLocalDate()
-        const firstDayOfMonth = `${month}-01`
-        const isCurrentMonth = month === today.slice(0, 7)
-
-        let defaultDate = isCurrentMonth ? today : firstDayOfMonth
+        let defaultDate = today
         if (lastDate && lastDate.startsWith(month)) {
             defaultDate = lastDate
         }
@@ -224,6 +231,7 @@ export const DashboardPage = () => {
                         <RecentTransactionsCard
                             transactions={data.recentTransactions}
                             sectionColorsById={sectionColorsById}
+                            month={month}
                             onEdit={openEdit}
                         />
                     </div>

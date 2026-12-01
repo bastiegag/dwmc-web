@@ -42,16 +42,17 @@ const transactions: SummaryRecentTransaction[] = [
 ]
 
 describe('RecentTransactionsCard', () => {
-    it('renders clickable shared rows and selected-month navigation', async () => {
+    it('renders clickable rows and navigates to the explicitly supplied current month', async () => {
         const user = userEvent.setup()
         const onEdit = vi.fn()
         render(
             <RecentTransactionsCard
                 transactions={transactions}
+                month="2026-11"
                 sectionColorsById={{ needs: 'secondary', income: 'success' }}
                 onEdit={onEdit}
             />,
-            { initialEntries: ['/dashboard?month=2026-06'] },
+            { initialEntries: ['/dashboard?month=2026-05'] },
         )
 
         const list = screen.getByRole('list', { name: 'Recent transactions' })
@@ -64,7 +65,7 @@ describe('RecentTransactionsCard', () => {
         expect(screen.getByText('Jun 30, 2026')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: 'View all transactions' })).toHaveAttribute(
             'href',
-            '/transactions?month=2026-06',
+            '/transactions?month=2026-11',
         )
         await user.click(screen.getByRole('button', { name: /Grocery Store/ }))
         expect(onEdit).toHaveBeenCalledWith('expense')
@@ -77,21 +78,27 @@ describe('RecentTransactionsCard', () => {
             categoryId: 'missing-category',
         }
 
-        render(<RecentTransactionsCard transactions={[missingCategory]} onEdit={vi.fn()} />)
+        render(
+            <RecentTransactionsCard
+                transactions={[missingCategory]}
+                month="2026-11"
+                onEdit={vi.fn()}
+            />,
+        )
 
         expect(screen.getByText(/Category unavailable/)).toBeInTheDocument()
         expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass('bg-muted')
     })
 
     it('keeps the card and navigation for an empty recent list', () => {
-        render(<RecentTransactionsCard transactions={[]} onEdit={vi.fn()} />, {
-            initialEntries: ['/dashboard?month=2026-06'],
+        render(<RecentTransactionsCard transactions={[]} month="2026-11" onEdit={vi.fn()} />, {
+            initialEntries: ['/dashboard?month=2026-05'],
         })
 
         expect(screen.getByText('No recent transactions.')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: 'View all transactions' })).toHaveAttribute(
             'href',
-            '/transactions?month=2026-06',
+            '/transactions?month=2026-11',
         )
     })
 })

@@ -42,18 +42,26 @@ const dashboardSummary = {
     ],
 }
 
-test('renders the selected month summary with financial totals and recent activity', async ({
+test('renders the current month summary with financial totals and recent activity', async ({
     page,
 }) => {
+    await page.clock.install({ time: new Date(2026, 5, 15, 12) })
     await mockAuthenticatedSession(page, dashboardSummary)
+    const requestedMonths: string[] = []
+    page.on('request', (request) => {
+        if (!request.url().includes('/api/v1/summary/monthly')) return
+        requestedMonths.push(new URL(request.url()).searchParams.get('month') ?? '')
+    })
 
     const loginPage = new LoginPage(page)
     await loginPage.goto()
     await loginPage.login('test@example.com', 'Password123')
 
-    await page.goto('/dashboard?month=2026-06')
-    await expect(page).toHaveURL('/dashboard?month=2026-06')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'juin 2026' })).toBeVisible()
+    await page.goto('/dashboard?month=2026-05')
+    await expect(page).toHaveURL('/dashboard')
+    await expect.poll(() => requestedMonths).toContain('2026-06')
+    await expect(page.getByLabel('Go to previous month')).toBeHidden()
+    await expect(page.getByLabel('Go to next month')).toBeHidden()
 
     await expect(page.getByText('Income')).toBeVisible()
     await expect(page.getByText(/1.*250,00/)).toBeVisible()
@@ -66,7 +74,10 @@ test('renders the selected month summary with financial totals and recent activi
     await expect(page.getByText('Market purchase')).toBeVisible()
 })
 
-test('preserves a deep-linked month across month-aware navigation', async ({ page }) => {
+test('canonicalizes Dashboard month state while preserving Transactions and Budgets selection', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 4, 15, 12) })
     await mockAuthenticatedSession(page)
     await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, (route) =>
         route.fulfill({
@@ -86,8 +97,8 @@ test('preserves a deep-linked month across month-aware navigation', async ({ pag
 
     await page.goto('/dashboard?month=2026-05')
 
-    await expect(page).toHaveURL('/dashboard?month=2026-05')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
+    await expect(page).toHaveURL('/dashboard')
+    await expect(page.getByLabel('Go to previous month')).toBeHidden()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Transactions' }).click()
     await expect(page).toHaveURL('/transactions?month=2026-05')
@@ -98,8 +109,11 @@ test('preserves a deep-linked month across month-aware navigation', async ({ pag
     await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Overview' }).click()
-    await expect(page).toHaveURL('/dashboard?month=2026-05')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
+    await expect(page).toHaveURL('/dashboard')
+    await page.goBack()
+    await expect(page).toHaveURL('/budgets?month=2026-05')
+    await page.goForward()
+    await expect(page).toHaveURL('/dashboard')
 })
 
 test('keeps long financial labels and values within responsive dashboard layouts', async ({

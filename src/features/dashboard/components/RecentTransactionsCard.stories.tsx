@@ -7,13 +7,13 @@ const meta = {
     title: 'Design System/Product/Dashboard/Recent Transactions Card',
     component: RecentTransactionsCard,
     tags: ['autodocs'],
-    args: { onEdit: fn() },
+    args: { onEdit: fn(), month: '2026-11' },
     argTypes: {
         sectionColorsById: { control: { type: 'object' } },
     },
     decorators: [
         (Story) => (
-            <MemoryRouter initialEntries={['/dashboard?month=2026-06']}>
+            <MemoryRouter initialEntries={['/dashboard?month=2026-05']}>
                 <Story />
             </MemoryRouter>
         ),
@@ -22,7 +22,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Shows recent transactions from the monthly summary and links to the selected month.',
+                    "Shows recent transactions from the Dashboard's current-month summary. The View all link receives that month explicitly, independent of stale Dashboard URL parameters.",
             },
         },
     },

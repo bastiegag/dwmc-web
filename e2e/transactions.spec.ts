@@ -306,6 +306,7 @@ const chooseOption = async (page: Page, label: string, option: string) => {
 test('creates and archives an expense while keeping the account balance synchronized', async ({
     page,
 }) => {
+    await page.clock.install({ time: new Date(2026, 0, 15, 12) })
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
     await setupTransactionApi(page)

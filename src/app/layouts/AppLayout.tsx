@@ -11,13 +11,15 @@ import {
     SkipLink,
 } from '@/components/layout'
 
-const monthNavRoutes = ['/dashboard', '/transactions', '/budgets']
+const monthNavRoutes = ['/transactions', '/budgets']
 
 export const AppLayout = () => {
     const { logout, isPending: isLoggingOut } = useLogout()
     const { pathname } = useLocation()
 
-    const showMonthNav = monthNavRoutes.some((path) => pathname.startsWith(path))
+    const showMonthNav = monthNavRoutes.some(
+        (path) => pathname === path || pathname.startsWith(`${path}/`),
+    )
     const showDashboardSections =
         pathname.startsWith('/dashboard') || pathname.startsWith('/transactions')
 

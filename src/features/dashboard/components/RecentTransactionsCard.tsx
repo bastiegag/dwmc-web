@@ -1,10 +1,10 @@
 import { Card, AppLink } from '@/components/ui'
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
-import { useSelectedMonth } from '@/shared/month'
 import { TransactionRow } from '@/features/transactions/components/TransactionRow'
 
 type Props = {
     transactions: SummaryRecentTransaction[]
+    month: string
     sectionColorsById?: Readonly<Record<string, string>>
     onEdit: (transactionId: string) => void
 }
@@ -24,9 +24,12 @@ const getSecondaryText = (transaction: SummaryRecentTransaction): string => {
     return transaction.account?.name ? `${category} · ${transaction.account.name}` : category
 }
 
-export const RecentTransactionsCard = ({ transactions, sectionColorsById = {}, onEdit }: Props) => {
-    const { month } = useSelectedMonth()
-
+export const RecentTransactionsCard = ({
+    transactions,
+    month,
+    sectionColorsById = {},
+    onEdit,
+}: Props) => {
     return (
         <Card
             title={

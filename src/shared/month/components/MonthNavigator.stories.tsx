@@ -19,7 +19,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Shared month navigation for URL-backed monthly views. The previous and next controls are icon-only but have explicit accessible labels.',
+                    'Shared month navigation for Transactions and Budgets. The Dashboard is current-month-only and does not render this navigator. Previous and next controls have explicit accessible labels.',
             },
         },
     },

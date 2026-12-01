@@ -27,28 +27,37 @@ The `/tools/categories` path redirects to `/categories`.
 
 ## Month-Based Navigation
 
-The selected month is stored in the URL query string as `month=YYYY-MM`.
+Transactions and Budgets store their selected month in the URL query string as
+`month=YYYY-MM`. The Dashboard always uses the current local calendar month and
+does not use this URL state.
 
 Rules:
 
-- If `month` is missing, the app falls back to the current month.
-- If `month` is invalid, the app falls back to the current month.
+- If `month` is missing or invalid on Transactions and Budgets, those pages use
+  the current month.
+- Dashboard ignores a `month` parameter and removes only that parameter from
+  its URL with replacement history. Other query parameters are preserved.
+- The Dashboard refreshes its current month at local month rollover and when
+  the window regains focus or visibility.
 - The month is not stored in localStorage.
-- Dashboard, Transactions, and Budgets use the selected month.
-- Navigation links preserve the current month.
+- Transactions and Budgets use the URL-selected month; the Dashboard uses the
+  current month independently.
+- Navigation links preserve the selected month for Transactions and Budgets.
 
 Examples:
 
-- `/dashboard?month=2026-06`
+- `/dashboard`
 - `/transactions?month=2026-06`
 - `/budgets?month=2026-06`
 
 ## Month Navigator
 
-The shared month navigator appears in the app layout on the dashboard, transactions, and budgets screens.
+The shared month navigator appears in the app layout on Transactions and
+Budgets. It is not rendered on the Dashboard, which is current-month-only.
 
-It uses the selected month from the URL and moves one month backward or forward at a time.
-Navigation updates the query string with `replace: true` so month changes do not create extra history entries.
+It uses the selected month from the URL and moves one month backward or forward
+at a time. Navigation updates the query string with `replace: true` so month
+changes do not create extra history entries.
 
 ## Bottom Navigation
 

@@ -103,10 +103,16 @@ intentional when a transaction affects accounts, budgets, or dashboard data.
 
 ## Month and navigation rules
 
-The selected month is URL state on dashboard, transactions, and budgets routes.
-Missing or invalid values fall back to the current local calendar month without
-rewriting the URL. Month navigation uses replacement history and preserves
-unrelated query parameters. Application links preserve the selected month.
+The selected month is URL state on Transactions and Budgets routes. Missing or
+invalid values fall back to the current local calendar month without rewriting
+the URL. Month navigation uses replacement history and preserves unrelated
+query parameters.
+
+The Dashboard always requests the current local calendar month. Its
+`useCurrentMonth` hook updates at the next month boundary and refreshes on
+window focus or document visibility restoration. Dashboard URLs discard only
+an obsolete `month` parameter using replacement history; unrelated query
+parameters remain intact.
 
 Mobile global navigation exposes Overview, Budgets, Accounts, and Tools.
 Transactions remains an independent route exposed through dashboard secondary

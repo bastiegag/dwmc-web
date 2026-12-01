@@ -1,11 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useQueryClient } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
-import { render, renderMonthAwareNavigation } from '@/test/utils/render'
+import { render, MonthLocationProbe } from '@/test/utils/render'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
-import { MonthNavigator } from '@/shared/month'
 import { server } from '@/test/mocks/server'
 import { createTransaction } from '@/test/fixtures/domain'
 import { dashboardQueryKeys } from '@/features/dashboard/hooks/use-monthly-summary'
@@ -30,13 +29,36 @@ describe('DashboardPage', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
     it('renders heading and loading state', () => {
         render(<DashboardPage />)
         expect(screen.getByRole('heading', { name: /dashboard/i, level: 1 })).toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent(/loading summary/i)
     })
 
+    it('defaults Dashboard-created transactions to today, not a historical URL month', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 10, 30, 12))
+        const user = userEvent.setup()
+
+        render(
+            <>
+                <DashboardPage />
+                <PrimaryActionButton />
+            </>,
+            { initialEntries: ['/dashboard?month=2026-05'] },
+        )
+
+        await user.click(await screen.findByTestId('primary-action-button'))
+        expect(screen.getByLabelText(/Date/)).toHaveValue('2026-11-30')
+    })
+
     it('shows summary cards when data is present', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 5, 15, 12))
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
         expect(await screen.findByText('Income')).toBeInTheDocument()
         expect(screen.getByText('Expenses')).toBeInTheDocument()
@@ -54,6 +76,8 @@ describe('DashboardPage', () => {
     })
 
     it('shows the empty state for a month with no activity', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 1, 15, 12))
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-02'] })
 
         expect(
@@ -146,6 +170,8 @@ describe('DashboardPage', () => {
 
     it('keeps visible summary data when a background refresh fails', async () => {
         const user = userEvent.setup()
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 5, 15, 12))
         render(
             <>
                 <DashboardPage />
@@ -172,21 +198,97 @@ describe('DashboardPage', () => {
         expect(screen.getByRole('status')).toHaveTextContent(/summary refresh failed/i)
     })
 
-    it('requests the newly selected month when the shared navigator changes month', async () => {
-        const user = userEvent.setup()
-        renderMonthAwareNavigation(
-            <>
-                <MonthNavigator />
-                <DashboardPage />
-            </>,
-            '2026-06',
+    it('uses the current month, ignores stale month parameters, and preserves other URL state', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 10, 30, 12))
+        let requestedMonth: string | null = null
+        let requestedRecentLimit: string | null = null
+        server.use(
+            http.get('http://localhost:8787/summary/monthly*', ({ request }) => {
+                const searchParams = new URL(request.url).searchParams
+                requestedMonth = searchParams.get('month')
+                requestedRecentLimit = searchParams.get('recentLimit')
+                return HttpResponse.json({
+                    data: {
+                        month: requestedMonth,
+                        period: {
+                            startDate: '2026-11-01T00:00:00.000Z',
+                            endDate: '2026-12-01T00:00:00.000Z',
+                        },
+                        totals: {
+                            incomeTotal: 0,
+                            expenseTotal: 0,
+                            adjustmentTotal: 0,
+                            transferTotal: 0,
+                            netTotal: 0,
+                            transactionCount: 0,
+                        },
+                        topExpenseCategories: [],
+                        topIncomeCategories: [],
+                        accountBreakdown: [],
+                        recentTransactions: [],
+                    },
+                })
+            }),
         )
 
-        await screen.findByText('Income')
-        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+        render(
+            <>
+                <DashboardPage />
+                <MonthLocationProbe />
+            </>,
+            { initialEntries: ['/dashboard?month=2026-05&campaign=summer'] },
+        )
 
-        expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard?month=2026-07')
-        expect(await screen.findByText('23 transactions this month')).toBeInTheDocument()
+        expect(
+            await screen.findByRole('heading', { name: /no activity this month/i }),
+        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(requestedMonth).toBe('2026-11')
+            expect(requestedRecentLimit).toBe('5')
+        })
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard?campaign=summer')
+    })
+
+    it('refreshes the summary for the new current month after focus', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 9, 31, 23, 59, 59))
+        const requestedMonths: string[] = []
+        server.use(
+            http.get('http://localhost:8787/summary/monthly*', ({ request }) => {
+                const month = new URL(request.url).searchParams.get('month') ?? ''
+                requestedMonths.push(month)
+                return HttpResponse.json({
+                    data: {
+                        month,
+                        period: {
+                            startDate: `${month}-01T00:00:00.000Z`,
+                            endDate: `${month}-30T00:00:00.000Z`,
+                        },
+                        totals: {
+                            incomeTotal: 0,
+                            expenseTotal: 0,
+                            adjustmentTotal: 0,
+                            transferTotal: 0,
+                            netTotal: 0,
+                            transactionCount: 0,
+                        },
+                        topExpenseCategories: [],
+                        topIncomeCategories: [],
+                        accountBreakdown: [],
+                        recentTransactions: [],
+                    },
+                })
+            }),
+        )
+
+        render(<DashboardPage />)
+        await waitFor(() => expect(requestedMonths).toContain('2026-10'))
+
+        vi.setSystemTime(new Date(2026, 10, 1, 0, 0, 5))
+        window.dispatchEvent(new Event('focus'))
+
+        await waitFor(() => expect(requestedMonths).toContain('2026-11'))
     })
 
     it('loads the complete transaction before opening its dashboard edit form', async () => {

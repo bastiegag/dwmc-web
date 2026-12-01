@@ -30,11 +30,10 @@ describe('AppLayout', () => {
         mockIsLoggingOut = false
     })
 
-    it('renders the month navigator on dashboard routes', () => {
+    it('does not render the month navigator on dashboard routes', () => {
         renderAppLayout('/dashboard?month=2026-06')
-        expect(screen.getByRole('status')).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /previous month/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /next month/i })).not.toBeInTheDocument()
         expect(screen.getByRole('link', { name: "Dude, where's my cash? — Home" })).toHaveAttribute(
             'href',
             '/dashboard?month=2026-06',
@@ -44,6 +43,15 @@ describe('AppLayout', () => {
             '/dashboard?month=2026-06',
         )
     })
+
+    it.each(['/transactions?month=2026-06', '/budgets?month=2026-06'])(
+        'renders the month navigator on %s',
+        (path) => {
+            renderAppLayout(path)
+            expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
+            expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
+        },
+    )
 
     it('hides the month navigator on routes that do not need it', () => {
         renderAppLayout('/accounts')
