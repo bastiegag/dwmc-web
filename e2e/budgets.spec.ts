@@ -351,7 +351,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('button', { name: 'Create budget' }).click()
     await expectBudgetValues(page, 0, 100)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await page.getByRole('heading', { name: 'Transactions', exact: true }).waitFor()
     await page.getByTestId('primary-action-button').click()
     const firstTransactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
@@ -366,7 +366,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 25, 75)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await expect(page.getByText('June groceries')).toBeVisible()
     const juneTransaction = page.getByText('June groceries').locator('xpath=ancestor::li[1]')
     await juneTransaction.getByRole('button', { name: /June groceries/ }).click()
@@ -378,7 +378,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await page.getByTestId('primary-action-button').click()
     const secondTransactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
     await secondTransactionDialog.getByLabel('Amount').fill('10')
@@ -392,7 +392,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 10, 90)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     const archivedTransaction = page
         .getByText('Archived groceries')
         .locator('xpath=ancestor::li[1]')

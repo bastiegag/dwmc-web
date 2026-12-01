@@ -248,7 +248,7 @@ test('authenticated application pages have no automated accessibility violations
 
     const pages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
-        { path: '/transactions?month=2026-01', heading: 'No transactions found' },
+        { path: '/transactions/list?month=2026-01', heading: 'No transactions found' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/accounts', heading: 'No accounts yet' },
         { path: '/categories', heading: 'No categories yet' },
@@ -269,7 +269,7 @@ test('populated financial pages have no automated accessibility violations', asy
     const populatedPages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
         { path: '/accounts', heading: 'Accounts' },
-        { path: '/transactions?month=2026-01', heading: 'Transactions' },
+        { path: '/transactions/list?month=2026-01', heading: 'Transactions' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/categories', heading: 'Categories' },
     ]

@@ -8,7 +8,6 @@ import {
     AppBottomNavigation,
     DesktopSidebar,
     ContextualFloatingActionButton,
-    DashboardSectionNavigation,
     SkipLink,
 } from '@/components/layout'
 
@@ -22,9 +21,6 @@ export const AppLayout = () => {
     const showMonthNav = monthNavRoutes.some(
         (path) => pathname === path || pathname.startsWith(`${path}/`),
     )
-    const showDashboardSections =
-        pathname.startsWith('/dashboard') || pathname.startsWith('/transactions')
-
     return (
         <>
             <SkipLink />
@@ -33,8 +29,6 @@ export const AppLayout = () => {
             <PrimaryActionProvider>
                 <div className="flex min-h-dvh flex-col lg:pl-64">
                     <AppTopBar onLogout={logout} isLoggingOut={isLoggingOut} />
-
-                    {showDashboardSections && <DashboardSectionNavigation />}
 
                     {showMonthNav && (
                         <div className="flex p-4 items-center justify-center">

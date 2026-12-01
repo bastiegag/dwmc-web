@@ -1,15 +1,21 @@
 import { Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Target, WalletCards, Wrench } from 'lucide-react'
+import { LayoutDashboard, ReceiptText, Target, WalletCards } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useSelectedMonth } from '@/shared/month'
+import { getSearchWithoutPage } from './navigation-utils'
 
 const navigation = [
     {
-        name: 'Overview',
+        name: 'Home',
         to: '/dashboard',
         icon: LayoutDashboard,
-        paths: ['/dashboard', '/transactions'],
+    },
+    {
+        name: 'Transactions',
+        to: '/transactions',
+        icon: ReceiptText,
+        matchPrefix: true,
     },
     {
         name: 'Budgets',
@@ -21,22 +27,12 @@ const navigation = [
         to: '/accounts',
         icon: WalletCards,
     },
-    {
-        name: 'Tools',
-        to: '/tools',
-        icon: Wrench,
-        matchPrefix: true,
-    },
 ] as const
 
 const matchesPath = (pathname: string, path: string) =>
     pathname === path || pathname.startsWith(`${path}/`)
 
 const isNavigationActive = (pathname: string, item: (typeof navigation)[number]): boolean => {
-    if ('paths' in item) {
-        return item.paths.some((path) => matchesPath(pathname, path))
-    }
-
     if ('matchPrefix' in item && item.matchPrefix) {
         return matchesPath(pathname, item.to)
     }
@@ -46,7 +42,11 @@ const isNavigationActive = (pathname: string, item: (typeof navigation)[number])
 
 export const AppBottomNavigation = () => {
     const { month } = useSelectedMonth()
-    const { pathname } = useLocation()
+    const location = useLocation()
+    const { pathname } = location
+    const transactionSearch = pathname.startsWith('/transactions')
+        ? getSearchWithoutPage(location.search)
+        : ''
 
     return (
         <nav
@@ -65,14 +65,17 @@ export const AppBottomNavigation = () => {
                     const active = isNavigationActive(pathname, item)
 
                     const Icon = item.icon
+                    const to =
+                        item.to === '/budgets'
+                            ? { pathname: item.to, search: `?month=${encodeURIComponent(month)}` }
+                            : item.to === '/transactions'
+                              ? { pathname: item.to, search: transactionSearch }
+                              : item.to
 
                     return (
                         <li key={item.to} className="min-w-0">
                             <Link
-                                to={{
-                                    pathname: item.to,
-                                    search: `?month=${encodeURIComponent(month)}`,
-                                }}
+                                to={to}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
                                     'flex h-full min-h-11 flex-col',

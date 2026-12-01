@@ -71,7 +71,7 @@ describe('DashboardPage', () => {
         expect(screen.getByText('Grocery Store')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: /view all transactions/i })).toHaveAttribute(
             'href',
-            '/transactions?month=2026-06',
+            '/transactions/list?month=2026-06',
         )
     })
 

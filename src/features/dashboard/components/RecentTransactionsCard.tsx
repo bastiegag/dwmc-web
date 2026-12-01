@@ -70,7 +70,7 @@ export const RecentTransactionsCard = ({
             )}
 
             <div className="mt-5 text-right">
-                <AppLink to={`/transactions?month=${month}`} className="text-sm">
+                <AppLink to={`/transactions/list?month=${month}`} className="text-sm">
                     View all transactions
                 </AppLink>
             </div>

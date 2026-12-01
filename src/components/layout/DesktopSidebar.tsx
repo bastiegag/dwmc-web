@@ -1,8 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { LayoutDashboard, Target, WalletCards, Wrench, ReceiptText } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useSelectedMonth } from '@/shared/month'
+import { getSearchWithoutPage } from './navigation-utils'
 import { Logo } from './Logo'
 
 const navigation = [
@@ -20,6 +22,7 @@ const navigation = [
         name: 'Transactions',
         to: '/transactions',
         icon: ReceiptText,
+        matchPrefix: true,
     },
     {
         name: 'Accounts',
@@ -36,7 +39,10 @@ const navigation = [
 
 export const DesktopSidebar = () => {
     const { month } = useSelectedMonth()
-    const search = `?month=${encodeURIComponent(month)}`
+    const location = useLocation()
+    const transactionSearch = location.pathname.startsWith('/transactions')
+        ? getSearchWithoutPage(location.search)
+        : ''
 
     return (
         <aside
@@ -50,10 +56,7 @@ export const DesktopSidebar = () => {
         >
             <div className="flex h-16 shrink-0 items-center px-6">
                 <Link
-                    to={{
-                        pathname: '/dashboard',
-                        search,
-                    }}
+                    to="/dashboard"
                     aria-label="DWMC — Home"
                     className={cn(
                         'flex items-center gap-3 rounded-md',
@@ -73,14 +76,20 @@ export const DesktopSidebar = () => {
                 <ul className="space-y-1">
                     {navigation.map((item) => {
                         const Icon = item.icon
+                        const to =
+                            item.to === '/budgets'
+                                ? {
+                                      pathname: item.to,
+                                      search: `?month=${encodeURIComponent(month)}`,
+                                  }
+                                : item.to === '/transactions'
+                                  ? { pathname: item.to, search: transactionSearch }
+                                  : item.to
 
                         return (
                             <li key={item.to}>
                                 <NavLink
-                                    to={{
-                                        pathname: item.to,
-                                        search,
-                                    }}
+                                    to={to}
                                     end={'matchPrefix' in item ? !item.matchPrefix : true}
                                     className={({ isActive }) =>
                                         cn(

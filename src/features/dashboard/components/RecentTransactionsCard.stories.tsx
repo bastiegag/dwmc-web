@@ -22,7 +22,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "Shows recent transactions from the Dashboard's current-month summary. The View all link receives that month explicitly, independent of stale Dashboard URL parameters.",
+                    "Shows recent transactions from the Dashboard's current-month summary. The View all link opens History for that month, independent of stale Dashboard URL parameters.",
             },
         },
     },

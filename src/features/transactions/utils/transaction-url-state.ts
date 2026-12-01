@@ -143,6 +143,13 @@ export const buildTransactionSearchParams = (
     return searchParams
 }
 
+export const getTransactionNavigationSearch = (search: string): string => {
+    const current = new URLSearchParams(search)
+    const { period, filters } = parseTransactionUrlState(current)
+    const normalized = buildTransactionSearchParams(current, period, filters).toString()
+    return normalized ? `?${normalized}` : ''
+}
+
 export const toTransactionRequestParams = (
     period: Period,
     filters: TransactionFilterValues,

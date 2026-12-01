@@ -70,6 +70,7 @@ The root route redirects to `/login`. Protected application routes include:
 
 - `/dashboard`
 - `/transactions`
+- `/transactions/list`
 - `/budgets`
 - `/accounts`
 - `/categories`
@@ -111,6 +112,13 @@ periods and filters are committed URL state, while the Period & Filters dialog
 owns only temporary drafts. Applying a selection or navigating a period updates
 the URL as one history entry and resets pagination.
 
+Transactions uses a shared layout at `/transactions`: the index route is
+Overview, and `/transactions/list` is History. The layout owns the shared
+period/filter controls, result count, create/edit dialog, and primary action;
+History owns the existing transaction listing and pagination. Switching
+between the two views preserves period, filters, and unrelated query
+parameters, but removes History's page parameter.
+
 The Dashboard always requests the current local calendar month. Its
 `useCurrentMonth` hook updates at the next month boundary and refreshes on
 window focus or document visibility restoration. Dashboard URLs discard only
@@ -123,10 +131,11 @@ label, result count, and callbacks from the feature page; the app layout uses
 the same component for Budgets. The shared component does not own URL state or
 fetch data.
 
-Mobile global navigation exposes Overview, Budgets, Accounts, and Tools.
-Transactions remains an independent route exposed through dashboard secondary
-navigation. Desktop navigation also includes Transactions. The contextual
-floating action is registered by the active page and rendered by the layout.
+Mobile global navigation exposes Home, Transactions, Budgets, and Accounts;
+Tools is available in the top bar. The Transactions item is active for both
+its Overview and History routes. Desktop navigation includes those same
+destinations and Tools. The contextual floating action is registered by the
+active page and rendered by the layout.
 
 ## Feature boundaries
 

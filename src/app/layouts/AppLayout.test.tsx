@@ -30,17 +30,24 @@ describe('AppLayout', () => {
         mockIsLoggingOut = false
     })
 
-    it('does not render a period navigator on dashboard routes', () => {
+    it('keeps Dashboard independent of transaction navigation and stale month queries', () => {
         renderAppLayout('/dashboard?month=2026-06')
         expect(screen.queryByRole('button', { name: /previous period/i })).not.toBeInTheDocument()
         expect(screen.queryByRole('button', { name: /next period/i })).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole('navigation', { name: 'Dashboard sections' }),
+        ).not.toBeInTheDocument()
         expect(screen.getByRole('link', { name: "Dude, where's my cash? — Home" })).toHaveAttribute(
             'href',
-            '/dashboard?month=2026-06',
+            '/dashboard',
         )
         expect(screen.getByRole('link', { name: 'DWMC — Home' })).toHaveAttribute(
             'href',
-            '/dashboard?month=2026-06',
+            '/dashboard',
+        )
+        expect(screen.getByRole('link', { name: 'Tools and settings' })).toHaveAttribute(
+            'href',
+            '/tools',
         )
     })
 
@@ -50,8 +57,8 @@ describe('AppLayout', () => {
         expect(screen.getByRole('button', { name: /next period/i })).toBeInTheDocument()
     })
 
-    it('leaves the transaction period navigator to the Transactions page', () => {
-        renderAppLayout('/transactions?month=2026-06')
+    it('leaves the transaction period navigator to the nested Transactions layout', () => {
+        renderAppLayout('/transactions/list?month=2026-06')
         expect(screen.queryByRole('button', { name: /previous period/i })).not.toBeInTheDocument()
         expect(screen.queryByRole('button', { name: /next period/i })).not.toBeInTheDocument()
     })

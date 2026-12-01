@@ -12,15 +12,10 @@ test('mobile users can navigate and safely cancel a transaction form', async ({ 
 
     await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
     await page.goto('/dashboard?month=2026-08')
-    await page
-        .getByRole('navigation', { name: 'Dashboard section' })
-        .getByRole('link', {
-            name: 'Transactions',
-        })
-        .click()
-    await expect(page).toHaveURL('/transactions?month=2026-08')
+    await page.getByTestId('mobile-bottom-nav').getByRole('link', { name: 'Transactions' }).click()
+    await expect(page).toHaveURL('/transactions')
     await expect(
-        page.getByTestId('mobile-bottom-nav').getByRole('link', { name: 'Overview' }),
+        page.getByTestId('mobile-bottom-nav').getByRole('link', { name: 'Transactions' }),
     ).toHaveAttribute('aria-current', 'page')
 
     await page.getByTestId('primary-action-button').click()
@@ -32,5 +27,5 @@ test('mobile users can navigate and safely cancel a transaction form', async ({ 
     await page.goBack()
     await expect(page).toHaveURL('/dashboard')
     await page.goForward()
-    await expect(page).toHaveURL('/transactions?month=2026-08')
+    await expect(page).toHaveURL('/transactions')
 })

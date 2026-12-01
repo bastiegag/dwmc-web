@@ -11,7 +11,8 @@ The protected shell is rendered by the app layout, while auth screens use a dedi
 The current route map includes:
 
 - `/dashboard`
-- `/transactions`
+- `/transactions` (Transactions Overview)
+- `/transactions/list` (Transaction History)
 - `/budgets`
 - `/accounts`
 - `/tools`
@@ -66,8 +67,26 @@ Rules:
 Examples:
 
 - `/dashboard`
-- `/transactions?month=2026-06`
+- `/transactions?month=2026-06` (Overview)
+- `/transactions/list?month=2026-06` (History)
 - `/budgets?month=2026-06`
+
+## Transactions Section
+
+Transactions shares one layout and URL-backed period/filter selection across
+its two child views:
+
+- **Overview** at `/transactions` is a structural landing page for future
+  transaction insights. It reports the matching transaction count without
+  loading the full History list.
+- **History** at `/transactions/list` owns the existing transaction list,
+  pagination, editing, and archive workflows.
+- The secondary Overview/History navigation is available on both views.
+  Switching views preserves period, filters, and unrelated query parameters,
+  while dropping the History-only `page` parameter.
+- The shared Transactions layout owns the PeriodNavigator, Period & Filters
+  dialog, transaction creation/edit dialog, and primary action. Neither view
+  mounts a duplicate dialog or navigator.
 
 ## Period Navigator
 
@@ -81,26 +100,26 @@ PeriodNavigator.
 The component is presentation-only; pages provide labels, counts, URL-backed
 state, and callbacks.
 
-## Bottom Navigation
+## Mobile Navigation
 
 The mobile bottom navigation links to the main app destinations and preserves
-the monthly selection when one applies.
+the monthly selection for Budgets. It preserves Transactions period/filter
+state when navigating between its Overview and History destinations and drops
+History pagination.
 
 Current mobile global destinations:
 
-- Overview
+- Home
+- Transactions
 - Budgets
 - Accounts
-- Tools
 
-Transactions is not a mobile global destination. It remains an independent
-`/transactions` route and feature, exposed through the Dashboard section's
-secondary navigation alongside `/dashboard`.
+Tools and settings remain available from the top bar.
 
-The Dashboard global item is active on both `/dashboard` and `/transactions`.
-Within the secondary navigation, Overview is active on `/dashboard` and
-Transactions is active on `/transactions`. The active route is highlighted
-based on the current pathname.
+The Transactions item is active on both `/transactions` and
+`/transactions/list`. The Dashboard Home item is active only on `/dashboard`.
+Transactions has its own secondary Overview/History navigation; Dashboard no
+longer has a secondary section navigation.
 Tools uses prefix matching so nested tool routes remain active when the user drills into them.
 
 Example:
@@ -109,9 +128,10 @@ If the current URL is `/budgets?month=2026-05`, tapping Accounts navigates to `/
 
 ## Desktop Navigation
 
-The desktop sidebar shows the same main destinations plus Transactions.
-It preserves the month in its links when one applies and highlights the active
-route.
+The desktop sidebar links to Home, Budgets, Transactions, Accounts, and Tools.
+It preserves the month for Budgets and transaction period/filter state when
+already inside Transactions, while dropping History pagination. The
+Transactions item is active for both nested views.
 
 ## Contextual Floating Action
 

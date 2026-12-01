@@ -65,7 +65,7 @@ describe('RecentTransactionsCard', () => {
         expect(screen.getByText('Jun 30, 2026')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: 'View all transactions' })).toHaveAttribute(
             'href',
-            '/transactions?month=2026-11',
+            '/transactions/list?month=2026-11',
         )
         await user.click(screen.getByRole('button', { name: /Grocery Store/ }))
         expect(onEdit).toHaveBeenCalledWith('expense')
@@ -98,7 +98,7 @@ describe('RecentTransactionsCard', () => {
         expect(screen.getByText('No recent transactions.')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: 'View all transactions' })).toHaveAttribute(
             'href',
-            '/transactions?month=2026-11',
+            '/transactions/list?month=2026-11',
         )
     })
 })

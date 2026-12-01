@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
 import { render, screen } from '@/test/utils/render'
 import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage'
+import { TransactionsOverviewPage } from '@/features/transactions/pages/TransactionsOverviewPage'
+import { TransactionsLayout } from '@/features/transactions/layouts/TransactionsLayout'
 import { PrimaryActionButton } from '@/shared/primary-action'
 import { formatLocalDate } from '@/shared/date'
 import { server } from '@/test/mocks/server'
@@ -32,6 +35,21 @@ const RefreshTransactions = () => {
     )
 }
 
+const renderTransactionsPage = (children: ReactNode = null, initialEntry = '/transactions/list') =>
+    render(
+        <>
+            <Routes>
+                <Route path="/transactions" element={<TransactionsLayout />}>
+                    <Route index element={<TransactionsOverviewPage />} />
+                    <Route path="list" element={<TransactionsPage />} />
+                </Route>
+            </Routes>
+            {children}
+            <LocationProbe />
+        </>,
+        { initialEntries: [initialEntry] },
+    )
+
 describe('TransactionsPage', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
@@ -40,14 +58,7 @@ describe('TransactionsPage', () => {
 
     it('opens a new transaction with the selected historical month date', async () => {
         const user = userEvent.setup()
-        render(
-            <>
-                <TransactionsPage />
-                <PrimaryActionButton />
-                <LocationProbe />
-            </>,
-            { initialEntries: ['/transactions?month=2026-05'] },
-        )
+        renderTransactionsPage(<PrimaryActionButton />, '/transactions/list?month=2026-05')
 
         await user.click(screen.getByTestId('primary-action-button'))
 
@@ -59,14 +70,7 @@ describe('TransactionsPage', () => {
         const today = formatLocalDate()
         const currentMonth = today.slice(0, 7)
 
-        render(
-            <>
-                <TransactionsPage />
-                <PrimaryActionButton />
-                <LocationProbe />
-            </>,
-            { initialEntries: [`/transactions?month=${currentMonth}`] },
-        )
+        renderTransactionsPage(<PrimaryActionButton />, `/transactions/list?month=${currentMonth}`)
 
         await user.click(screen.getByTestId('primary-action-button'))
 
@@ -74,7 +78,7 @@ describe('TransactionsPage', () => {
     })
 
     it('shows an initial loading status before transactions are available', () => {
-        render(<TransactionsPage />)
+        renderTransactionsPage()
 
         expect(screen.getByText('Loading transactions')).toBeInTheDocument()
     })
@@ -95,7 +99,7 @@ describe('TransactionsPage', () => {
             }),
         )
 
-        render(<TransactionsPage />)
+        renderTransactionsPage()
 
         expect(await screen.findByText('Transactions unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load transactions')
@@ -122,7 +126,7 @@ describe('TransactionsPage', () => {
             }),
         )
 
-        render(<TransactionsPage />)
+        renderTransactionsPage()
 
         expect(await screen.findByText('Accounts unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load accounts')
@@ -164,20 +168,18 @@ describe('TransactionsPage', () => {
             }),
         )
 
-        render(
-            <>
-                <TransactionsPage />
-                <RefreshTransactions />
-            </>,
-            { initialEntries: ['/transactions?month=2026-06'] },
-        )
+        renderTransactionsPage(<RefreshTransactions />, '/transactions/list?month=2026-06')
 
         expect(await screen.findByText('Cached transaction')).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Refresh transactions' }))
 
         expect(await screen.findByText('Transactions refresh failed')).toBeInTheDocument()
         expect(screen.getByText('Transaction list refresh failed')).toBeInTheDocument()
-        expect(screen.getByRole('status')).toHaveTextContent('Transaction list refresh failed')
+        expect(
+            screen
+                .getAllByRole('status')
+                .some((status) => status.textContent?.includes('Transaction list refresh failed')),
+        ).toBe(true)
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.getByText('Cached transaction')).toBeInTheDocument()
         expect(
@@ -223,13 +225,7 @@ describe('TransactionsPage', () => {
             }),
         )
 
-        render(
-            <>
-                <TransactionsPage />
-                <LocationProbe />
-            </>,
-            { initialEntries: ['/transactions?month=2026-06&source=dashboard'] },
-        )
+        renderTransactionsPage(null, '/transactions/list?month=2026-06&source=dashboard')
 
         expect(await screen.findByText('Page 1')).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Next transaction page' }))
@@ -243,7 +239,7 @@ describe('TransactionsPage', () => {
 
         expect(requests).toHaveLength(2)
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
-            '/transactions?month=2026-06&source=dashboard',
+            '/transactions/list?month=2026-06&source=dashboard',
         )
 
         await user.click(screen.getByRole('button', { name: 'Apply' }))
@@ -256,7 +252,7 @@ describe('TransactionsPage', () => {
             })
         })
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
-            '/transactions?source=dashboard&month=2026-06&search=market&type=INCOME',
+            '/transactions/list?source=dashboard&month=2026-06&search=market&type=INCOME',
         )
         expect(await screen.findByText('Page 1')).toBeInTheDocument()
         expect(
@@ -276,9 +272,7 @@ describe('TransactionsPage', () => {
             }),
         )
 
-        render(<TransactionsPage />, {
-            initialEntries: ['/transactions?period=weekly&week=2026-11-23'],
-        })
+        renderTransactionsPage(null, '/transactions/list?period=weekly&week=2026-11-23')
 
         expect(await screen.findByText('One result')).toBeInTheDocument()
         expect(screen.getByText('9 transactions')).toBeInTheDocument()
@@ -289,9 +283,7 @@ describe('TransactionsPage', () => {
 
     it('discards cancelled drafts and restores applied values when reopened', async () => {
         const user = userEvent.setup()
-        render(<TransactionsPage />, {
-            initialEntries: ['/transactions?month=2026-11&type=EXPENSE'],
-        })
+        renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE')
 
         await user.click(screen.getByRole('button', { name: 'Choose period: November 2026' }))
         await user.click(screen.getByRole('button', { name: 'Yearly' }))
@@ -308,7 +300,7 @@ describe('TransactionsPage', () => {
 
     it('closes on Escape and restores focus to the period trigger', async () => {
         const user = userEvent.setup()
-        render(<TransactionsPage />)
+        renderTransactionsPage()
 
         const trigger = screen.getByRole('button', { name: 'Choose period: November 2026' })
         await user.click(trigger)
@@ -321,9 +313,10 @@ describe('TransactionsPage', () => {
     })
 
     it('disables period arrows for custom ranges', async () => {
-        render(<TransactionsPage />, {
-            initialEntries: ['/transactions?period=custom&startDate=2026-11-05&endDate=2026-11-22'],
-        })
+        renderTransactionsPage(
+            null,
+            '/transactions/list?period=custom&startDate=2026-11-05&endDate=2026-11-22',
+        )
 
         expect(screen.getByLabelText('Go to previous period')).toBeDisabled()
         expect(screen.getByLabelText('Go to next period')).toBeDisabled()
@@ -331,16 +324,9 @@ describe('TransactionsPage', () => {
 
     it('defaults new transaction dates inside non-month periods', async () => {
         const user = userEvent.setup()
-        render(
-            <>
-                <TransactionsPage />
-                <PrimaryActionButton />
-            </>,
-            {
-                initialEntries: [
-                    '/transactions?period=custom&startDate=2026-05-10&endDate=2026-05-20',
-                ],
-            },
+        renderTransactionsPage(
+            <PrimaryActionButton />,
+            '/transactions/list?period=custom&startDate=2026-05-10&endDate=2026-05-20',
         )
 
         await user.click(screen.getByTestId('primary-action-button'))

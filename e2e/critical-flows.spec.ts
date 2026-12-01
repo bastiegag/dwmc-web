@@ -33,22 +33,21 @@ test('a new user can understand the empty application and reach core sections', 
 
     await expect(page.getByRole('heading', { name: 'No activity this month' })).toBeVisible()
 
+    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Transactions' }).click()
     await page
-        .getByRole('navigation', { name: 'Dashboard section' })
-        .getByRole('link', {
-            name: 'Transactions',
-        })
+        .getByRole('navigation', { name: 'Transactions views' })
+        .getByRole('link', { name: 'History' })
         .click()
     await expect(page.getByRole('heading', { name: 'No transactions found' })).toBeVisible()
 
     await page.getByRole('link', { name: 'Accounts' }).click()
     await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Tools' }).click()
+    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Tools' }).click()
     await page.getByRole('link', { name: 'Categories' }).click()
     await expect(page.getByRole('heading', { name: 'No categories yet' })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Tools' }).click()
+    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Tools' }).click()
     await page.getByRole('link', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
 })

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     buildTransactionSearchParams,
+    getTransactionNavigationSearch,
     getTransactionUrlStateKey,
     parseTransactionUrlState,
     toTransactionRequestParams,
@@ -75,6 +76,14 @@ describe('transaction URL state', () => {
         expect(params.has('startDate')).toBe(false)
         expect(params.has('endDate')).toBe(false)
         expect(params.has('page')).toBe(false)
+    })
+
+    it('preserves shared transaction state when switching views and drops History pagination', () => {
+        expect(
+            getTransactionNavigationSearch(
+                '?period=weekly&week=2026-11-23&search=coffee&type=EXPENSE&page=4&source=dashboard',
+            ),
+        ).toBe('?source=dashboard&period=weekly&week=2026-11-23&search=coffee&type=EXPENSE')
     })
 
     it('maps every period to non-conflicting API parameters and includes filters and page', () => {
