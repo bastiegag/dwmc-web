@@ -105,6 +105,7 @@ describe('TransactionDialog', () => {
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
         expect(onArchive).not.toHaveBeenCalled()
         expect(archiveButton).toHaveFocus()
+        expect(screen.getByLabelText('Merchant (optional)')).toHaveValue('Neighbourhood Market')
 
         await user.click(archiveButton)
         const reopenedConfirmation = screen.getByRole('alertdialog', {
@@ -186,5 +187,6 @@ describe('TransactionDialog', () => {
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
         expect(screen.getByRole('dialog', { name: 'Edit transaction' })).toBeInTheDocument()
+        expect(screen.getByLabelText('Merchant (optional)')).toHaveValue('Neighbourhood Market')
     })
 })

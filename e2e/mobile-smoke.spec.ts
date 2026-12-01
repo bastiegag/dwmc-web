@@ -21,8 +21,30 @@ test('mobile users can navigate and safely cancel a transaction form', async ({ 
     await page.getByTestId('primary-action-button').click()
     const dialog = page.getByRole('dialog', { name: 'New Transaction' })
     await expect(dialog).toBeVisible()
+    await dialog.getByLabel('Note (optional)').scrollIntoViewIfNeeded()
+    await expect(dialog.getByRole('heading', { name: 'New Transaction' })).toBeInViewport()
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport()
     await dialog.getByRole('button', { name: 'Close transaction dialog' }).click()
     await expect(dialog).not.toBeVisible()
+
+    await page.getByTestId('primary-action-button').click()
+    const reopenedDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    const handle = reopenedDialog.locator('[data-drawer-handle]')
+    const handleBounds = await handle.boundingBox()
+    if (!handleBounds) throw new Error('The transaction drawer handle is not visible.')
+
+    await page.mouse.move(
+        handleBounds.x + handleBounds.width / 2,
+        handleBounds.y + handleBounds.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(
+        handleBounds.x + handleBounds.width / 2,
+        handleBounds.y + handleBounds.height / 2 + 220,
+        { steps: 10 },
+    )
+    await page.mouse.up()
+    await expect(reopenedDialog).not.toBeVisible()
 
     await page.goBack()
     await expect(page).toHaveURL('/dashboard')

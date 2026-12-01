@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-    Button,
-    ConfirmDialog,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui'
+import { ConfirmDialog, DrawerBody, FormDrawer } from '@/components/ui'
 import { QueryState } from '@/components/feedback'
 import TransactionForm from './TransactionForm'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
@@ -64,29 +56,17 @@ export const TransactionDialog = ({
 
     return (
         <>
-            <Dialog open={open} onOpenChange={handleOpenChange}>
-                <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto overscroll-contain">
-                    <DialogHeader className="mb-4 flex-row items-center justify-between gap-3">
-                        <div>
-                            <DialogTitle>{title}</DialogTitle>
-                            <DialogDescription className="sr-only">
-                                Enter the transaction details and submit the form.
-                            </DialogDescription>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="no-underline hover:bg-accent/10"
-                            size="sm"
-                            disabled={isPending || isArchivePending}
-                            onClick={() => handleOpenChange(false)}
-                            aria-label="Close transaction dialog"
-                        >
-                            Close
-                        </Button>
-                    </DialogHeader>
-
-                    {mode === 'edit' && (detailsLoading || detailsError) ? (
+            <FormDrawer
+                open={open}
+                onOpenChange={handleOpenChange}
+                preventClose={isPending || isArchivePending}
+                title={title}
+                description="Enter the transaction details and submit the form."
+                closeLabel="Close transaction dialog"
+                className="lg:max-w-lg"
+            >
+                {mode === 'edit' && (detailsLoading || detailsError) ? (
+                    <DrawerBody className="flex items-center justify-center py-4">
                         <QueryState
                             isLoading={detailsLoading}
                             isError={Boolean(detailsError)}
@@ -96,27 +76,25 @@ export const TransactionDialog = ({
                             fallbackErrorMessage="Please retry to load the transaction details."
                             onRetry={onRetryDetails}
                         />
-                    ) : (
-                        <>
-                            {optionsState}
-                            <TransactionForm
-                                accounts={accounts}
-                                sections={sections}
-                                initialValues={initialValues ?? undefined}
-                                isPending={isPending}
-                                isArchivePending={isArchivePending}
-                                errorMessage={errorMessage}
-                                onArchive={
-                                    mode === 'edit' && onArchive
-                                        ? () => setArchiveConfirmOpen(true)
-                                        : undefined
-                                }
-                                onSubmit={onSubmit}
-                            />
-                        </>
-                    )}
-                </DialogContent>
-            </Dialog>
+                    </DrawerBody>
+                ) : (
+                    <TransactionForm
+                        accounts={accounts}
+                        sections={sections}
+                        initialValues={initialValues ?? undefined}
+                        isPending={isPending}
+                        isArchivePending={isArchivePending}
+                        errorMessage={errorMessage}
+                        optionsState={optionsState}
+                        onArchive={
+                            mode === 'edit' && onArchive
+                                ? () => setArchiveConfirmOpen(true)
+                                : undefined
+                        }
+                        onSubmit={onSubmit}
+                    />
+                )}
+            </FormDrawer>
             <ConfirmDialog
                 open={isArchiveConfirmOpen}
                 onOpenChange={setArchiveConfirmOpen}

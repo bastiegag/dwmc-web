@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { Button } from '@/components/ui'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 import { TransactionOptionsState } from './TransactionOptionsState'
@@ -89,15 +89,31 @@ const meta = {
         onOpenChange: fn(),
         onSubmit: fn(),
     },
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Responsive transaction form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Pending saves and archives prevent dismissal.',
+            },
+        },
+    },
     render: (args) => <ControlledDialog {...args} />,
 } satisfies Meta<typeof TransactionDialog>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Create: Story = { args: { initialValues: createValues } }
+export const Create: Story = {
+    args: { initialValues: createValues },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 export const Edit: Story = {
     args: { mode: 'edit', initialValues, onArchive: fn() },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+export const MobileEdit: Story = {
+    args: { mode: 'edit', initialValues, onArchive: fn() },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 export const ArchiveConfirmation: Story = {
     args: { mode: 'edit', initialValues, onArchive: fn() },
@@ -147,7 +163,24 @@ export const PendingArchive: Story = {
     },
 }
 export const Pending: Story = {
-    args: { isPending: true, initialValues },
+    args: { mode: 'edit', isPending: true, initialValues },
+    play: async () => {
+        const dialog = within(document.body).getByRole('dialog', { name: 'Edit transaction' })
+        await userEvent.keyboard('{Escape}')
+        await expect(dialog).toBeVisible()
+        await expect(
+            within(dialog).getByRole('button', { name: 'Close transaction dialog' }),
+        ).toBeDisabled()
+    },
+}
+export const ValidationErrors: Story = {
+    args: { initialValues: createValues },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+        await canvas.findAllByRole('alert')
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 export const ServerError: Story = {
     args: {

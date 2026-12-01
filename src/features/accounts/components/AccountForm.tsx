@@ -9,7 +9,7 @@ import {
     SelectField,
     TextField,
 } from '@/components/form'
-import { Button } from '@/components/ui'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 import {
     accountFormSchema,
@@ -81,154 +81,157 @@ export const AccountForm = ({
 
     return (
         <form
-            className="space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={handleSubmit(async (values) => await onSubmit(values))}
             noValidate
         >
-            <TextField
-                id="account-name"
-                label="Account name"
-                placeholder="Checking"
-                required
-                {...register('name')}
-                error={errors.name?.message}
-            />
+            <DrawerBody className="space-y-4 py-4">
+                <TextField
+                    id="account-name"
+                    label="Account name"
+                    placeholder="Checking"
+                    required
+                    {...register('name')}
+                    error={errors.name?.message}
+                />
 
-            <Controller
-                name="type"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <SelectField
-                        id="account-type"
-                        label="Type"
-                        required
-                        options={accountTypeOptions}
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                        error={fieldState.error?.message}
-                    />
-                )}
-            />
-
-            <Controller
-                name="startingBalance"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <CurrencyInput
-                        id="starting-balance"
-                        name={field.name}
-                        ref={field.ref}
-                        value={field.value === null ? null : String(field.value)}
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        label="Starting balance (at setup, optional)"
-                        currency="CAD"
-                        locale="fr-CA"
-                        allowNegative
-                        min={`-${MAX_MONEY_AMOUNT}`}
-                        max={MAX_MONEY_AMOUNT}
-                        error={fieldState.error?.message}
-                    />
-                )}
-            />
-
-            {accountType === 'SAVINGS' ? (
                 <Controller
-                    name="goal"
+                    name="type"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <SelectField
+                            id="account-type"
+                            label="Type"
+                            required
+                            options={accountTypeOptions}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
+
+                <Controller
+                    name="startingBalance"
                     control={control}
                     render={({ field, fieldState }) => (
                         <CurrencyInput
-                            id="goal"
+                            id="starting-balance"
                             name={field.name}
                             ref={field.ref}
-                            value={
-                                field.value === null || field.value === undefined
-                                    ? null
-                                    : String(field.value)
-                            }
+                            value={field.value === null ? null : String(field.value)}
                             onValueChange={field.onChange}
                             onBlur={field.onBlur}
-                            label="Savings goal (optional)"
+                            label="Starting balance (at setup, optional)"
                             currency="CAD"
                             locale="fr-CA"
-                            min="0.01"
+                            allowNegative
+                            min={`-${MAX_MONEY_AMOUNT}`}
                             max={MAX_MONEY_AMOUNT}
                             error={fieldState.error?.message}
                         />
                     )}
                 />
-            ) : null}
 
-            <p className="text-sm text-muted-foreground">
-                Use a balance adjustment transaction later when you need to reconcile this account
-                with reality.
-            </p>
-
-            <Controller
-                name="color"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <ColorPickerField
-                        id="account-color"
-                        label="Color"
-                        required
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                        disabled={isPending || isSubmitting}
-                        error={fieldState.error?.message}
+                {accountType === 'SAVINGS' ? (
+                    <Controller
+                        name="goal"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <CurrencyInput
+                                id="goal"
+                                name={field.name}
+                                ref={field.ref}
+                                value={
+                                    field.value === null || field.value === undefined
+                                        ? null
+                                        : String(field.value)
+                                }
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                label="Savings goal (optional)"
+                                currency="CAD"
+                                locale="fr-CA"
+                                min="0.01"
+                                max={MAX_MONEY_AMOUNT}
+                                error={fieldState.error?.message}
+                            />
+                        )}
                     />
-                )}
-            />
+                ) : null}
 
-            <Controller
-                name="icon"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <IconPickerField
-                        id="account-icon"
-                        label="Icon"
-                        required
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                        disabled={isPending || isSubmitting}
-                        error={fieldState.error?.message}
-                    />
-                )}
-            />
+                <p className="text-sm text-muted-foreground">
+                    Use a balance adjustment transaction later when you need to reconcile this
+                    account with reality.
+                </p>
 
-            <FormError message={errorMessage} />
+                <Controller
+                    name="color"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <ColorPickerField
+                            id="account-color"
+                            label="Color"
+                            required
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            disabled={isPending || isSubmitting}
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
 
-            <Button
-                type="submit"
-                className="w-full"
-                isLoading={isPending || isSubmitting}
-                loadingText="Saving..."
-            >
-                {submitLabel}
-            </Button>
+                <Controller
+                    name="icon"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <IconPickerField
+                            id="account-icon"
+                            label="Icon"
+                            required
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            disabled={isPending || isSubmitting}
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
 
-            {onArchive ? (
-                <div className="border-t border-border/60 pt-4">
-                    <Button
-                        type="button"
-                        color="destructive"
-                        variant="outlined"
-                        className="w-full"
-                        disabled={isPending || isSubmitting || isArchivePending}
-                        isLoading={isArchivePending}
-                        loadingText="Archiving..."
-                        onClick={onArchive}
-                    >
-                        Archive account
-                    </Button>
-                </div>
-            ) : null}
+                <FormError message={errorMessage} />
+            </DrawerBody>
+            <DrawerFooter className="mt-0 sm:flex-col-reverse">
+                <Button
+                    type="submit"
+                    className="w-full"
+                    isLoading={isPending || isSubmitting}
+                    loadingText="Saving..."
+                >
+                    {submitLabel}
+                </Button>
+
+                {onArchive ? (
+                    <div className="border-t border-border/60 pt-4">
+                        <Button
+                            type="button"
+                            color="destructive"
+                            variant="outlined"
+                            className="w-full"
+                            disabled={isPending || isSubmitting || isArchivePending}
+                            isLoading={isArchivePending}
+                            loadingText="Archiving..."
+                            onClick={onArchive}
+                        >
+                            Archive account
+                        </Button>
+                    </div>
+                ) : null}
+            </DrawerFooter>
         </form>
     )
 }

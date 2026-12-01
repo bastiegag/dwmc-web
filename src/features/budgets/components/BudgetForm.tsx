@@ -5,7 +5,14 @@ import { CurrencyInput } from '@/components/form/CurrencyInput'
 import { FormError } from '@/components/form/FormError'
 import { SelectField } from '@/components/form/SelectField'
 import { TextField } from '@/components/form/TextField'
-import { Button, SelectGroup, SelectGroupLabel, SelectItem } from '@/components/ui'
+import {
+    Button,
+    DrawerBody,
+    DrawerFooter,
+    SelectGroup,
+    SelectGroupLabel,
+    SelectItem,
+} from '@/components/ui'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 import {
     budgetFormSchema,
@@ -61,118 +68,123 @@ export const BudgetForm = ({
 
     return (
         <form
-            className="space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={handleSubmit(async (values) => await onSubmit(values))}
             noValidate
         >
-            <fieldset disabled={isDisabled} className="min-w-0 space-y-4 border-0 p-0">
-                <Controller
-                    name="categoryId"
-                    control={control}
-                    render={({ field, fieldState }) => {
-                        const selectedCategory = sections
-                            .flatMap((section) => section.categories)
-                            .find((category) => category.id === field.value)
+            <fieldset
+                disabled={isDisabled}
+                className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
+            >
+                <DrawerBody className="space-y-4 py-4">
+                    <Controller
+                        name="categoryId"
+                        control={control}
+                        render={({ field, fieldState }) => {
+                            const selectedCategory = sections
+                                .flatMap((section) => section.categories)
+                                .find((category) => category.id === field.value)
 
-                        return (
-                            <SelectField
-                                id="budget-category"
-                                label="Category"
+                            return (
+                                <SelectField
+                                    id="budget-category"
+                                    label="Category"
+                                    name={field.name}
+                                    required
+                                    value={field.value || null}
+                                    onValueChange={(value) => field.onChange(value ?? '')}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    disabled={isCategoryDisabled}
+                                    error={fieldState.error?.message}
+                                    description={
+                                        isCategoriesLoading
+                                            ? 'Loading categories...'
+                                            : selectableCategories.length === 0
+                                              ? 'No categories are available. Create a category before adding a budget.'
+                                              : undefined
+                                    }
+                                    placeholder="Select a category"
+                                    valueLabel={
+                                        selectedCategory
+                                            ? `${selectedCategory.name}${selectedCategory.isArchived ? ' (archived)' : ''}`
+                                            : undefined
+                                    }
+                                >
+                                    {sections.map((section) =>
+                                        section.categories.length > 0 ? (
+                                            <SelectGroup key={section.id}>
+                                                <SelectGroupLabel>
+                                                    {section.isArchived
+                                                        ? `${section.name} (archived)`
+                                                        : section.name}
+                                                </SelectGroupLabel>
+                                                {section.categories.map((category) => (
+                                                    <SelectItem
+                                                        key={category.id}
+                                                        value={category.id}
+                                                        disabled={
+                                                            category.isArchived &&
+                                                            category.id !==
+                                                                (initialValues?.categoryId ?? '')
+                                                        }
+                                                    >
+                                                        {category.isArchived
+                                                            ? `${category.name} (archived)`
+                                                            : category.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectGroup>
+                                        ) : null,
+                                    )}
+                                </SelectField>
+                            )
+                        }}
+                    />
+
+                    <TextField
+                        id="budget-month"
+                        label="Month"
+                        type="month"
+                        required
+                        {...register('month')}
+                        error={errors.month?.message}
+                    />
+
+                    <Controller
+                        name="amount"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <CurrencyInput
+                                id="budget-amount"
                                 name={field.name}
-                                required
-                                value={field.value || null}
-                                onValueChange={(value) => field.onChange(value ?? '')}
-                                onBlur={field.onBlur}
                                 ref={field.ref}
-                                disabled={isCategoryDisabled}
+                                value={field.value ?? null}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                label="Amount"
+                                required
+                                currency="CAD"
+                                locale="fr-CA"
+                                min="0"
+                                max={MAX_MONEY_AMOUNT}
                                 error={fieldState.error?.message}
-                                description={
-                                    isCategoriesLoading
-                                        ? 'Loading categories...'
-                                        : selectableCategories.length === 0
-                                          ? 'No categories are available. Create a category before adding a budget.'
-                                          : undefined
-                                }
-                                placeholder="Select a category"
-                                valueLabel={
-                                    selectedCategory
-                                        ? `${selectedCategory.name}${selectedCategory.isArchived ? ' (archived)' : ''}`
-                                        : undefined
-                                }
-                            >
-                                {sections.map((section) =>
-                                    section.categories.length > 0 ? (
-                                        <SelectGroup key={section.id}>
-                                            <SelectGroupLabel>
-                                                {section.isArchived
-                                                    ? `${section.name} (archived)`
-                                                    : section.name}
-                                            </SelectGroupLabel>
-                                            {section.categories.map((category) => (
-                                                <SelectItem
-                                                    key={category.id}
-                                                    value={category.id}
-                                                    disabled={
-                                                        category.isArchived &&
-                                                        category.id !==
-                                                            (initialValues?.categoryId ?? '')
-                                                    }
-                                                >
-                                                    {category.isArchived
-                                                        ? `${category.name} (archived)`
-                                                        : category.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    ) : null,
-                                )}
-                            </SelectField>
-                        )
-                    }}
-                />
-
-                <TextField
-                    id="budget-month"
-                    label="Month"
-                    type="month"
-                    required
-                    {...register('month')}
-                    error={errors.month?.message}
-                />
-
-                <Controller
-                    name="amount"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                        <CurrencyInput
-                            id="budget-amount"
-                            name={field.name}
-                            ref={field.ref}
-                            value={field.value ?? null}
-                            onValueChange={field.onChange}
-                            onBlur={field.onBlur}
-                            label="Amount"
-                            required
-                            currency="CAD"
-                            locale="fr-CA"
-                            min="0"
-                            max={MAX_MONEY_AMOUNT}
-                            error={fieldState.error?.message}
-                        />
-                    )}
-                />
-
-                <Button
-                    type="submit"
-                    className="w-full"
-                    isLoading={isDisabled}
-                    loadingText="Saving..."
-                >
-                    {submitLabel}
-                </Button>
+                            />
+                        )}
+                    />
+                </DrawerBody>
+                <DrawerFooter className="mt-0">
+                    <FormError message={errorMessage} />
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        isLoading={isDisabled}
+                        loadingText="Saving..."
+                    >
+                        {submitLabel}
+                    </Button>
+                </DrawerFooter>
             </fieldset>
-
-            <FormError message={errorMessage} />
         </form>
     )
 }

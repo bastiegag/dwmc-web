@@ -85,6 +85,7 @@ describe('AccountDialog', () => {
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
         expect(onArchive).not.toHaveBeenCalled()
         expect(archiveButton).toHaveFocus()
+        expect(screen.getByLabelText(/Account name/)).toHaveValue('Emergency savings')
 
         await user.click(archiveButton)
         const reopenedConfirmation = screen.getByRole('alertdialog', { name: 'Archive account?' })

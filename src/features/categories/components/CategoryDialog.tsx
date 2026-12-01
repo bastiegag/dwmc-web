@@ -1,13 +1,6 @@
 import type { CategoryFormSubmitValues, CategoryFormValues } from '@/features/categories/schemas'
 import type { SectionWithCategories } from '@/features/categories/types'
-import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui'
+import { FormDrawer } from '@/components/ui'
 import { CategoryForm } from './CategoryForm'
 
 type CategoryDialogProps = {
@@ -38,35 +31,23 @@ export const CategoryDialog = ({
     }
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader className="mb-4 flex-row items-center justify-between gap-3">
-                    <DialogTitle>{title}</DialogTitle>
-                    <Button
-                        type="button"
-                        variant="link"
-                        className="no-underline hover:bg-accent/10"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => handleOpenChange(false)}
-                        aria-label="Close category dialog"
-                    >
-                        Close
-                    </Button>
-                </DialogHeader>
-                <DialogDescription className="sr-only">
-                    Enter the category details and submit the form.
-                </DialogDescription>
-
-                <CategoryForm
-                    sections={sections}
-                    initialValues={initialValues}
-                    submitLabel={mode === 'create' ? 'Create category' : 'Save changes'}
-                    isPending={isPending}
-                    errorMessage={errorMessage}
-                    onSubmit={onSubmit}
-                />
-            </DialogContent>
-        </Dialog>
+        <FormDrawer
+            open={open}
+            onOpenChange={handleOpenChange}
+            preventClose={isPending}
+            title={title}
+            description="Enter the category details and submit the form."
+            closeLabel="Close category dialog"
+            className="lg:max-w-md"
+        >
+            <CategoryForm
+                sections={sections}
+                initialValues={initialValues}
+                submitLabel={mode === 'create' ? 'Create category' : 'Save changes'}
+                isPending={isPending}
+                errorMessage={errorMessage}
+                onSubmit={onSubmit}
+            />
+        </FormDrawer>
     )
 }

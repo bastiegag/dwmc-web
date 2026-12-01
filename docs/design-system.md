@@ -101,6 +101,11 @@ starts only there, leaving native content scrolling and nested controls
 unaffected. Use `preventClose` while a save is pending or unsaved data must be
 protected. Swipe is an enhancement, not the only dismissal path.
 
+Feature create/edit forms use the shared `FormDrawer` composition for a stable
+header and responsive presentation. Keep form fields in `DrawerBody` and
+primary/destructive form actions in `DrawerFooter` within the same form so
+submission semantics and persistent actions are preserved.
+
 Nested drawers use Base UI's nested Dialog support for focus, Escape priority,
 backdrop behavior, and stacking. Keep the parent mounted and its form state
 owned by the parent; do not add a separate global overlay manager.

@@ -655,6 +655,15 @@ test('keeps long transaction content and the dialog within supported viewports',
         expect(dialogBox).not.toBeNull()
         expect(dialogBox?.x).toBeGreaterThanOrEqual(0)
         expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(width)
+        const handle = dialog.locator('[data-drawer-handle]')
+        if (width >= 1024) {
+            await expect(handle).toBeHidden()
+            expect(
+                Math.abs((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0) / 2 - width / 2),
+            ).toBeLessThan(1)
+        } else {
+            await expect(handle).toBeVisible()
+        }
         await dialog.getByRole('button', { name: 'Close transaction dialog' }).click()
     }
 })

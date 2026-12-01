@@ -130,6 +130,8 @@ export {
     DrawerDescription,
 } from './overlays'
 export type { DrawerContentProps, DrawerProps } from './overlays'
+export { FormDrawer } from './overlays'
+export type { FormDrawerProps } from './overlays'
 export {
     Sheet,
     SheetTrigger,

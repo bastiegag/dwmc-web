@@ -1,14 +1,7 @@
 import { useMemo } from 'react'
 import type { BudgetFormValues } from '@/features/budgets/schemas/budget.schema'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui'
+import { FormDrawer } from '@/components/ui'
 import { BudgetForm } from './BudgetForm'
 import type { SectionWithCategories } from '@/features/categories'
 
@@ -52,36 +45,25 @@ export const BudgetDialog = ({
     }
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader className="mb-4 flex-row items-center justify-between gap-3">
-                    <DialogTitle>{title}</DialogTitle>
-                    <Button
-                        type="button"
-                        variant="link"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => handleOpenChange(false)}
-                        aria-label="Close budget dialog"
-                    >
-                        Close
-                    </Button>
-                </DialogHeader>
-                <DialogDescription className="sr-only">
-                    Enter the budget details and submit the form.
-                </DialogDescription>
-
-                <BudgetForm
-                    sections={sections}
-                    initialValues={values}
-                    submitLabel={mode === 'create' ? 'Create budget' : 'Save changes'}
-                    isPending={isPending}
-                    isCategoriesLoading={isCategoriesLoading}
-                    errorMessage={errorMessage}
-                    onSubmit={onSubmit}
-                />
-            </DialogContent>
-        </Dialog>
+        <FormDrawer
+            open={open}
+            onOpenChange={handleOpenChange}
+            preventClose={isPending}
+            title={title}
+            description="Enter the budget details and submit the form."
+            closeLabel="Close budget dialog"
+            className="lg:max-w-md"
+        >
+            <BudgetForm
+                sections={sections}
+                initialValues={values}
+                submitLabel={mode === 'create' ? 'Create budget' : 'Save changes'}
+                isPending={isPending}
+                isCategoriesLoading={isCategoriesLoading}
+                errorMessage={errorMessage}
+                onSubmit={onSubmit}
+            />
+        </FormDrawer>
     )
 }
 

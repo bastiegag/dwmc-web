@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { AccountDialog } from './AccountDialog'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
 
@@ -27,7 +27,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Controlled account create/edit dialog. Save errors keep the dialog open; pending saves prevent duplicate submissions and dismissal.',
+                    'Responsive account form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Save errors keep it open; pending saves prevent dismissal.',
             },
         },
     },
@@ -36,10 +36,19 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Create: Story = { args: {} }
+export const Create: Story = {
+    args: {},
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 
 export const Edit: Story = {
     args: { mode: 'edit', initialValues: editValues, onArchive: fn() },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const MobileEdit: Story = {
+    args: { mode: 'edit', initialValues: editValues, onArchive: fn() },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
 export const ArchiveConfirmation: Story = {
@@ -105,8 +114,26 @@ export const Controlled: Story = {
     },
 }
 
-export const Pending: Story = { args: { isPending: true } }
+export const Pending: Story = {
+    args: { isPending: true },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.keyboard('{Escape}')
+        await expect(canvas.getByRole('dialog', { name: 'Create account' })).toBeVisible()
+        await expect(canvas.getByRole('button', { name: 'Close account dialog' })).toBeDisabled()
+    },
+}
 
 export const SaveError: Story = {
     args: { errorMessage: 'Unable to save this account. Please try again.' },
+}
+
+export const ValidationErrors: Story = {
+    args: {},
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
+        await canvas.findAllByRole('alert')
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }

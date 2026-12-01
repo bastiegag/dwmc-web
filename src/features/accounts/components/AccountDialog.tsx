@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
-import {
-    Button,
-    ConfirmDialog,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui'
+import { ConfirmDialog, FormDrawer } from '@/components/ui'
 import { AccountForm } from './AccountForm'
 
 type AccountDialogProps = {
@@ -48,41 +40,27 @@ export const AccountDialog = ({
 
     return (
         <>
-            <Dialog open={open} onOpenChange={handleOpenChange}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader className="mb-4 flex-row items-center justify-between gap-3">
-                        <DialogTitle>{title}</DialogTitle>
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="no-underline hover:bg-accent/10"
-                            size="sm"
-                            disabled={isPending || isArchivePending}
-                            onClick={() => handleOpenChange(false)}
-                            aria-label="Close account dialog"
-                        >
-                            Close
-                        </Button>
-                    </DialogHeader>
-                    <DialogDescription className="sr-only">
-                        Enter the account details and submit the form.
-                    </DialogDescription>
-
-                    <AccountForm
-                        initialValues={initialValues}
-                        submitLabel={mode === 'create' ? 'Create account' : 'Save changes'}
-                        isPending={isPending}
-                        isArchivePending={isArchivePending}
-                        errorMessage={errorMessage}
-                        onArchive={
-                            mode === 'edit' && onArchive
-                                ? () => setArchiveConfirmOpen(true)
-                                : undefined
-                        }
-                        onSubmit={onSubmit}
-                    />
-                </DialogContent>
-            </Dialog>
+            <FormDrawer
+                open={open}
+                onOpenChange={handleOpenChange}
+                preventClose={isPending || isArchivePending}
+                title={title}
+                description="Enter the account details and submit the form."
+                closeLabel="Close account dialog"
+                className="lg:max-w-md"
+            >
+                <AccountForm
+                    initialValues={initialValues}
+                    submitLabel={mode === 'create' ? 'Create account' : 'Save changes'}
+                    isPending={isPending}
+                    isArchivePending={isArchivePending}
+                    errorMessage={errorMessage}
+                    onArchive={
+                        mode === 'edit' && onArchive ? () => setArchiveConfirmOpen(true) : undefined
+                    }
+                    onSubmit={onSubmit}
+                />
+            </FormDrawer>
             <ConfirmDialog
                 open={isArchiveConfirmOpen}
                 onOpenChange={setArchiveConfirmOpen}
