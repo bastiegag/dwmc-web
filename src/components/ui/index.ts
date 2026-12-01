@@ -123,10 +123,13 @@ export {
     DrawerOverlay,
     DrawerContent,
     DrawerHeader,
+    DrawerHandle,
+    DrawerBody,
     DrawerFooter,
     DrawerTitle,
     DrawerDescription,
 } from './overlays'
+export type { DrawerContentProps, DrawerProps } from './overlays'
 export {
     Sheet,
     SheetTrigger,

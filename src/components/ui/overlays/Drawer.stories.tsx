@@ -1,18 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test'
+import { Button, Input, Label } from '@/components/ui'
 import {
     Drawer,
+    DrawerBody,
     DrawerClose,
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
+    DrawerHandle,
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
-    Button,
-    Input,
-    Label,
-} from '@/components/ui'
+} from './Drawer'
 
 const meta = {
     title: 'Design System/Primitives/Overlays/Drawer',
@@ -21,8 +22,13 @@ const meta = {
     parameters: {
         docs: {
             description: {
-                component:
-                    'Bottom-anchored dialog for mobile-first secondary tasks. Built on the Base UI dialog, so Escape closes it, focus is trapped while open, and focus returns to the trigger on close. Provide `DrawerTitle` and `DrawerDescription` for the accessible name and description.',
+                component: [
+                    'Use Drawer for mobile-first secondary tasks that benefit from a bottom-up surface. On desktop the same Base UI dialog instance is centered, so resizing does not replace the mounted form or create another focus trap.',
+                    'Use Dialog for conventional centered modal workflows and ConfirmDialog for destructive confirmation. Drawer is not a replacement for existing dialogs unless a feature is explicitly migrated.',
+                    'A DrawerHandle adds optional pointer swipe dismissal. Dragging starts only on this handle; content scrolls normally. A short downward drag returns to rest, while a longer or sufficiently fast downward drag requests close.',
+                    'Pass `preventClose` while an operation is pending or unsaved work must be protected. It cancels swipe, Escape, close-button, and backdrop dismissal until the prop is removed. Base UI manages nested dialog stacking, focus trapping, Escape priority, and focus restoration.',
+                    'Always provide DrawerTitle, an accessible close control, and explicit actions. The handle is decorative and never the only way to dismiss the drawer.',
+                ].join('\\n\\n'),
             },
         },
     },
@@ -31,68 +37,328 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {
-    render: () => (
-        <Drawer>
+const DrawerExample = ({
+    title = 'Mobile panel',
+    description = 'Secondary content for small screens.',
+    fullScreen = false,
+    preventClose = false,
+    longContent = false,
+}: {
+    title?: string
+    description?: string
+    fullScreen?: boolean
+    preventClose?: boolean
+    longContent?: boolean
+}) => {
+    const [dismissalBlocked, setDismissalBlocked] = useState(preventClose)
+
+    return (
+        <Drawer preventClose={dismissalBlocked}>
             <DrawerTrigger render={<Button />}>Open drawer</DrawerTrigger>
-            <DrawerContent>
+            <DrawerContent fullScreen={fullScreen}>
+                <DrawerHandle data-testid="drawer-handle" />
                 <DrawerHeader>
-                    <DrawerTitle>Mobile panel</DrawerTitle>
-                    <DrawerDescription>Secondary content for small screens.</DrawerDescription>
+                    <DrawerTitle>{title}</DrawerTitle>
+                    <DrawerDescription>{description}</DrawerDescription>
                 </DrawerHeader>
+                <DrawerBody className="space-y-3 py-4">
+                    {longContent ? (
+                        <ul className="space-y-3">
+                            {Array.from({ length: 18 }, (_, index) => (
+                                <li
+                                    key={index}
+                                    className="rounded-lg border border-border p-3 text-sm"
+                                >
+                                    Scrollable drawer item {index + 1}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-muted-foreground">
+                            The drawer adapts its presentation without replacing its modal state.
+                        </p>
+                    )}
+                    {preventClose ? (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            onClick={() => setDismissalBlocked((blocked) => !blocked)}
+                        >
+                            {dismissalBlocked ? 'Allow dismissal' : 'Prevent dismissal'}
+                        </Button>
+                    ) : null}
+                </DrawerBody>
                 <DrawerFooter>
                     <DrawerClose render={<Button variant="outlined" />}>Close</DrawerClose>
+                    <Button type="button">Continue</Button>
                 </DrawerFooter>
             </DrawerContent>
         </Drawer>
-    ),
+    )
 }
 
-export const Controlled: Story = {
-    render: function ControlledRender() {
-        const [open, setOpen] = useState(false)
-        return (
-            <div className="space-y-2">
-                <Button onClick={() => setOpen(true)}>Open from outside</Button>
-                <p className="text-sm text-muted-foreground">
-                    Drawer is {open ? 'open' : 'closed'}
-                </p>
-                <Drawer open={open} onOpenChange={setOpen}>
-                    <DrawerContent>
-                        <DrawerTitle>Controlled drawer</DrawerTitle>
-                        <DrawerDescription>
-                            State is owned by the parent component.
-                        </DrawerDescription>
-                        <DrawerClose render={<Button variant="outlined" className="mt-4" />}>
-                            Done
-                        </DrawerClose>
-                    </DrawerContent>
-                </Drawer>
-            </div>
-        )
+const FormDrawer = () => (
+    <Drawer>
+        <DrawerTrigger render={<Button />}>Add transaction</DrawerTrigger>
+        <DrawerContent>
+            <DrawerHandle data-testid="drawer-handle" />
+            <DrawerHeader>
+                <DrawerTitle>Add transaction</DrawerTitle>
+                <DrawerDescription>Enter the payee and amount.</DrawerDescription>
+            </DrawerHeader>
+            <DrawerBody className="space-y-4 py-4">
+                <div className="space-y-1.5">
+                    <Label htmlFor="drawer-payee">Payee</Label>
+                    <Input id="drawer-payee" placeholder="Grocery store" />
+                </div>
+                <div className="space-y-1.5">
+                    <Label htmlFor="drawer-amount">Amount</Label>
+                    <Input id="drawer-amount" inputMode="decimal" placeholder="0.00" />
+                </div>
+            </DrawerBody>
+            <DrawerFooter>
+                <DrawerClose render={<Button variant="outlined" />}>Cancel</DrawerClose>
+                <Button type="button">Save</Button>
+            </DrawerFooter>
+        </DrawerContent>
+    </Drawer>
+)
+
+const NestedDrawerExample = () => {
+    const [childOpen, setChildOpen] = useState(false)
+
+    return (
+        <Drawer defaultOpen>
+            <DrawerContent>
+                <DrawerHandle data-testid="drawer-handle" />
+                <DrawerHeader>
+                    <DrawerTitle>Transaction</DrawerTitle>
+                    <DrawerDescription>The parent form remains mounted.</DrawerDescription>
+                </DrawerHeader>
+                <DrawerBody className="space-y-4 py-4">
+                    <div className="space-y-1.5">
+                        <Label htmlFor="parent-note">Note</Label>
+                        <Input id="parent-note" defaultValue="Keep my draft" />
+                    </div>
+                    <Drawer open={childOpen} onOpenChange={setChildOpen}>
+                        <DrawerTrigger render={<Button variant="outlined" />}>
+                            Choose category
+                        </DrawerTrigger>
+                        <DrawerContent>
+                            <DrawerHandle data-testid="drawer-handle" />
+                            <DrawerHeader>
+                                <DrawerTitle>Choose category</DrawerTitle>
+                                <DrawerDescription>
+                                    This nested drawer is managed by Base UI.
+                                </DrawerDescription>
+                            </DrawerHeader>
+                            <DrawerBody className="space-y-2 py-4">
+                                <Button variant="outlined">Groceries</Button>
+                                <Button variant="outlined">Transport</Button>
+                            </DrawerBody>
+                            <DrawerFooter>
+                                <DrawerClose render={<Button variant="outlined" />}>
+                                    Cancel
+                                </DrawerClose>
+                            </DrawerFooter>
+                        </DrawerContent>
+                    </Drawer>
+                </DrawerBody>
+                <DrawerFooter>
+                    <DrawerClose render={<Button variant="outlined" />}>Close form</DrawerClose>
+                    <Button type="button">Save transaction</Button>
+                </DrawerFooter>
+            </DrawerContent>
+        </Drawer>
+    )
+}
+
+export const Default: Story = {
+    render: () => <DrawerExample />,
+}
+
+export const ShortContent: Story = {
+    render: () => <DrawerExample title="Quick action" description="A compact drawer." />,
+}
+
+export const LongScrollableContent: Story = {
+    render: () => <DrawerExample longContent />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const NearlyFullScreen: Story = {
+    render: () => <DrawerExample fullScreen longContent title="Select a category" />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const PersistentFooter: Story = {
+    render: () => <DrawerExample longContent title="Actions remain visible" />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const FormControls: Story = {
+    render: () => <FormDrawer />,
+}
+
+export const SwipeFollowsFinger: Story = {
+    render: () => <DrawerExample title="Swipe panel" />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement.ownerDocument.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
+        const dialog = await canvas.findByRole('dialog', { name: 'Swipe panel' })
+        const handle = canvas.getByTestId('drawer-handle')
+        const rect = handle.getBoundingClientRect()
+        const startX = rect.left + rect.width / 2
+        const startY = rect.top + rect.height / 2
+
+        fireEvent.pointerDown(handle, {
+            pointerId: 1,
+            isPrimary: true,
+            button: 0,
+            clientX: startX,
+            clientY: startY,
+        })
+        fireEvent.pointerMove(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 80,
+        })
+        await expect(dialog.style.transform).toBe('translateY(80px)')
+        fireEvent.pointerMove(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 140,
+        })
+        fireEvent.pointerUp(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 140,
+        })
+        await waitFor(() => expect(dialog).not.toHaveAttribute('data-open'))
     },
 }
 
-export const FormContent: Story = {
-    render: () => (
-        <Drawer>
-            <DrawerTrigger render={<Button />}>Add transaction</DrawerTrigger>
-            <DrawerContent>
-                <DrawerTitle>Add transaction</DrawerTitle>
-                <DrawerDescription>Enter the payee and amount.</DrawerDescription>
-                <form className="mt-4 space-y-4" onSubmit={(event) => event.preventDefault()}>
-                    <div className="space-y-1.5">
-                        <Label htmlFor="drawer-payee">Payee</Label>
-                        <Input id="drawer-payee" placeholder="Grocery store" />
-                    </div>
-                    <div className="flex justify-end gap-2">
-                        <DrawerClose render={<Button variant="outlined" />}>Cancel</DrawerClose>
-                        <Button type="submit">Save</Button>
-                    </div>
-                </form>
-            </DrawerContent>
-        </Drawer>
-    ),
+export const BelowThresholdReturnsToRest: Story = {
+    render: () => <DrawerExample title="Short swipe" />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement.ownerDocument.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
+        const dialog = await canvas.findByRole('dialog', { name: 'Short swipe' })
+        const handle = canvas.getByTestId('drawer-handle')
+        const rect = handle.getBoundingClientRect()
+        const startX = rect.left + rect.width / 2
+        const startY = rect.top + rect.height / 2
+
+        fireEvent.pointerDown(handle, {
+            pointerId: 1,
+            isPrimary: true,
+            button: 0,
+            clientX: startX,
+            clientY: startY,
+        })
+        fireEvent.pointerMove(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 20,
+        })
+        await expect(dialog.style.transform).toBe('translateY(20px)')
+        fireEvent.pointerUp(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 20,
+        })
+
+        await expect(dialog).toBeVisible()
+        await waitFor(() => expect(dialog.style.transform).not.toBe('translateY(20px)'))
+    },
+}
+
+export const DismissalPrevented: Story = {
+    render: () => <DrawerExample title="Protected form" preventClose />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement.ownerDocument.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
+        const dialog = await canvas.findByRole('dialog', { name: 'Protected form' })
+        const handle = canvas.getByTestId('drawer-handle')
+        const rect = handle.getBoundingClientRect()
+        const startX = rect.left + rect.width / 2
+        const startY = rect.top + rect.height / 2
+
+        fireEvent.pointerDown(handle, {
+            pointerId: 1,
+            isPrimary: true,
+            button: 0,
+            clientX: startX,
+            clientY: startY,
+        })
+        fireEvent.pointerMove(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 180,
+        })
+        fireEvent.pointerUp(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 180,
+        })
+
+        await expect(dialog).toBeVisible()
+        await expect(dialog.style.transform).not.toBe('translateY(180px)')
+    },
+}
+
+export const NestedDrawers: Story = {
+    render: () => <NestedDrawerExample />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement.ownerDocument.body)
+        const parentField = canvas.getByRole('textbox', { name: 'Note' })
+        await userEvent.clear(parentField)
+        await userEvent.type(parentField, 'Unsaved parent value')
+        const childTrigger = canvas.getByRole('button', { name: 'Choose category' })
+        await userEvent.click(childTrigger)
+
+        const child = await canvas.findByRole('dialog', { name: 'Choose category' })
+        await expect(within(child).getByTestId('drawer-handle')).toBeVisible()
+        await userEvent.keyboard('{Escape}')
+        await expect(
+            canvas.queryByRole('dialog', { name: 'Choose category' }),
+        ).not.toBeInTheDocument()
+        await expect(canvas.getByRole('dialog', { name: 'Transaction' })).toBeVisible()
+        await expect(parentField).toHaveValue('Unsaved parent value')
+        await expect(childTrigger).toHaveFocus()
+
+        await userEvent.click(childTrigger)
+        const reopenedChild = await canvas.findByRole('dialog', { name: 'Choose category' })
+        const reopenedHandle = within(reopenedChild).getByTestId('drawer-handle')
+        const rect = reopenedHandle.getBoundingClientRect()
+        const startX = rect.left + rect.width / 2
+        const startY = rect.top + rect.height / 2
+        fireEvent.pointerDown(reopenedHandle, {
+            pointerId: 1,
+            isPrimary: true,
+            button: 0,
+            clientX: startX,
+            clientY: startY,
+        })
+        fireEvent.pointerMove(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 180,
+        })
+        fireEvent.pointerUp(document.body, {
+            pointerId: 1,
+            clientX: startX,
+            clientY: startY + 180,
+        })
+
+        await waitFor(() => expect(reopenedChild).not.toHaveAttribute('data-open'))
+        await expect(canvas.getByRole('dialog', { name: 'Transaction' })).toBeVisible()
+        await expect(parentField).toHaveValue('Unsaved parent value')
+    },
 }
 
 export const KeyboardInteraction: Story = {
@@ -102,11 +368,44 @@ export const KeyboardInteraction: Story = {
             <Drawer>
                 <DrawerTrigger render={<Button />}>Open with keyboard</DrawerTrigger>
                 <DrawerContent>
+                    <DrawerHandle />
                     <DrawerTitle>Keyboard panel</DrawerTitle>
                     <DrawerDescription>Press Escape to close.</DrawerDescription>
-                    <Button className="mt-4">First action</Button>
+                    <DrawerClose render={<Button className="mt-4" />}>Close</DrawerClose>
                 </DrawerContent>
             </Drawer>
         </div>
     ),
+}
+
+export const DesktopPresentation: Story = {
+    render: () => <DrawerExample title="Centered desktop presentation" />,
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const MobileViewport: Story = {
+    render: () => <DrawerExample />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const DarkTheme: Story = {
+    render: () => <DrawerExample longContent />,
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}
+
+export const ReducedMotion: Story = {
+    render: () => <DrawerExample />,
+    parameters: {
+        docs: {
+            description: {
+                story: 'The drawer and backdrop use motion-reduce:transition-none when the operating system requests reduced motion.',
+            },
+        },
+    },
 }
