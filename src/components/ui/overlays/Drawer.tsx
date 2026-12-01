@@ -24,6 +24,7 @@ export type DrawerProps = DrawerRootProps & {
 }
 
 const DrawerActionsContext = createContext<DrawerActionsRef | null>(null)
+const NestedDrawerContext = createContext(false)
 
 export const Drawer = ({
     actionsRef,
@@ -56,13 +57,15 @@ export const DrawerTrigger = DialogPrimitive.Trigger
 export const DrawerClose = DialogPrimitive.Close
 export const DrawerPortal = DialogPrimitive.Portal
 
+// Base UI omits nested backdrops by default, so Drawer forces them into the shared portal stack.
 export const DrawerOverlay = forwardRef<
     ComponentRef<typeof DialogPrimitive.Backdrop>,
     ComponentPropsWithoutRef<typeof DialogPrimitive.Backdrop>
->(({ className, ...props }, ref) => (
+>(({ className, forceRender = true, ...props }, ref) => (
     <DialogPrimitive.Backdrop
         {...props}
         ref={ref}
+        forceRender={forceRender}
         className={cn(
             'fixed inset-0 z-50 bg-black/50',
             'transition-opacity duration-300',
@@ -94,6 +97,7 @@ export const DrawerContent = forwardRef<
     DrawerContentProps
 >(({ className, children, fullScreen = false, onPointerDown, style, ...props }, ref) => {
     const rootActionsRef = useContext(DrawerActionsContext)
+    const isNested = useContext(NestedDrawerContext)
     const popupRef = useRef<ComponentRef<typeof DialogPrimitive.Popup>>(null)
     const gestureRef = useRef<PointerGesture | null>(null)
     const removeGestureListenersRef = useRef<(() => void) | null>(null)
@@ -229,7 +233,7 @@ export const DrawerContent = forwardRef<
 
     return (
         <DrawerPortal>
-            <DrawerOverlay />
+            <DrawerOverlay className={isNested ? 'bg-black/35' : undefined} />
 
             <DialogPrimitive.Popup
                 {...props}
@@ -261,7 +265,7 @@ export const DrawerContent = forwardRef<
                     className,
                 )}
             >
-                {children}
+                <NestedDrawerContext.Provider value>{children}</NestedDrawerContext.Provider>
             </DialogPrimitive.Popup>
         </DrawerPortal>
     )

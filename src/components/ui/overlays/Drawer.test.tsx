@@ -57,7 +57,7 @@ const dragHandle = (handle: HTMLElement, endX: number, endY: number) => {
     })
 }
 
-const NestedDrawers = () => {
+const NestedDrawers = ({ preventChildClose = false }: { preventChildClose?: boolean }) => {
     const [childOpen, setChildOpen] = useState(false)
 
     return (
@@ -67,7 +67,11 @@ const NestedDrawers = () => {
                 <DrawerTitle>Parent drawer</DrawerTitle>
                 <DrawerBody>
                     <Input aria-label="Parent field" defaultValue="Keep this value" />
-                    <Drawer open={childOpen} onOpenChange={setChildOpen}>
+                    <Drawer
+                        open={childOpen}
+                        onOpenChange={setChildOpen}
+                        preventClose={preventChildClose}
+                    >
                         <DrawerTrigger render={<Button />}>Open child drawer</DrawerTrigger>
                         <DrawerContent>
                             <DrawerHandle />
@@ -315,8 +319,10 @@ describe('Drawer', () => {
         await user.type(field, 'Unsaved parent value')
         await user.click(childTrigger)
 
-        expect(await screen.findByRole('dialog', { name: 'Child drawer' })).toBeVisible()
+        const child = await screen.findByRole('dialog', { name: 'Child drawer' })
+        expect(child).toBeVisible()
         fireEvent.scroll(screen.getByTestId('child-body'))
+        expect(child).toBeVisible()
         await user.keyboard('{Escape}')
 
         await waitFor(() =>
@@ -324,7 +330,7 @@ describe('Drawer', () => {
         )
         expect(parent).toBeVisible()
         expect(field).toHaveValue('Unsaved parent value')
-        expect(childTrigger).toHaveFocus()
+        await waitFor(() => expect(childTrigger).toHaveFocus())
     })
 
     it('dismisses only the child drawer when dragging its handle', async () => {
@@ -345,5 +351,58 @@ describe('Drawer', () => {
         )
         expect(parent).toBeVisible()
         expect(screen.getByRole('textbox', { name: 'Parent field' })).toHaveValue('Keep this value')
+    })
+
+    it('renders a nested backdrop and dismisses only the child when it is clicked', async () => {
+        const user = userEvent.setup()
+        render(<NestedDrawers />)
+
+        const parent = screen.getByRole('dialog', { name: 'Parent drawer' })
+        const field = screen.getByRole('textbox', { name: 'Parent field' })
+        const childTrigger = screen.getByRole('button', { name: 'Open child drawer' })
+        await user.clear(field)
+        await user.type(field, 'Unsaved parent value')
+        await user.click(childTrigger)
+
+        const child = await screen.findByRole('dialog', { name: 'Child drawer' })
+        await waitFor(() => expect(child.contains(document.activeElement)).toBe(true))
+
+        const backdrops = Array.from(document.querySelectorAll('[role="presentation"][data-open]'))
+        expect(backdrops).toHaveLength(2)
+        const childBackdrop = backdrops[1]
+        if (!childBackdrop) throw new Error('The nested drawer backdrop was not rendered.')
+        await user.click(childBackdrop)
+
+        await waitFor(() => expect(child).not.toBeInTheDocument())
+        expect(parent).toBeVisible()
+        expect(field).toHaveValue('Unsaved parent value')
+    })
+
+    it('blocks nested dismissal while a child operation is pending', async () => {
+        const user = userEvent.setup()
+        render(<NestedDrawers preventChildClose />)
+
+        const parent = screen.getByRole('dialog', { name: 'Parent drawer' })
+        const childTrigger = screen.getByRole('button', { name: 'Open child drawer' })
+        await user.click(childTrigger)
+        const child = await screen.findByRole('dialog', { name: 'Child drawer' })
+        const childBackdrop = Array.from(
+            document.querySelectorAll('[role="presentation"][data-open]'),
+        )[1]
+        if (!childBackdrop) throw new Error('The nested drawer backdrop was not rendered.')
+
+        await user.keyboard('{Escape}')
+        expect(child).toBeVisible()
+        await user.click(childBackdrop)
+        expect(child).toBeVisible()
+        await user.click(screen.getByRole('button', { name: 'Close child' }))
+        expect(child).toBeVisible()
+        const childHandle = child.querySelector('[data-drawer-handle]')
+        if (!(childHandle instanceof HTMLElement)) {
+            throw new Error('The child drawer handle was not rendered.')
+        }
+        dragHandle(childHandle, 20, 260)
+        expect(child).toBeVisible()
+        expect(parent).toBeVisible()
     })
 })

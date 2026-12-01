@@ -1,8 +1,72 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, Input } from '@/components/ui'
+import { AccountSelectionField } from '@/components/form/AccountSelectionField'
+import { CategorySelectionField } from '@/components/form/CategorySelectionField'
+import type { Account } from '@/features/accounts/types/account.types'
+import type { SectionWithCategories } from '@/features/categories/types/section.types'
 import { FormDrawer } from './FormDrawer'
 import { SelectionDrawer } from './SelectionDrawer'
+
+const accounts: Account[] = [
+    {
+        id: 'checking',
+        name: 'Everyday checking',
+        type: 'CHECKING',
+        startingBalance: 0,
+        currentBalance: 1250,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+        id: 'savings',
+        name: 'Emergency savings',
+        type: 'SAVINGS',
+        startingBalance: 0,
+        currentBalance: 2400,
+        goal: 5000,
+        color: 'success',
+        icon: 'piggy-bank',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+]
+
+const sections: SectionWithCategories[] = [
+    {
+        id: 'everyday',
+        name: 'Everyday',
+        color: 'secondary',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        categories: [
+            {
+                id: 'groceries',
+                name: 'Groceries',
+                icon: 'shopping-cart',
+                sectionId: 'everyday',
+                isArchived: false,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+            },
+            {
+                id: 'dining',
+                name: 'Dining',
+                icon: 'utensils',
+                sectionId: 'everyday',
+                isArchived: false,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+            },
+        ],
+    },
+]
 
 const meta = {
     title: 'Design System/Primitives/Overlays/Selection Drawer',
@@ -85,8 +149,47 @@ const NestedSelectionExample = () => {
     )
 }
 
+const NestedFinanceForm = () => {
+    const [parentOpen, setParentOpen] = useState(true)
+    const [accountId, setAccountId] = useState<string | null>('checking')
+    const [categoryId, setCategoryId] = useState<string | null>('groceries')
+
+    return (
+        <FormDrawer
+            open={parentOpen}
+            onOpenChange={setParentOpen}
+            title="New transaction"
+            description="Choose an account or category without losing this draft."
+            fullScreen
+        >
+            <div className="space-y-4 overflow-y-auto p-4">
+                <AccountSelectionField
+                    id="transaction-account"
+                    label="Account"
+                    accounts={accounts}
+                    value={accountId}
+                    onValueChange={setAccountId}
+                />
+                <CategorySelectionField
+                    id="transaction-category"
+                    label="Category"
+                    sections={sections}
+                    value={categoryId}
+                    onValueChange={setCategoryId}
+                />
+                <Input aria-label="Transaction note" defaultValue="Keep this draft" />
+            </div>
+        </FormDrawer>
+    )
+}
+
 export const NestedMobileForm: Story = {
     render: () => <NestedSelectionExample />,
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const NestedFormWithAccountAndCategory: Story = {
+    render: () => <NestedFinanceForm />,
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 

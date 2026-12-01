@@ -92,3 +92,47 @@ export const waitForDrawerAnimation = async (dialog: Locator) => {
     await expect.poll(hasRunningTransition).toBe(true)
     await expect.poll(hasRunningTransition).toBe(false)
 }
+
+export const observeNestedDrawerTransition = (page: Page) =>
+    page.evaluate(
+        () =>
+            new Promise<{
+                startTop: number
+                nextTop: number
+                viewportHeight: number
+                duration: string
+            } | null>((resolve) => {
+                const timeout = window.setTimeout(() => {
+                    document.removeEventListener('transitionrun', onTransitionRun, true)
+                    resolve(null)
+                }, 1500)
+                const onTransitionRun = (event: Event) => {
+                    const target = event.target
+                    const transitionEvent = event as TransitionEvent
+                    if (
+                        !(target instanceof HTMLElement) ||
+                        !target.matches('[role="dialog"][data-nested]') ||
+                        transitionEvent.propertyName !== 'translate'
+                    ) {
+                        return
+                    }
+
+                    window.clearTimeout(timeout)
+                    document.removeEventListener('transitionrun', onTransitionRun, true)
+                    const startTop = target.getBoundingClientRect().top
+                    const duration = getComputedStyle(target).transitionDuration
+                    window.requestAnimationFrame(() =>
+                        window.requestAnimationFrame(() =>
+                            resolve({
+                                startTop,
+                                nextTop: target.getBoundingClientRect().top,
+                                viewportHeight: window.innerHeight,
+                                duration,
+                            }),
+                        ),
+                    )
+                }
+
+                document.addEventListener('transitionrun', onTransitionRun, true)
+            }),
+    )

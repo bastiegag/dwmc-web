@@ -107,8 +107,13 @@ primary/destructive form actions in `DrawerFooter` within the same form so
 submission semantics and persistent actions are preserved.
 
 Nested drawers use Base UI's nested Dialog support for focus, Escape priority,
-backdrop behavior, and stacking. Keep the parent mounted and its form state
-owned by the parent; do not add a separate global overlay manager.
+and portal ordering. Base UI omits nested Backdrop primitives by default, so
+the shared Drawer explicitly force-renders its existing Base UI backdrop.
+Within the shared portal, equal layer tokens then order the child backdrop
+above the parent popup and below the child popup; nested backdrops use a lighter
+black overlay. Keep the parent mounted and its form state owned by the parent;
+do not add a separate global overlay manager or escalate z-index values per
+feature.
 
 ## Form fields and currency input
 

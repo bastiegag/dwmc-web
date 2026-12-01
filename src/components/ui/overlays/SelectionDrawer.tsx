@@ -28,6 +28,7 @@ export type SelectionDrawerProps = {
         placeholder?: string
     }
     footer?: ReactNode
+    preventClose?: boolean
     className?: string
     children: ReactNode
 }
@@ -39,10 +40,11 @@ export const SelectionDrawer = ({
     trigger,
     search,
     footer,
+    preventClose = false,
     className,
     children,
 }: SelectionDrawerProps) => (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer open={open} onOpenChange={onOpenChange} preventClose={preventClose}>
         <DrawerTrigger render={trigger} />
         <DrawerContent className={cn('overflow-hidden', className)}>
             <DrawerHandle />
@@ -59,6 +61,7 @@ export const SelectionDrawer = ({
                             type="button"
                             variant="outlined"
                             icon
+                            disabled={preventClose}
                             aria-label={`Close ${title.toLowerCase()}`}
                         />
                     }

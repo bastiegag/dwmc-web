@@ -26,7 +26,7 @@ const meta = {
                     'Use Drawer for mobile-first secondary tasks that benefit from a bottom-up surface. On desktop the same Base UI dialog instance is centered, so resizing does not replace the mounted form or create another focus trap.',
                     'Use Dialog for conventional centered modal workflows and ConfirmDialog for destructive confirmation. Drawer is not a replacement for existing dialogs unless a feature is explicitly migrated.',
                     'A DrawerHandle adds optional pointer swipe dismissal. Dragging starts only on this handle; content scrolls normally. A short downward drag returns to rest, while a longer or sufficiently fast downward drag requests close.',
-                    'Pass `preventClose` while an operation is pending or unsaved work must be protected. It cancels swipe, Escape, close-button, and backdrop dismissal until the prop is removed. Base UI manages nested dialog stacking, focus trapping, Escape priority, and focus restoration.',
+                    'Pass `preventClose` while an operation is pending or unsaved work must be protected. It cancels swipe, Escape, close-button, and backdrop dismissal until the prop is removed. Nested drawers force-render Base UI backdrops; nested portal order places the child backdrop above the parent popup and below the child popup. Base UI manages focus trapping, Escape priority, and focus restoration.',
                     'The mobile surface animates its vertical translate and the desktop surface animates scale/opacity. The transitions respect the operating system reduced-motion preference.',
                     'Always provide DrawerTitle, an accessible close control, and explicit actions. The handle is decorative and never the only way to dismiss the drawer.',
                 ].join('\\n\\n'),
@@ -130,7 +130,7 @@ const NestedDrawerExample = () => {
 
     return (
         <Drawer defaultOpen>
-            <DrawerContent>
+            <DrawerContent fullScreen>
                 <DrawerHandle data-testid="drawer-handle" />
                 <DrawerHeader>
                     <DrawerTitle>Transaction</DrawerTitle>
@@ -154,8 +154,24 @@ const NestedDrawerExample = () => {
                                 </DrawerDescription>
                             </DrawerHeader>
                             <DrawerBody className="space-y-2 py-4">
-                                <Button variant="outlined">Groceries</Button>
-                                <Button variant="outlined">Transport</Button>
+                                {[
+                                    'Groceries',
+                                    'Transport',
+                                    'Dining',
+                                    'Utilities',
+                                    'Health',
+                                    'Clothing',
+                                    'Entertainment',
+                                    'Travel',
+                                    'Education',
+                                    'Personal care',
+                                    'Gifts',
+                                    'Other',
+                                ].map((category) => (
+                                    <Button key={category} variant="outlined" className="w-full">
+                                        {category}
+                                    </Button>
+                                ))}
                             </DrawerBody>
                             <DrawerFooter>
                                 <DrawerClose render={<Button variant="outlined" />}>
@@ -319,14 +335,36 @@ export const NestedDrawers: Story = {
         const parentField = canvas.getByRole('textbox', { name: 'Note' })
         await userEvent.clear(parentField)
         await userEvent.type(parentField, 'Unsaved parent value')
+        const parent = canvas.getByRole('dialog', { name: 'Transaction' })
         const childTrigger = canvas.getByRole('button', { name: 'Choose category' })
         await userEvent.click(childTrigger)
 
         const child = await canvas.findByRole('dialog', { name: 'Choose category' })
         await expect(within(child).getByTestId('drawer-handle')).toBeVisible()
-        await userEvent.keyboard('{Escape}')
+        const document = canvasElement.ownerDocument
+        const backdrops = Array.from(document.querySelectorAll('[role="presentation"][data-open]'))
+        expect(backdrops).toHaveLength(2)
+        const childBackdrop = backdrops[1]
+        if (!childBackdrop) throw new Error('The nested drawer backdrop was not rendered.')
+        const parentBounds = parent.getBoundingClientRect()
+        const childBounds = child.getBoundingClientRect()
+        const backdropPoint = {
+            x: parentBounds.left + parentBounds.width / 2,
+            y: childBounds.top - 1,
+        }
+        expect(backdropPoint.y).toBeGreaterThan(parentBounds.top)
+        expect(document.elementFromPoint(backdropPoint.x, backdropPoint.y)).toBe(childBackdrop)
+        await userEvent.click(childBackdrop)
         await waitFor(() => expect(child).not.toHaveAttribute('data-open'))
-        await expect(canvas.getByRole('dialog', { name: 'Transaction' })).toBeVisible()
+        await expect(parent).toBeVisible()
+        await expect(parentField).toHaveValue('Unsaved parent value')
+        await waitFor(() => expect(childTrigger).toHaveFocus())
+
+        await userEvent.click(childTrigger)
+        const escapeChild = await canvas.findByRole('dialog', { name: 'Choose category' })
+        await userEvent.keyboard('{Escape}')
+        await waitFor(() => expect(escapeChild).not.toHaveAttribute('data-open'))
+        await expect(parent).toBeVisible()
         await expect(parentField).toHaveValue('Unsaved parent value')
         await waitFor(() => expect(childTrigger).toHaveFocus())
 
