@@ -1,18 +1,10 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { CurrencyInput } from '@/components/form/CurrencyInput'
+import { CategorySelectionField, CurrencyInput } from '@/components/form'
 import { FormError } from '@/components/form/FormError'
-import { SelectField } from '@/components/form/SelectField'
 import { TextField } from '@/components/form/TextField'
-import {
-    Button,
-    DrawerBody,
-    DrawerFooter,
-    SelectGroup,
-    SelectGroupLabel,
-    SelectItem,
-} from '@/components/ui'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 import {
     budgetFormSchema,
@@ -81,15 +73,12 @@ export const BudgetForm = ({
                         name="categoryId"
                         control={control}
                         render={({ field, fieldState }) => {
-                            const selectedCategory = sections
-                                .flatMap((section) => section.categories)
-                                .find((category) => category.id === field.value)
-
                             return (
-                                <SelectField
+                                <CategorySelectionField
                                     id="budget-category"
                                     label="Category"
                                     name={field.name}
+                                    sections={sections}
                                     required
                                     value={field.value || null}
                                     onValueChange={(value) => field.onChange(value ?? '')}
@@ -105,39 +94,7 @@ export const BudgetForm = ({
                                               : undefined
                                     }
                                     placeholder="Select a category"
-                                    valueLabel={
-                                        selectedCategory
-                                            ? `${selectedCategory.name}${selectedCategory.isArchived ? ' (archived)' : ''}`
-                                            : undefined
-                                    }
-                                >
-                                    {sections.map((section) =>
-                                        section.categories.length > 0 ? (
-                                            <SelectGroup key={section.id}>
-                                                <SelectGroupLabel>
-                                                    {section.isArchived
-                                                        ? `${section.name} (archived)`
-                                                        : section.name}
-                                                </SelectGroupLabel>
-                                                {section.categories.map((category) => (
-                                                    <SelectItem
-                                                        key={category.id}
-                                                        value={category.id}
-                                                        disabled={
-                                                            category.isArchived &&
-                                                            category.id !==
-                                                                (initialValues?.categoryId ?? '')
-                                                        }
-                                                    >
-                                                        {category.isArchived
-                                                            ? `${category.name} (archived)`
-                                                            : category.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectGroup>
-                                        ) : null,
-                                    )}
-                                </SelectField>
+                                />
                             )
                         }}
                     />

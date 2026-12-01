@@ -2,6 +2,7 @@ import { Controller, useForm } from 'react-hook-form'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@/test/utils/render'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { DatePickerField } from './DatePickerField'
 
 describe('DatePickerField', () => {
@@ -85,5 +86,29 @@ describe('DatePickerField', () => {
         await user.click(screen.getByRole('button', { name: 'Save' }))
 
         expect(onSubmit).toHaveBeenCalledWith({ date: new Date(2026, 5, 15) }, expect.anything())
+    })
+
+    it('uses a mobile selection drawer and returns focus after choosing a date', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onSelect = vi.fn()
+        render(
+            <DatePickerField
+                id="mobile-date"
+                label="Due date"
+                date={new Date(2026, 5, 14)}
+                onSelect={onSelect}
+            />,
+        )
+        const trigger = screen.getByRole('button', { name: 'Due date' })
+
+        await user.click(trigger)
+        await screen.findByRole('dialog', { name: 'Choose date' })
+        await user.click(await screen.findByRole('button', { name: /June 15th, 2026/ }))
+
+        expect(onSelect).toHaveBeenCalledWith(new Date(2026, 5, 15))
+        expect(screen.queryByRole('dialog', { name: 'Choose date' })).not.toBeInTheDocument()
+        expect(trigger).toHaveFocus()
+        restoreMatchMedia()
     })
 })

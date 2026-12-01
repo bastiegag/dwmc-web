@@ -324,9 +324,7 @@ export const NestedDrawers: Story = {
         const child = await canvas.findByRole('dialog', { name: 'Choose category' })
         await expect(within(child).getByTestId('drawer-handle')).toBeVisible()
         await userEvent.keyboard('{Escape}')
-        await expect(
-            canvas.queryByRole('dialog', { name: 'Choose category' }),
-        ).not.toBeInTheDocument()
+        await waitFor(() => expect(child).not.toHaveAttribute('data-open'))
         await expect(canvas.getByRole('dialog', { name: 'Transaction' })).toBeVisible()
         await expect(parentField).toHaveValue('Unsaved parent value')
         await expect(childTrigger).toHaveFocus()

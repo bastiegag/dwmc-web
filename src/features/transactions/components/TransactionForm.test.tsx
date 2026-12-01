@@ -266,6 +266,37 @@ describe('TransactionForm', () => {
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ amount: 123.45 }))
     })
 
+    it('submits a selected calendar day as a local date-only value', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+
+        render(
+            <TransactionForm
+                accounts={[createAccount()]}
+                sections={[]}
+                initialValues={{
+                    type: 'EXPENSE',
+                    amount: 20,
+                    date: '2026-06-01',
+                    accountId: 'a1',
+                    fromAccountId: null,
+                    toAccountId: null,
+                    categoryId: null,
+                    merchant: null,
+                    note: null,
+                }}
+                onSubmit={onSubmit}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Date' }))
+        await user.click(await screen.findByRole('button', { name: /June 15th, 2026/ }))
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-06-15' }))
+    })
+
     it('allows clearing an optional category without changing transaction type', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()

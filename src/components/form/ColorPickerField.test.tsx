@@ -2,6 +2,7 @@ import { Controller, useForm } from 'react-hook-form'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@/test/utils/render'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { ColorPickerField } from './ColorPickerField'
 import type { ColorPickerFieldProps } from './ColorPickerField'
 
@@ -92,5 +93,27 @@ describe('ColorPickerField', () => {
             />,
         )
         expect(screen.getByRole('radio', { name: 'Primary color' })).toBeDisabled()
+    })
+
+    it('opens the semantic color options in a mobile selection drawer', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+        render(
+            <ColorPickerField
+                id="mobile-color"
+                label="Color"
+                value="primary"
+                onValueChange={onValueChange}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Color: Primary' }))
+        const dialog = await screen.findByRole('dialog', { name: 'Choose color' })
+        await user.click(screen.getByRole('radio', { name: 'Warning color' }))
+
+        expect(onValueChange).toHaveBeenCalledWith('warning')
+        expect(dialog).not.toBeInTheDocument()
+        restoreMatchMedia()
     })
 })

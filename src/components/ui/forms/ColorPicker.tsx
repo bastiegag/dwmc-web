@@ -17,6 +17,7 @@ export interface ColorPickerProps {
     invalid?: boolean
     'aria-describedby'?: string
     'aria-labelledby'?: string
+    onOptionClick?: (value: SemanticColor) => void
 }
 
 export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
@@ -31,6 +32,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
             invalid = false,
             'aria-describedby': ariaDescribedby,
             'aria-labelledby': ariaLabelledby,
+            onOptionClick,
         },
         ref,
     ) => (
@@ -55,6 +57,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
                     key={option.value}
                     ref={index === 0 ? ref : undefined}
                     value={option.value}
+                    onClick={() => onOptionClick?.(option.value)}
                     aria-label={`${option.label} color`}
                     aria-invalid={invalid || undefined}
                     aria-describedby={ariaDescribedby}

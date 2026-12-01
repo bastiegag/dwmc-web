@@ -41,7 +41,7 @@ export type RadioGroupItemProps = ComponentPropsWithoutRef<typeof RadioPrimitive
 }
 
 export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(
-    ({ className, showIndicator = true, ...props }, ref) => (
+    ({ className, showIndicator = true, children, ...props }, ref) => (
         <RadioPrimitive.Root
             {...props}
             ref={ref}
@@ -76,11 +76,12 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
                 className,
             )}
         >
-            {showIndicator && (
+            {showIndicator ? (
                 <RadioPrimitive.Indicator className={cn('flex items-center justify-center')}>
                     <span className="size-2.5 rounded-full bg-current" aria-hidden="true" />
                 </RadioPrimitive.Indicator>
-            )}
+            ) : null}
+            {children}
         </RadioPrimitive.Root>
     ),
 )

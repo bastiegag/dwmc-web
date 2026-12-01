@@ -18,6 +18,25 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const MobileDrawer: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const DesktopPicker: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}
+
 export const DescriptionAndRequired: Story = {
     args: {
         description: 'Choose one of the supported semantic colors.',

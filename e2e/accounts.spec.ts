@@ -1,11 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { chooseOption } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
-
-const chooseOption = async (page: Page, label: string, option: string) => {
-    await page.getByRole('combobox', { name: label }).click()
-    await page.getByRole('option', { name: option }).click()
-}
 
 test('authenticated users can create an account and record an expense', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })

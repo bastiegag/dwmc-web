@@ -2,6 +2,7 @@ import { Controller, useForm } from 'react-hook-form'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@/test/utils/render'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { IconPickerField } from './IconPickerField'
 import type { IconPickerFieldProps } from './IconPickerField'
 
@@ -90,5 +91,30 @@ describe('IconPickerField', () => {
         await user.click(screen.getByRole('radio', { name: 'Dining' }))
         await user.click(screen.getByRole('button', { name: 'Save' }))
         expect(onSubmit).toHaveBeenCalledWith({ icon: 'utensils' }, expect.anything())
+    })
+
+    it('searches and selects finance icons in a mobile selection drawer', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+        render(
+            <IconPickerField
+                id="mobile-icon"
+                label="Icon"
+                value="wallet"
+                onValueChange={onValueChange}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Icon: Wallet' }))
+        await screen.findByRole('dialog', { name: 'Choose icon' })
+        await user.type(screen.getByRole('searchbox', { name: 'Search icons' }), 'dining')
+        expect(screen.getByRole('radio', { name: 'Dining' })).toBeInTheDocument()
+        expect(screen.queryByRole('radio', { name: 'Wallet' })).not.toBeInTheDocument()
+        await user.click(screen.getByRole('radio', { name: 'Dining' }))
+
+        expect(onValueChange).toHaveBeenCalledWith('utensils')
+        expect(screen.queryByRole('dialog', { name: 'Choose icon' })).not.toBeInTheDocument()
+        restoreMatchMedia()
     })
 })

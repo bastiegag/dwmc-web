@@ -2,15 +2,16 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CurrencyInput, FormError, SelectField, TextField } from '@/components/form'
 import {
-    Button,
-    DrawerBody,
-    DrawerFooter,
-    SelectGroup,
-    SelectGroupLabel,
-    SelectItem,
-} from '@/components/ui'
+    AccountSelectionField,
+    CategorySelectionField,
+    CurrencyInput,
+    DatePickerField,
+    FormError,
+    SelectField,
+    TextField,
+} from '@/components/form'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import {
     transactionFormSchema,
     type TransactionFormInput,
@@ -18,10 +19,9 @@ import {
     defaultTransactionFormValues,
 } from '@/features/transactions/schemas/transaction.schema'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
+import { formatLocalDate, isValidDateOnly, parseDateOnly } from '@/shared/date/date.utils'
 import type { Account } from '@/features/accounts'
 import type { SectionWithCategories } from '@/features/categories/types'
-
-const NO_CATEGORY_VALUE = '__no_category__'
 
 type TransactionFormProps = {
     accounts: Account[]
@@ -61,10 +61,6 @@ export const TransactionForm = ({
     useEffect(() => reset(initialValues ?? defaultTransactionFormValues), [initialValues, reset])
 
     const type = useWatch({ control, name: 'type' })
-    const selectedAccountId = useWatch({ control, name: 'accountId' })
-    const selectedFromAccountId = useWatch({ control, name: 'fromAccountId' })
-    const selectedToAccountId = useWatch({ control, name: 'toAccountId' })
-    const selectedCategoryId = useWatch({ control, name: 'categoryId' })
 
     useEffect(() => {
         if (type === 'TRANSFER') {
@@ -151,13 +147,25 @@ export const TransactionForm = ({
                     )}
                 />
 
-                <TextField
-                    id="date"
-                    label="Date"
-                    type="date"
-                    required
-                    {...register('date' as const)}
-                    error={errors.date?.message}
+                <Controller
+                    name="date"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <DatePickerField
+                            id="date"
+                            label="Date"
+                            date={
+                                isValidDateOnly(field.value)
+                                    ? parseDateOnly(field.value)
+                                    : undefined
+                            }
+                            onSelect={(date) => field.onChange(date ? formatLocalDate(date) : '')}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            required
+                            error={fieldState.error?.message}
+                        />
+                    )}
                 />
 
                 {(type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') && (
@@ -165,17 +173,12 @@ export const TransactionForm = ({
                         name="accountId"
                         control={control}
                         render={({ field, fieldState }) => (
-                            <SelectField
+                            <AccountSelectionField
                                 id="accountId"
                                 label="Account"
                                 name={field.name}
+                                accounts={accounts}
                                 required
-                                options={accounts.map((account) => ({
-                                    value: account.id,
-                                    label: account.name,
-                                    disabled:
-                                        account.isArchived && account.id !== selectedAccountId,
-                                }))}
                                 value={field.value ?? null}
                                 onValueChange={field.onChange}
                                 onBlur={field.onBlur}
@@ -192,54 +195,20 @@ export const TransactionForm = ({
                         name="categoryId"
                         control={control}
                         render={({ field, fieldState }) => {
-                            const selectedCategory = sections
-                                .flatMap((section) => section.categories)
-                                .find((category) => category.id === field.value)
-
                             return (
-                                <SelectField
+                                <CategorySelectionField
                                     id="categoryId"
                                     label="Category (optional)"
                                     name={field.name}
+                                    sections={sections}
                                     value={field.value ?? null}
-                                    onValueChange={(value) =>
-                                        field.onChange(value === NO_CATEGORY_VALUE ? null : value)
-                                    }
+                                    onValueChange={field.onChange}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
                                     error={fieldState.error?.message}
                                     placeholder="No category"
-                                    valueLabel={
-                                        selectedCategory
-                                            ? `${selectedCategory.name}${selectedCategory.isArchived ? ' (archived)' : ''}`
-                                            : undefined
-                                    }
-                                >
-                                    <SelectItem value={NO_CATEGORY_VALUE}>No category</SelectItem>
-                                    {sections.map((section) => (
-                                        <SelectGroup key={section.id}>
-                                            <SelectGroupLabel>
-                                                {section.isArchived
-                                                    ? `${section.name} (archived)`
-                                                    : section.name}
-                                            </SelectGroupLabel>
-                                            {section.categories.map((category) => (
-                                                <SelectItem
-                                                    key={category.id}
-                                                    value={category.id}
-                                                    disabled={
-                                                        category.isArchived &&
-                                                        category.id !== (selectedCategoryId ?? '')
-                                                    }
-                                                >
-                                                    {category.isArchived
-                                                        ? `${category.name} (archived)`
-                                                        : category.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    ))}
-                                </SelectField>
+                                    includeNoCategory
+                                />
                             )
                         }}
                     />
@@ -260,18 +229,12 @@ export const TransactionForm = ({
                             name="fromAccountId"
                             control={control}
                             render={({ field, fieldState }) => (
-                                <SelectField
+                                <AccountSelectionField
                                     id="fromAccountId"
                                     label="From account"
                                     name={field.name}
+                                    accounts={accounts}
                                     required
-                                    options={accounts.map((account) => ({
-                                        value: account.id,
-                                        label: account.name,
-                                        disabled:
-                                            account.isArchived &&
-                                            account.id !== selectedFromAccountId,
-                                    }))}
                                     value={field.value ?? null}
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}
@@ -285,18 +248,12 @@ export const TransactionForm = ({
                             name="toAccountId"
                             control={control}
                             render={({ field, fieldState }) => (
-                                <SelectField
+                                <AccountSelectionField
                                     id="toAccountId"
                                     label="To account"
                                     name={field.name}
+                                    accounts={accounts}
                                     required
-                                    options={accounts.map((account) => ({
-                                        value: account.id,
-                                        label: account.name,
-                                        disabled:
-                                            account.isArchived &&
-                                            account.id !== selectedToAccountId,
-                                    }))}
                                     value={field.value ?? null}
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}

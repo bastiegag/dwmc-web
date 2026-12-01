@@ -129,9 +129,11 @@ export const DrawerContent = forwardRef<
             return
         }
 
-        if (!(event.target instanceof Element) || !event.target.closest('[data-drawer-handle]')) {
+        if (!(event.target instanceof Element)) {
             return
         }
+        const handle = event.target.closest('[data-drawer-handle]')
+        if (!handle || !popupRef.current?.contains(handle)) return
 
         if (gestureRef.current) return
 

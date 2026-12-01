@@ -326,4 +326,24 @@ describe('Drawer', () => {
         expect(field).toHaveValue('Unsaved parent value')
         expect(childTrigger).toHaveFocus()
     })
+
+    it('dismisses only the child drawer when dragging its handle', async () => {
+        const user = userEvent.setup()
+        render(<NestedDrawers />)
+
+        const parent = screen.getByRole('dialog', { name: 'Parent drawer' })
+        const childTrigger = screen.getByRole('button', { name: 'Open child drawer' })
+        await user.click(childTrigger)
+
+        const child = await screen.findByRole('dialog', { name: 'Child drawer' })
+        const childHandle = child.querySelector('[data-drawer-handle]')
+        expect(childHandle).not.toBeNull()
+        dragHandle(childHandle as HTMLElement, 20, 260)
+
+        await waitFor(() =>
+            expect(screen.queryByRole('dialog', { name: 'Child drawer' })).not.toBeInTheDocument(),
+        )
+        expect(parent).toBeVisible()
+        expect(screen.getByRole('textbox', { name: 'Parent field' })).toHaveValue('Keep this value')
+    })
 })

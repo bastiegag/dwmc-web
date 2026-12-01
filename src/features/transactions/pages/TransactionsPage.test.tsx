@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { format } from 'date-fns'
+import { enCA } from 'date-fns/locale'
 import { useQueryClient } from '@tanstack/react-query'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
@@ -62,7 +64,7 @@ describe('TransactionsPage', () => {
 
         await user.click(screen.getByTestId('primary-action-button'))
 
-        expect(screen.getByLabelText(/Date/)).toHaveValue('2026-05-01')
+        expect(screen.getByLabelText(/Date/)).toHaveTextContent('May 1')
     })
 
     it('defaults a new transaction to today for the current month', async () => {
@@ -74,7 +76,9 @@ describe('TransactionsPage', () => {
 
         await user.click(screen.getByTestId('primary-action-button'))
 
-        expect(screen.getByLabelText(/Date/)).toHaveValue(today)
+        const [year, month, day] = today.split('-').map(Number)
+        const visibleDate = format(new Date(year, month - 1, day), 'PPP', { locale: enCA })
+        expect(screen.getByLabelText(/Date/)).toHaveTextContent(visibleDate)
     })
 
     it('shows an initial loading status before transactions are available', () => {
@@ -331,6 +335,6 @@ describe('TransactionsPage', () => {
 
         await user.click(screen.getByTestId('primary-action-button'))
 
-        expect(screen.getByLabelText(/Date/)).toHaveValue('2026-05-10')
+        expect(screen.getByLabelText(/Date/)).toHaveTextContent('May 10')
     })
 })

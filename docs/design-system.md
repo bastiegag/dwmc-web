@@ -115,10 +115,11 @@ owned by the parent; do not add a separate global overlay manager.
 Use the composed fields exported from `src/components/form/` for the
 recommended form composition: `TextField`, `PasswordField`, `CurrencyInput`,
 `CheckboxField`, `SwitchField`, `TextareaField`, `SelectField`,
-`ComboboxField`, `RadioGroupField`, `NumberInputField`, `DatePickerField`,
-`ColorPickerField`, and `IconPickerField`. These provide the field label,
-description, validation message, and accessibility relationships alongside
-their existing UI controls. Use the lower-level `Field`, `FieldLabel`,
+`AccountSelectionField`, `CategorySelectionField`, `ComboboxField`,
+`RadioGroupField`, `NumberInputField`, `DatePickerField`, `ColorPickerField`,
+and `IconPickerField`. These provide the field label, description, validation
+message, and accessibility relationships alongside their existing UI controls.
+Use the lower-level `Field`, `FieldLabel`,
 `FieldDescription`, `FieldError`, and `Fieldset`/`FieldLegend` primitives when
 a custom composition is needed; do not wrap an already-composed field in
 another field wrapper.
@@ -127,6 +128,16 @@ another field wrapper.
 popup `children` when option rendering needs more control. `ComboboxField`
 accepts string `options` and supports custom option rendering or popup
 children, while keeping the existing Combobox filtering and keyboard behavior.
+Keep short lists in `SelectField`. Use `AccountSelectionField` and
+`CategorySelectionField` for transaction and budget account/category choices:
+they retain the desktop select and use a searchable, keyboard-operable nested
+`SelectionDrawer` on mobile. `DatePickerField`, `ColorPickerField`, and
+`IconPickerField` likewise keep their desktop popover/inline controls and use
+the nested selection drawer on mobile; the icon selector searches the shared
+finance registry. Selection drawers close after a choice and leave the parent
+form mounted. Do not nest a second form or add another overlay manager.
+For date-only form/API values, map `DatePickerField` values with
+`src/shared/date/date.utils.ts` so conversion remains local-calendar based.
 For React Hook Form, use `Controller` when a control's value or callback
 contract differs from a native input, such as `CurrencyInput`, select-like
 controls, pickers, and date controls. Connect labels, descriptions, and errors

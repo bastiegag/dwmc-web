@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { chooseIconOption } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 const selectSection = async (page: import('@playwright/test').Page, name: string) => {
@@ -131,7 +132,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
 
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill('Groceries')
-    await page.getByRole('radio', { name: 'Shopping cart' }).click()
+    await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
     await expect(page.getByText('Groceries')).toBeVisible()
@@ -253,7 +254,7 @@ test('a new user can create a section and then organize a category inside it', a
 
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill('Groceries')
-    await page.getByRole('radio', { name: 'Shopping cart' }).click()
+    await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
 

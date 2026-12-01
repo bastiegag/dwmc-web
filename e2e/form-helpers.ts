@@ -1,0 +1,71 @@
+import type { Locator, Page } from '@playwright/test'
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+export const chooseOption = async (page: Page, label: string, option: string) => {
+    const select = page.getByRole('combobox', { name: label })
+    if (await select.count()) {
+        await select.click()
+        await page.getByRole('option', { name: option, exact: true }).click()
+        return
+    }
+
+    const title = /account/i.test(label) ? 'Select account' : 'Select category'
+    const trigger = page.getByRole('button', {
+        name: new RegExp(`^${escapeRegExp(label)}(?:: .*)?$`),
+    })
+    await trigger.click()
+    await page
+        .getByRole('dialog', { name: title })
+        .getByRole('radio', { name: option, exact: true })
+        .click()
+}
+
+export const chooseIconOption = async (page: Page, label: string, option: string) => {
+    const radio = page.getByRole('radio', { name: option, exact: true })
+    if (await radio.count()) {
+        await radio.click()
+        return
+    }
+
+    await page
+        .getByRole('button', {
+            name: new RegExp(`^${escapeRegExp(label)}: .+$`),
+        })
+        .click()
+    await page
+        .getByRole('dialog', { name: 'Choose icon' })
+        .getByRole('radio', { name: option, exact: true })
+        .click()
+}
+
+const formatCalendarDateLabel = (date: string) => {
+    const [yearText, monthText, dayText] = date.split('-')
+    const year = Number(yearText)
+    const month = Number(monthText)
+    const day = Number(dayText)
+    const remainder = day % 100
+    const suffix =
+        remainder >= 11 && remainder <= 13
+            ? 'th'
+            : day % 10 === 1
+              ? 'st'
+              : day % 10 === 2
+                ? 'nd'
+                : day % 10 === 3
+                  ? 'rd'
+                  : 'th'
+    const monthName = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(
+        new Date(year, month - 1, 1),
+    )
+
+    return `${monthName} ${day}${suffix}, ${year}`
+}
+
+export const selectDate = async (page: Page, form: Locator, date: string) => {
+    await form.getByRole('button', { name: 'Date' }).click()
+    await page
+        .getByRole('dialog', { name: 'Choose date' })
+        .getByRole('button', { name: new RegExp(escapeRegExp(formatCalendarDateLabel(date))) })
+        .click()
+}

@@ -29,6 +29,30 @@ test('mobile users can navigate and safely cancel a transaction form', async ({ 
 
     await page.getByTestId('primary-action-button').click()
     const reopenedDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    const note = reopenedDialog.getByLabel('Note (optional)')
+    await note.fill('Keep this draft')
+    await reopenedDialog.getByRole('button', { name: 'Account' }).click()
+    const accountSelector = page.getByRole('dialog', { name: 'Select account' })
+    await expect(accountSelector).toBeVisible()
+    const selectorHandle = accountSelector.locator('[data-drawer-handle]')
+    const selectorHandleBounds = await selectorHandle.boundingBox()
+    if (!selectorHandleBounds) throw new Error('The account selector handle is not visible.')
+
+    await page.mouse.move(
+        selectorHandleBounds.x + selectorHandleBounds.width / 2,
+        selectorHandleBounds.y + selectorHandleBounds.height / 2,
+    )
+    await page.mouse.down()
+    await page.mouse.move(
+        selectorHandleBounds.x + selectorHandleBounds.width / 2,
+        selectorHandleBounds.y + selectorHandleBounds.height / 2 + 220,
+        { steps: 10 },
+    )
+    await page.mouse.up()
+    await expect(accountSelector).not.toBeVisible()
+    await expect(reopenedDialog).toBeVisible()
+    await expect(note).toHaveValue('Keep this draft')
+
     const handle = reopenedDialog.locator('[data-drawer-handle]')
     const handleBounds = await handle.boundingBox()
     if (!handleBounds) throw new Error('The transaction drawer handle is not visible.')

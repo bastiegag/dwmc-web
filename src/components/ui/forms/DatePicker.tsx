@@ -9,6 +9,8 @@ import type { Matcher } from 'react-day-picker'
 import { cn } from '@/lib/utils'
 import { Calendar } from '../data-display/Calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '../overlays/Popover'
+import { SelectionDrawer } from '../overlays/SelectionDrawer'
+import { useIsMobile } from '@/shared/media/use-is-mobile'
 
 export interface DatePickerProps {
     date?: Date
@@ -46,6 +48,14 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
         ref,
     ) => {
         const [open, setOpen] = useState(false)
+        const isMobile = useIsMobile()
+        const setTriggerRef = (node: HTMLButtonElement | null) => {
+            if (typeof ref === 'function') {
+                ref(node)
+            } else if (ref) {
+                ref.current = node
+            }
+        }
 
         const handleSelect = (selected: Date | undefined) => {
             onSelect(selected)
@@ -55,62 +65,70 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
             }
         }
 
+        const trigger = (
+            <button
+                ref={setTriggerRef}
+                id={id}
+                type="button"
+                disabled={disabled}
+                aria-label={ariaLabel}
+                aria-describedby={ariaDescribedBy}
+                data-invalid={dataInvalid}
+                data-required={dataRequired}
+                onBlur={onBlur}
+                className={cn(
+                    'flex h-10 w-full items-center gap-2',
+                    'rounded-md border border-input',
+                    'bg-card px-3 py-2 text-left text-sm',
+                    'cursor-pointer transition-colors motion-reduce:transition-none',
+                    'hover:bg-accent/50',
+                    'focus-visible:outline-none',
+                    'focus-visible:ring-2 focus-visible:ring-ring',
+                    'focus-visible:ring-offset-2',
+                    'focus-visible:ring-offset-background',
+                    'disabled:cursor-not-allowed',
+                    'disabled:opacity-50',
+                    date ? 'text-foreground' : 'text-muted-foreground',
+                    className,
+                )}
+            >
+                <CalendarIcon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                    {date ? format(date, 'PPP', { locale }) : placeholder}
+                </span>
+            </button>
+        )
+        const calendar = (
+            <Calendar
+                mode="single"
+                selected={date}
+                onSelect={handleSelect}
+                disabled={disabledDates}
+                locale={locale}
+                defaultMonth={date}
+            />
+        )
+
+        if (isMobile) {
+            return (
+                <SelectionDrawer
+                    open={open}
+                    onOpenChange={setOpen}
+                    title="Choose date"
+                    trigger={trigger}
+                    className="lg:max-w-md"
+                >
+                    {calendar}
+                </SelectionDrawer>
+            )
+        }
+
         return (
             <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger
-                    ref={ref}
-                    onBlur={onBlur}
-                    render={
-                        <button
-                            id={id}
-                            type="button"
-                            disabled={disabled}
-                            aria-label={ariaLabel}
-                            aria-describedby={ariaDescribedBy}
-                            data-invalid={dataInvalid}
-                            data-required={dataRequired}
-                            className={cn(
-                                // Layout
-                                'flex h-10 w-full items-center gap-2',
-                                'rounded-md border border-input',
-                                'bg-card px-3 py-2 text-left text-sm',
-
-                                // Interaction
-                                'cursor-pointer transition-colors motion-reduce:transition-none',
-                                'hover:bg-accent/50',
-                                'focus-visible:outline-none',
-                                'focus-visible:ring-2 focus-visible:ring-ring',
-                                'focus-visible:ring-offset-2',
-                                'focus-visible:ring-offset-background',
-
-                                // Disabled
-                                'disabled:cursor-not-allowed',
-                                'disabled:opacity-50',
-
-                                // Value
-                                date ? 'text-foreground' : 'text-muted-foreground',
-
-                                className,
-                            )}
-                        />
-                    }
-                >
-                    <CalendarIcon className="size-4 shrink-0" aria-hidden="true" />
-
-                    <span className="truncate">
-                        {date ? format(date, 'PPP', { locale }) : placeholder}
-                    </span>
-                </PopoverTrigger>
+                <PopoverTrigger render={trigger} />
 
                 <PopoverContent align="start" className="w-auto p-0">
-                    <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={handleSelect}
-                        disabled={disabledDates}
-                        locale={locale}
-                        defaultMonth={date}
-                    />
+                    {calendar}
                 </PopoverContent>
             </Popover>
         )

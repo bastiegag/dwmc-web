@@ -23,6 +23,41 @@ export const Default: Story = {
     },
 }
 
+export const MobileDrawer: Story = {
+    render: function MobileDatePicker() {
+        const [date, setDate] = useState<Date | undefined>(selectedDate)
+        return <DatePickerField id="mobile-date" label="Due date" date={date} onSelect={setDate} />
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const DesktopPopover: Story = {
+    render: () => (
+        <DatePickerField
+            id="desktop-date"
+            label="Due date"
+            date={selectedDate}
+            onSelect={() => undefined}
+        />
+    ),
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    render: function DarkDatePicker() {
+        const [date, setDate] = useState<Date | undefined>(selectedDate)
+        return <DatePickerField id="dark-date" label="Due date" date={date} onSelect={setDate} />
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}
+
 export const DescriptionAndRequired: Story = {
     render: function RequiredDatePicker() {
         const [date, setDate] = useState<Date | undefined>()

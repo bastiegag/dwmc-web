@@ -1,0 +1,113 @@
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { SectionWithCategories } from '@/features/categories/types/section.types'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
+import { render, screen } from '@/test/utils/render'
+import { CategorySelectionField } from './CategorySelectionField'
+
+const sections: SectionWithCategories[] = [
+    {
+        id: 'food',
+        name: 'Food',
+        color: 'warning',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        categories: [
+            {
+                id: 'groceries',
+                name: 'Groceries',
+                icon: 'shopping-cart',
+                sectionId: 'food',
+                isArchived: false,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+            },
+            {
+                id: 'archived-dining',
+                name: 'Old dining',
+                icon: 'utensils',
+                sectionId: 'food',
+                isArchived: true,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+            },
+        ],
+    },
+    {
+        id: 'travel',
+        name: 'Travel',
+        color: 'info',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        categories: [
+            {
+                id: 'transit',
+                name: 'Transit',
+                icon: 'car',
+                sectionId: 'travel',
+                isArchived: false,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+            },
+        ],
+    },
+]
+
+describe('CategorySelectionField', () => {
+    it('supports keyboard selection from the optional no-category choice', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+        render(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={sections}
+                value={null}
+                onValueChange={onValueChange}
+                includeNoCategory
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Category: No category' }))
+        await screen.findByRole('dialog', { name: 'Select category' })
+        screen.getByRole('radio', { name: 'No category' }).focus()
+        await user.keyboard('{ArrowDown}')
+
+        expect(onValueChange).toHaveBeenCalledWith('groceries')
+        expect(screen.queryByRole('dialog', { name: 'Select category' })).not.toBeInTheDocument()
+        restoreMatchMedia()
+    })
+
+    it('filters grouped categories and supports the optional no-category choice', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+        render(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={sections}
+                value={null}
+                onValueChange={onValueChange}
+                includeNoCategory
+            />,
+        )
+        const trigger = screen.getByRole('button', { name: 'Category: No category' })
+
+        await user.click(trigger)
+        await screen.findByRole('dialog', { name: 'Select category' })
+        expect(screen.getByRole('radio', { name: 'Old dining (archived)' })).toBeDisabled()
+        await user.type(screen.getByRole('searchbox', { name: 'Search categories' }), 'trans')
+        expect(screen.getByRole('radio', { name: 'Transit' })).toBeInTheDocument()
+        expect(screen.queryByRole('radio', { name: 'Groceries' })).not.toBeInTheDocument()
+        await user.click(screen.getByRole('radio', { name: 'Transit' }))
+
+        expect(onValueChange).toHaveBeenCalledWith('transit')
+        expect(screen.queryByRole('dialog', { name: 'Select category' })).not.toBeInTheDocument()
+        expect(trigger).toHaveFocus()
+        restoreMatchMedia()
+    })
+})

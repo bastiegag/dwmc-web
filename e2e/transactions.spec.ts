@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { chooseOption, selectDate } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 type Transaction = {
@@ -316,11 +317,6 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
     await page.waitForURL(/\/dashboard/)
 }
 
-const chooseOption = async (page: Page, label: string, option: string) => {
-    await page.getByRole('combobox', { name: label }).click()
-    await page.getByRole('option', { name: option, exact: true }).click()
-}
-
 test('shares period and filter state between Overview and History', async ({ page }) => {
     await mockAuthenticatedSession(page)
     await setupTransactionApi(page)
@@ -510,7 +506,9 @@ test('shows an understandable API error without closing the transaction form', a
     await expect(dialog).toBeVisible()
     await expect(dialog.getByLabel('Amount')).toHaveValue(/25/)
     await expect(dialog.getByLabel('Merchant (optional)')).toHaveValue('Preserved purchase')
-    await expect(dialog.getByRole('combobox', { name: 'Account' })).toContainText(/checking/i)
+    await expect(dialog.getByRole('button', { name: /Account: Checking/i })).toContainText(
+        /checking/i,
+    )
 })
 
 test('keeps the archive confirmation open and reports archive failures', async ({ page }) => {
@@ -614,7 +612,7 @@ test('moves a transaction from May to June through the edit workflow', async ({ 
     await expect(page.getByText('May expense')).toBeVisible()
     await page.getByRole('button', { name: /May expense/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Edit transaction' })
-    await dialog.getByLabel(/Date/).fill('2026-06-01')
+    await selectDate(page, dialog, '2026-06-01')
     await dialog.getByRole('button', { name: 'Save' }).click()
 
     await expect(page.getByText('May expense')).not.toBeVisible()

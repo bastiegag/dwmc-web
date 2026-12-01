@@ -164,14 +164,12 @@ test.describe('App Layout', () => {
             await type.focus()
             await page.keyboard.press('Space')
             await expect(page.getByRole('listbox')).toBeVisible()
-            await page.keyboard.press('Home')
-            await page.keyboard.press('ArrowDown')
             await page.keyboard.press('ArrowDown')
             await page.keyboard.press('Enter')
 
             await expect(type).toContainText(/transfer/i)
-            await expect(dialog.getByRole('combobox', { name: 'From account' })).toBeVisible()
-            await expect(dialog.getByRole('combobox', { name: 'To account' })).toBeVisible()
+            await expect(dialog.getByRole('button', { name: 'From account' })).toBeVisible()
+            await expect(dialog.getByRole('button', { name: 'To account' })).toBeVisible()
         })
 
         test('shows the desktop sidebar', async ({ page }) => {

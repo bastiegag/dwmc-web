@@ -132,6 +132,8 @@ export {
 export type { DrawerContentProps, DrawerProps } from './overlays'
 export { FormDrawer } from './overlays'
 export type { FormDrawerProps } from './overlays'
+export { SelectionDrawer } from './overlays'
+export type { SelectionDrawerProps } from './overlays'
 export {
     Sheet,
     SheetTrigger,
