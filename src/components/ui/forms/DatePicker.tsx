@@ -19,6 +19,7 @@ export interface DatePickerProps {
     disabled?: boolean
     disabledDates?: Matcher | Matcher[]
     locale?: Locale
+    dateFormat?: string
     id?: string
     className?: string
     onBlur?: FocusEventHandler<HTMLButtonElement>
@@ -37,6 +38,7 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
             disabled = false,
             disabledDates,
             locale = enCA,
+            dateFormat = 'PPP',
             id,
             className,
             onBlur,
@@ -94,7 +96,7 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
             >
                 <CalendarIcon className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">
-                    {date ? format(date, 'PPP', { locale }) : placeholder}
+                    {date ? format(date, dateFormat, { locale }) : placeholder}
                 </span>
             </button>
         )

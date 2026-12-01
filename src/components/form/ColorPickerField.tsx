@@ -1,6 +1,5 @@
 import { forwardRef, useState } from 'react'
 import type { ComponentRef } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { ColorPicker } from '@/components/ui'
 import type { ColorPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
@@ -9,6 +8,7 @@ import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
 import type { SemanticColor } from '@/shared/semantic-colors'
+import { SelectionFieldRow } from './SelectionFieldRow'
 
 export interface ColorPickerFieldProps extends Omit<
     ColorPickerProps,
@@ -53,6 +53,9 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
             [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
                 .filter(Boolean)
                 .join(' ') || undefined
+        const selectedColor = SEMANTIC_COLOR_OPTIONS.find(
+            (option) => option.value === pickerProps.value,
+        )
 
         return (
             <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
@@ -71,42 +74,25 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
                             onOpenChange={setOpen}
                             title="Choose color"
                             trigger={
-                                <button
+                                <SelectionFieldRow
                                     ref={ref}
                                     id={id}
-                                    type="button"
+                                    label={label}
+                                    value={selectedColor?.label ?? 'Choose color'}
                                     disabled={disabled}
-                                    aria-label={`${label}: ${SEMANTIC_COLOR_OPTIONS.find((option) => option.value === pickerProps.value)?.label ?? 'Choose color'}`}
                                     aria-describedby={describedBy}
                                     data-invalid={Boolean(error) || undefined}
                                     data-required={required || undefined}
-                                    className={cn(
-                                        'flex h-11 w-full items-center justify-between gap-3 rounded-md border border-input bg-card px-3 text-sm text-foreground',
-                                        'cursor-pointer transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                        'focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
-                                    )}
-                                >
-                                    <span className="flex min-w-0 items-center gap-3">
+                                    leading={
                                         <span
                                             aria-hidden="true"
                                             className={cn(
-                                                'size-6 shrink-0 rounded-full',
-                                                SEMANTIC_COLOR_OPTIONS.find(
-                                                    (option) => option.value === pickerProps.value,
-                                                )?.swatchClassName,
+                                                'size-8 shrink-0 rounded-xl border border-border',
+                                                selectedColor?.swatchClassName ?? 'bg-muted',
                                             )}
                                         />
-                                        <span className="truncate">
-                                            {SEMANTIC_COLOR_OPTIONS.find(
-                                                (option) => option.value === pickerProps.value,
-                                            )?.label ?? 'Choose color'}
-                                        </span>
-                                    </span>
-                                    <ChevronDown
-                                        className="size-4 shrink-0 text-muted-foreground"
-                                        aria-hidden="true"
-                                    />
-                                </button>
+                                    }
+                                />
                             }
                         >
                             <ColorPicker

@@ -145,3 +145,42 @@ export const LongValues: Story = {
         }),
     },
 }
+export const MobileExpense: Story = {
+    args: {
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+            merchant: 'Neighbourhood Market',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const MobileTransfer: Story = {
+    args: {
+        initialValues: values({
+            type: 'TRANSFER',
+            amount: 350,
+            accountId: null,
+            fromAccountId: 'account-chequing',
+            toAccountId: 'account-savings',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const DarkTheme: Story = {
+    args: {
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+        }),
+    },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}

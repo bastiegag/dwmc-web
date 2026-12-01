@@ -108,7 +108,9 @@ describe('ColorPickerField', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Color: Primary' }))
+        const trigger = screen.getByRole('button', { name: 'Color: Primary' })
+        expect(trigger.querySelector('.rounded-xl')).toHaveClass('bg-primary')
+        await user.click(trigger)
         const dialog = await screen.findByRole('dialog', { name: 'Choose color' })
         await user.click(screen.getByRole('radio', { name: 'Warning color' }))
 

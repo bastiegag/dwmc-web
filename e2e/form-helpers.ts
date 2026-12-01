@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -7,6 +7,11 @@ export const chooseOption = async (page: Page, label: string, option: string) =>
     if (await select.count()) {
         await select.click()
         await page.getByRole('option', { name: option, exact: true }).click()
+        return
+    }
+
+    if (label === 'Type') {
+        await page.getByRole('radio', { name: option, exact: true }).click()
         return
     }
 
@@ -63,9 +68,27 @@ const formatCalendarDateLabel = (date: string) => {
 }
 
 export const selectDate = async (page: Page, form: Locator, date: string) => {
-    await form.getByRole('button', { name: 'Date' }).click()
+    const dateField = form.getByRole('button', { name: 'Date', exact: true })
+    const dateNavigator = form.getByRole('button', { name: /^Choose transaction date/ })
+    const trigger = (await dateField.count()) ? dateField : dateNavigator
+    await trigger.click()
     await page
         .getByRole('dialog', { name: 'Choose date' })
         .getByRole('button', { name: new RegExp(escapeRegExp(formatCalendarDateLabel(date))) })
         .click()
+}
+
+export const waitForDrawerAnimation = async (dialog: Locator) => {
+    const hasRunningTransition = () =>
+        dialog.evaluate((element) =>
+            element
+                .getAnimations()
+                .some(
+                    (animation) =>
+                        animation instanceof CSSTransition && animation.playState === 'running',
+                ),
+        )
+
+    await expect.poll(hasRunningTransition).toBe(true)
+    await expect.poll(hasRunningTransition).toBe(false)
 }

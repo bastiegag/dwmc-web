@@ -110,4 +110,22 @@ describe('CategorySelectionField', () => {
         expect(trigger).toHaveFocus()
         restoreMatchMedia()
     })
+
+    it('previews the selected category icon and section color', () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        render(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={sections}
+                value="groceries"
+                onValueChange={() => undefined}
+            />,
+        )
+
+        const trigger = screen.getByRole('button', { name: 'Category: Groceries' })
+        expect(trigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-warning')
+        restoreMatchMedia()
+    })
 })

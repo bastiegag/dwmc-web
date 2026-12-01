@@ -1,14 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@/test/utils/render'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 import TransactionForm from '@/features/transactions/components/TransactionForm'
 import { createAccount, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 
 const chooseOption = async (
     user: ReturnType<typeof userEvent.setup>,
     label: string,
     value: string,
 ) => {
+    const radioGroup = screen.queryByRole('radiogroup', { name: label })
+    if (radioGroup) {
+        await user.click(within(radioGroup).getByRole('radio', { name: value }))
+        return
+    }
+
     await user.click(screen.getByRole('combobox', { name: label }))
     await user.click(await screen.findByRole('option', { name: value }))
 }
@@ -266,6 +273,41 @@ describe('TransactionForm', () => {
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ amount: 123.45 }))
     })
 
+    it('exposes all transaction types as an accessible segmented radio group', async () => {
+        const user = userEvent.setup()
+
+        render(
+            <TransactionForm
+                accounts={[createAccount()]}
+                sections={[]}
+                initialValues={{
+                    type: 'EXPENSE',
+                    amount: 20,
+                    date: '2026-06-01',
+                    accountId: 'a1',
+                    fromAccountId: null,
+                    toAccountId: null,
+                    categoryId: null,
+                    merchant: null,
+                    note: null,
+                }}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const group = screen.getByRole('radiogroup', { name: 'Type' })
+        expect(within(group).getAllByRole('radio')).toHaveLength(4)
+        expect(within(group).getByRole('radio', { name: 'Expense' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        )
+        await user.click(within(group).getByRole('radio', { name: 'Transfer' }))
+        expect(within(group).getByRole('radio', { name: 'Transfer' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        )
+    })
+
     it('submits a selected calendar day as a local date-only value', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
@@ -289,12 +331,46 @@ describe('TransactionForm', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Date' }))
+        await user.click(screen.getByRole('button', { name: /Choose transaction date:/ }))
         await user.click(await screen.findByRole('button', { name: /June 15th, 2026/ }))
         await user.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-06-15' }))
+    })
+
+    it('shows semantic account and category previews in mobile selection rows', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const category = createCategory()
+        render(
+            <TransactionForm
+                accounts={[createAccount({ icon: 'wallet', color: 'success' })]}
+                sections={[createSectionWithCategories([category], { color: 'warning' })]}
+                initialValues={{
+                    type: 'EXPENSE',
+                    amount: 20,
+                    date: '2026-06-01',
+                    accountId: 'a1',
+                    fromAccountId: null,
+                    toAccountId: null,
+                    categoryId: category.id,
+                    merchant: null,
+                    note: null,
+                }}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const accountTrigger = screen.getByRole('button', { name: 'Account: Checking' })
+        expect(accountTrigger.querySelector('.lucide-wallet')).toBeInTheDocument()
+        expect(accountTrigger.querySelector('.rounded-xl')).toHaveClass('bg-success')
+
+        const categoryTrigger = screen.getByRole('button', {
+            name: `Category (optional): ${category.name}`,
+        })
+        expect(categoryTrigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
+        expect(categoryTrigger.querySelector('.rounded-full')).toHaveClass('bg-warning')
+        restoreMatchMedia()
     })
 
     it('allows clearing an optional category without changing transaction type', async () => {

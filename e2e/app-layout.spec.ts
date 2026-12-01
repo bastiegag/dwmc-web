@@ -160,16 +160,17 @@ test.describe('App Layout', () => {
 
             const dialog = page.getByRole('dialog', { name: 'New Transaction' })
             await expect(dialog).toBeVisible()
-            const type = dialog.getByRole('combobox', { name: 'Type' })
-            await type.focus()
-            await page.keyboard.press('Space')
-            await expect(page.getByRole('listbox')).toBeVisible()
-            await page.keyboard.press('ArrowDown')
-            await page.keyboard.press('Enter')
+            const type = dialog.getByRole('radiogroup', { name: 'Type' })
+            const expense = type.getByRole('radio', { name: 'Expense' })
+            await expense.focus()
+            await page.keyboard.press('ArrowRight')
 
-            await expect(type).toContainText(/transfer/i)
-            await expect(dialog.getByRole('button', { name: 'From account' })).toBeVisible()
-            await expect(dialog.getByRole('button', { name: 'To account' })).toBeVisible()
+            await expect(type.getByRole('radio', { name: 'Transfer' })).toHaveAttribute(
+                'aria-checked',
+                'true',
+            )
+            await expect(dialog.getByRole('button', { name: /^From account:/ })).toBeVisible()
+            await expect(dialog.getByRole('button', { name: /^To account:/ })).toBeVisible()
         })
 
         test('shows the desktop sidebar', async ({ page }) => {

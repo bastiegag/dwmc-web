@@ -53,7 +53,7 @@ describe('DashboardPage', () => {
         )
 
         await user.click(await screen.findByTestId('primary-action-button'))
-        expect(screen.getByLabelText(/Date/)).toHaveTextContent('November 30th, 2026')
+        expect(screen.getByLabelText(/Date/)).toHaveTextContent('Mon, Nov 30')
     })
 
     it('shows summary cards when data is present', async () => {

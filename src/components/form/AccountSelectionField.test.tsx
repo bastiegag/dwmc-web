@@ -62,6 +62,8 @@ describe('AccountSelectionField', () => {
             />,
         )
         const trigger = screen.getByRole('button', { name: 'Account: Checking' })
+        expect(trigger.querySelector('.lucide-wallet')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-xl')).toHaveClass('bg-primary')
 
         await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Select account' })

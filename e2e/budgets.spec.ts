@@ -1,6 +1,11 @@
 import { expect, test, type Route } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
-import { chooseIconOption, chooseOption, selectDate } from './form-helpers.js'
+import {
+    chooseIconOption,
+    chooseOption,
+    selectDate,
+    waitForDrawerAnimation,
+} from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 type Category = {
@@ -442,6 +447,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
 
     const createDialog = page.getByRole('dialog', { name: 'New Budget' })
     await expect(createDialog).toBeVisible()
+    await waitForDrawerAnimation(createDialog)
     await chooseOption(page, 'Category', categoryName)
     await page.locator('#budget-month').fill('2026-06')
     await page.locator('#budget-amount').fill(String(amount))
@@ -506,6 +512,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
 
     const editDialog = page.getByRole('dialog', { name: 'Edit budget' })
     await expect(editDialog).toBeVisible()
+    await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
     await expect(editDialog.getByLabel('Month')).toBeVisible()
 

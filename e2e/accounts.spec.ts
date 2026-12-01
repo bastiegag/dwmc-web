@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
-import { chooseOption } from './form-helpers.js'
+import { chooseOption, waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 test('authenticated users can create an account and record an expense', async ({ page }) => {
@@ -206,6 +206,7 @@ test('keeps long account content and dialogs within responsive viewports', async
     await page.getByTestId('primary-action-button').click()
     const dialog = page.getByRole('dialog', { name: 'Create account' })
     await expect(dialog).toBeVisible()
+    await waitForDrawerAnimation(dialog)
     const dialogBox = await dialog.boundingBox()
 
     expect(dialogBox).not.toBeNull()

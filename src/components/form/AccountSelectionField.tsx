@@ -1,6 +1,6 @@
 import { forwardRef, useMemo, useState } from 'react'
 import type { ComponentRef, FocusEventHandler } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import { FormField } from '@/components/form/FormField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/forms/RadioGroup'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
@@ -9,6 +9,9 @@ import { cn } from '@/lib/utils'
 import type { Account } from '@/features/accounts/types/account.types'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { getFieldDescribedBy } from './fieldUtils'
+import { SelectionFieldRow } from './SelectionFieldRow'
+import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
+import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
 export type AccountSelectionFieldProps = {
     id: string
@@ -54,6 +57,18 @@ export const AccountSelectionField = forwardRef<
         const [open, setOpen] = useState(false)
         const [search, setSearch] = useState('')
         const selectedAccount = accounts.find((account) => account.id === value)
+        const selectedAccountLabel = selectedAccount
+            ? `${selectedAccount.name}${selectedAccount.isArchived ? ' (archived)' : ''}`
+            : placeholder
+        const selectedAccountIcon =
+            selectedAccount && isFinanceIconName(selectedAccount.icon)
+                ? getFinanceIconOption(selectedAccount.icon)
+                : undefined
+        const accountColor =
+            selectedAccountIcon && selectedAccount && isSemanticColor(selectedAccount.color)
+                ? selectedAccount.color
+                : undefined
+        const AccountIcon = selectedAccountIcon?.Component ?? Wallet
         const filteredAccounts = useMemo(() => {
             const query = search.trim().toLocaleLowerCase()
             return accounts.filter((account) => account.name.toLocaleLowerCase().includes(query))
@@ -105,14 +120,12 @@ export const AccountSelectionField = forwardRef<
                     }}
                     title="Select account"
                     trigger={
-                        <button
+                        <SelectionFieldRow
                             ref={ref}
                             id={id}
-                            type="button"
+                            label={label}
+                            value={selectedAccountLabel}
                             disabled={disabled}
-                            aria-label={
-                                selectedAccount ? `${label}: ${selectedAccount.name}` : label
-                            }
                             data-invalid={Boolean(error) || undefined}
                             data-required={required || undefined}
                             aria-describedby={getFieldDescribedBy(
@@ -122,25 +135,27 @@ export const AccountSelectionField = forwardRef<
                                 error,
                             )}
                             onBlur={onBlur}
-                            className={cn(
-                                'flex h-10 w-full min-w-0 items-center justify-between gap-2',
-                                'rounded-md border border-input bg-card px-3 py-2',
-                                'text-sm text-foreground transition-colors motion-reduce:transition-none',
-                                'cursor-pointer outline-none hover:bg-accent/50',
-                                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                                'disabled:cursor-not-allowed disabled:opacity-50',
-                                'data-[invalid=true]:border-destructive',
-                                className,
-                            )}
-                        >
-                            <span className="min-w-0 flex-1 truncate text-left">
-                                {selectedAccount?.name ?? placeholder}
-                            </span>
-                            <ChevronDown
-                                className="size-4 shrink-0 text-muted-foreground"
-                                aria-hidden="true"
-                            />
-                        </button>
+                            className={className}
+                            leading={
+                                selectedAccount ? (
+                                    <span
+                                        className={cn(
+                                            'grid size-10 place-items-center rounded-xl',
+                                            accountColor
+                                                ? getSemanticColorClassName(accountColor)
+                                                : 'bg-muted text-muted-foreground',
+                                        )}
+                                        style={
+                                            accountColor
+                                                ? { color: `var(--${accountColor}-foreground)` }
+                                                : undefined
+                                        }
+                                    >
+                                        <AccountIcon className="size-5" />
+                                    </span>
+                                ) : undefined
+                            }
+                        />
                     }
                     search={{
                         label: 'Search accounts',

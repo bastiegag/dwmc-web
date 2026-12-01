@@ -1,6 +1,6 @@
 import { forwardRef, useMemo, useState } from 'react'
 import type { ComponentRef, FocusEventHandler } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import { FormField } from '@/components/form/FormField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/forms/RadioGroup'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
@@ -10,6 +10,9 @@ import type { Category } from '@/features/categories/types/category.types'
 import type { SectionWithCategories } from '@/features/categories/types/section.types'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { getFieldDescribedBy } from './fieldUtils'
+import { SelectionFieldRow } from './SelectionFieldRow'
+import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
+import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
 const NO_CATEGORY_VALUE = '__no_category__'
 
@@ -59,9 +62,23 @@ export const CategorySelectionField = forwardRef<
         const [open, setOpen] = useState(false)
         const [search, setSearch] = useState('')
         const categories = sections.flatMap((section) =>
-            section.categories.map((category) => ({ sectionName: section.name, category })),
+            section.categories.map((category) => ({
+                sectionName: section.name,
+                sectionColor: section.color,
+                category,
+            })),
         )
-        const selectedCategory = categories.find(({ category }) => category.id === value)?.category
+        const selectedCategoryEntry = categories.find(({ category }) => category.id === value)
+        const selectedCategory = selectedCategoryEntry?.category
+        const selectedCategoryIcon =
+            selectedCategory && isFinanceIconName(selectedCategory.icon)
+                ? getFinanceIconOption(selectedCategory.icon)
+                : undefined
+        const selectedCategoryColor =
+            selectedCategoryIcon && isSemanticColor(selectedCategoryEntry?.sectionColor)
+                ? selectedCategoryEntry.sectionColor
+                : undefined
+        const CategoryIcon = selectedCategoryIcon?.Component ?? Wallet
         const filteredSections = useMemo(() => {
             const query = search.trim().toLocaleLowerCase()
             return sections
@@ -175,12 +192,12 @@ export const CategorySelectionField = forwardRef<
                     }}
                     title="Select category"
                     trigger={
-                        <button
+                        <SelectionFieldRow
                             ref={ref}
                             id={id}
-                            type="button"
+                            label={label}
+                            value={displayValue ?? placeholder}
                             disabled={disabled}
-                            aria-label={displayValue ? `${label}: ${displayValue}` : label}
                             data-invalid={Boolean(error) || undefined}
                             data-required={required || undefined}
                             aria-describedby={getFieldDescribedBy(
@@ -190,25 +207,29 @@ export const CategorySelectionField = forwardRef<
                                 error,
                             )}
                             onBlur={onBlur}
-                            className={cn(
-                                'flex h-10 w-full min-w-0 items-center justify-between gap-2',
-                                'rounded-md border border-input bg-card px-3 py-2',
-                                'text-sm text-foreground transition-colors motion-reduce:transition-none',
-                                'cursor-pointer outline-none hover:bg-accent/50',
-                                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                                'disabled:cursor-not-allowed disabled:opacity-50',
-                                'data-[invalid=true]:border-destructive',
-                                className,
-                            )}
-                        >
-                            <span className="min-w-0 flex-1 truncate text-left">
-                                {displayValue ?? placeholder}
-                            </span>
-                            <ChevronDown
-                                className="size-4 shrink-0 text-muted-foreground"
-                                aria-hidden="true"
-                            />
-                        </button>
+                            className={className}
+                            leading={
+                                selectedCategory ? (
+                                    <span
+                                        className={cn(
+                                            'grid size-10 place-items-center rounded-full',
+                                            selectedCategoryColor
+                                                ? getSemanticColorClassName(selectedCategoryColor)
+                                                : 'bg-muted text-muted-foreground',
+                                        )}
+                                        style={
+                                            selectedCategoryColor
+                                                ? {
+                                                      color: `var(--${selectedCategoryColor}-foreground)`,
+                                                  }
+                                                : undefined
+                                        }
+                                    >
+                                        <CategoryIcon className="size-5" />
+                                    </span>
+                                ) : undefined
+                            }
+                        />
                     }
                     search={{
                         label: 'Search categories',

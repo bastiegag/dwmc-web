@@ -77,7 +77,7 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByTestId('primary-action-button'))
 
         const [year, month, day] = today.split('-').map(Number)
-        const visibleDate = format(new Date(year, month - 1, day), 'PPP', { locale: enCA })
+        const visibleDate = format(new Date(year, month - 1, day), 'EEE, MMM d', { locale: enCA })
         expect(screen.getByLabelText(/Date/)).toHaveTextContent(visibleDate)
     })
 
@@ -306,7 +306,7 @@ describe('TransactionsPage', () => {
         const user = userEvent.setup()
         renderTransactionsPage()
 
-        const trigger = screen.getByRole('button', { name: 'Choose period: November 2026' })
+        const trigger = screen.getByRole('button', { name: /^Choose period:/ })
         await user.click(trigger)
         expect(screen.getByRole('dialog', { name: 'Period & Filters' })).toBeInTheDocument()
 

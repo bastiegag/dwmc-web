@@ -63,6 +63,7 @@ export const TransactionDialog = ({
                 title={title}
                 description="Enter the transaction details and submit the form."
                 closeLabel="Close transaction dialog"
+                fullScreen
                 className="lg:max-w-lg"
             >
                 {mode === 'edit' && (detailsLoading || detailsError) ? (

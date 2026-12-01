@@ -1,13 +1,13 @@
 import { forwardRef, useState } from 'react'
 import type { ComponentRef } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import { IconPicker } from '@/components/ui'
 import type { IconPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
-import { cn } from '@/lib/utils'
 import { FINANCE_ICON_REGISTRY } from '@/shared/finance-icons'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
+import { SelectionFieldRow } from './SelectionFieldRow'
 
 export interface IconPickerFieldProps extends Omit<
     IconPickerProps,
@@ -53,7 +53,7 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
         const selectedIcon = FINANCE_ICON_REGISTRY.find(
             (option) => option.value === pickerProps.value,
         )
-        const SelectedIcon = selectedIcon?.Component
+        const SelectedIcon = selectedIcon?.Component ?? Wallet
         const describedBy =
             [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
                 .filter(Boolean)
@@ -79,37 +79,21 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                             }}
                             title="Choose icon"
                             trigger={
-                                <button
+                                <SelectionFieldRow
                                     ref={ref}
                                     id={id}
-                                    type="button"
+                                    label={label}
+                                    value={selectedIcon?.label ?? 'Choose icon'}
                                     disabled={disabled}
-                                    aria-label={`${label}: ${selectedIcon?.label ?? 'Choose icon'}`}
                                     aria-describedby={describedBy}
                                     data-invalid={Boolean(error) || undefined}
                                     data-required={required || undefined}
-                                    className={cn(
-                                        'flex h-11 w-full items-center justify-between gap-3 rounded-md border border-input bg-card px-3 text-sm text-foreground',
-                                        'cursor-pointer transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                        'focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
-                                    )}
-                                >
-                                    <span className="flex min-w-0 items-center gap-3">
-                                        {SelectedIcon ? (
-                                            <SelectedIcon
-                                                className="size-5 shrink-0 text-muted-foreground"
-                                                aria-hidden="true"
-                                            />
-                                        ) : null}
-                                        <span className="truncate">
-                                            {selectedIcon?.label ?? 'Choose icon'}
+                                    leading={
+                                        <span className="grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground">
+                                            <SelectedIcon className="size-5" />
                                         </span>
-                                    </span>
-                                    <ChevronDown
-                                        className="size-4 shrink-0 text-muted-foreground"
-                                        aria-hidden="true"
-                                    />
-                                </button>
+                                    }
+                                />
                             }
                             search={{
                                 label: 'Search icons',

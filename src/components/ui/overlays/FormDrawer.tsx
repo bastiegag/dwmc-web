@@ -19,6 +19,7 @@ export type FormDrawerProps = {
     description?: ReactNode
     closeLabel?: string
     preventClose?: boolean
+    fullScreen?: boolean
     className?: string
     children: ReactNode
 }
@@ -30,11 +31,12 @@ export const FormDrawer = ({
     description,
     closeLabel = 'Close form',
     preventClose = false,
+    fullScreen = false,
     className,
     children,
 }: FormDrawerProps) => (
     <Drawer open={open} onOpenChange={onOpenChange} preventClose={preventClose}>
-        <DrawerContent className={cn('overflow-hidden', className)}>
+        <DrawerContent fullScreen={fullScreen} className={cn('overflow-hidden', className)}>
             <DrawerHandle />
             <DrawerHeader className="flex-row items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">

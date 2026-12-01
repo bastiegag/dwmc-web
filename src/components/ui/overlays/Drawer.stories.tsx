@@ -27,6 +27,7 @@ const meta = {
                     'Use Dialog for conventional centered modal workflows and ConfirmDialog for destructive confirmation. Drawer is not a replacement for existing dialogs unless a feature is explicitly migrated.',
                     'A DrawerHandle adds optional pointer swipe dismissal. Dragging starts only on this handle; content scrolls normally. A short downward drag returns to rest, while a longer or sufficiently fast downward drag requests close.',
                     'Pass `preventClose` while an operation is pending or unsaved work must be protected. It cancels swipe, Escape, close-button, and backdrop dismissal until the prop is removed. Base UI manages nested dialog stacking, focus trapping, Escape priority, and focus restoration.',
+                    'The mobile surface animates its vertical translate and the desktop surface animates scale/opacity. The transitions respect the operating system reduced-motion preference.',
                     'Always provide DrawerTitle, an accessible close control, and explicit actions. The handle is decorative and never the only way to dismiss the drawer.',
                 ].join('\\n\\n'),
             },
@@ -327,7 +328,7 @@ export const NestedDrawers: Story = {
         await waitFor(() => expect(child).not.toHaveAttribute('data-open'))
         await expect(canvas.getByRole('dialog', { name: 'Transaction' })).toBeVisible()
         await expect(parentField).toHaveValue('Unsaved parent value')
-        await expect(childTrigger).toHaveFocus()
+        await waitFor(() => expect(childTrigger).toHaveFocus())
 
         await userEvent.click(childTrigger)
         const reopenedChild = await canvas.findByRole('dialog', { name: 'Choose category' })

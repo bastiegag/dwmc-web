@@ -2,16 +2,20 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Archive, Check } from 'lucide-react'
 import {
     AccountSelectionField,
     CategorySelectionField,
     CurrencyInput,
-    DatePickerField,
+    DateNavigatorField,
+    FieldError,
+    FieldLegend,
+    Fieldset,
     FormError,
-    SelectField,
     TextField,
+    TextareaField,
 } from '@/components/form'
-import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+import { Button, DrawerBody, DrawerFooter, RadioGroup, RadioGroupItem } from '@/components/ui'
 import {
     transactionFormSchema,
     type TransactionFormInput,
@@ -92,31 +96,53 @@ export const TransactionForm = ({
             noValidate
             className="flex min-h-0 flex-1 flex-col"
         >
-            <DrawerBody className="space-y-4 py-4">
+            <DrawerBody className="space-y-5 py-4">
                 {optionsState}
                 <Controller
                     name="type"
                     control={control}
-                    render={({ field, fieldState }) => (
-                        <SelectField
-                            id="type"
-                            label="Type"
-                            required
-                            options={[
-                                { value: 'INCOME', label: 'Income' },
-                                { value: 'EXPENSE', label: 'Expense' },
-                                { value: 'TRANSFER', label: 'Transfer' },
-                                { value: 'ADJUSTMENT', label: 'Adjustment' },
-                            ]}
-                            value={field.value}
-                            onValueChange={(value) => {
-                                if (value) field.onChange(value)
-                            }}
-                            onBlur={field.onBlur}
-                            ref={field.ref}
-                            error={fieldState.error?.message}
-                            placeholder="Select transaction type"
-                        />
+                    render={({ field }) => (
+                        <Fieldset className="space-y-1.5">
+                            <FieldLegend id="type-label" className="text-sm font-medium">
+                                Type
+                            </FieldLegend>
+                            <RadioGroup
+                                aria-labelledby="type-label"
+                                aria-invalid={Boolean(errors.type)}
+                                aria-describedby={errors.type ? 'type-error' : undefined}
+                                required
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                orientation="horizontal"
+                                className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4"
+                            >
+                                {[
+                                    { value: 'INCOME', label: 'Income' },
+                                    { value: 'EXPENSE', label: 'Expense' },
+                                    { value: 'TRANSFER', label: 'Transfer' },
+                                    { value: 'ADJUSTMENT', label: 'Adjustment' },
+                                ].map((option) => (
+                                    <RadioGroupItem
+                                        key={option.value}
+                                        ref={field.value === option.value ? field.ref : undefined}
+                                        value={option.value}
+                                        disabled={isPending || isSubmitting}
+                                        showIndicator={false}
+                                        className="h-11 w-full min-w-0 justify-between gap-1 rounded-xl border border-border bg-muted/30 px-2 text-xs font-medium text-foreground data-checked:border-primary data-checked:bg-primary-background data-checked:text-primary"
+                                    >
+                                        <span className="truncate">{option.label}</span>
+                                        {field.value === option.value ? (
+                                            <Check
+                                                className="size-3.5 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        ) : null}
+                                    </RadioGroupItem>
+                                ))}
+                            </RadioGroup>
+                            <FieldError id="type-error">{errors.type?.message}</FieldError>
+                        </Fieldset>
                     )}
                 />
 
@@ -124,26 +150,29 @@ export const TransactionForm = ({
                     name="amount"
                     control={control}
                     render={({ field, fieldState }) => (
-                        <CurrencyInput
-                            id="amount"
-                            name={field.name}
-                            ref={field.ref}
-                            value={
-                                field.value === null || field.value === undefined
-                                    ? null
-                                    : String(field.value)
-                            }
-                            onValueChange={field.onChange}
-                            onBlur={field.onBlur}
-                            label={type === 'ADJUSTMENT' ? 'Balance adjustment' : 'Amount'}
-                            required
-                            currency="CAD"
-                            locale="fr-CA"
-                            allowNegative={type === 'ADJUSTMENT'}
-                            min={type === 'ADJUSTMENT' ? `-${MAX_MONEY_AMOUNT}` : undefined}
-                            max={MAX_MONEY_AMOUNT}
-                            error={fieldState.error?.message}
-                        />
+                        <div className="rounded-2xl bg-muted/30 px-4 py-4 [&>div>label]:text-center">
+                            <CurrencyInput
+                                id="amount"
+                                name={field.name}
+                                ref={field.ref}
+                                value={
+                                    field.value === null || field.value === undefined
+                                        ? null
+                                        : String(field.value)
+                                }
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                label={type === 'ADJUSTMENT' ? 'Balance adjustment' : 'Amount'}
+                                required
+                                currency="CAD"
+                                locale="fr-CA"
+                                allowNegative={type === 'ADJUSTMENT'}
+                                min={type === 'ADJUSTMENT' ? `-${MAX_MONEY_AMOUNT}` : undefined}
+                                max={MAX_MONEY_AMOUNT}
+                                error={fieldState.error?.message}
+                                className="h-16 border-0 bg-transparent px-1 text-center text-4xl font-semibold tracking-tight shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-5xl"
+                            />
+                        </div>
                     )}
                 />
 
@@ -151,7 +180,7 @@ export const TransactionForm = ({
                     name="date"
                     control={control}
                     render={({ field, fieldState }) => (
-                        <DatePickerField
+                        <DateNavigatorField
                             id="date"
                             label="Date"
                             date={
@@ -159,7 +188,9 @@ export const TransactionForm = ({
                                     ? parseDateOnly(field.value)
                                     : undefined
                             }
-                            onSelect={(date) => field.onChange(date ? formatLocalDate(date) : '')}
+                            onSelect={(nextDate) =>
+                                field.onChange(nextDate ? formatLocalDate(nextDate) : '')
+                            }
                             onBlur={field.onBlur}
                             ref={field.ref}
                             required
@@ -266,41 +297,41 @@ export const TransactionForm = ({
                     </div>
                 )}
 
-                <TextField
+                <TextareaField
                     id="note"
                     label="Note (optional)"
                     {...register('note' as const)}
                     error={errors.note?.message}
+                    rows={2}
                 />
 
                 <FormError message={errorMessage} />
             </DrawerBody>
-            <DrawerFooter className="mt-0 sm:flex-col-reverse">
+            <DrawerFooter className="mt-0 flex-row gap-3 pt-3">
+                {onArchive ? (
+                    <Button
+                        type="button"
+                        color="destructive"
+                        variant="outlined"
+                        className="h-11 min-w-0 flex-1"
+                        disabled={isPending || isSubmitting || isArchivePending}
+                        isLoading={isArchivePending}
+                        loadingText="Archiving..."
+                        aria-label="Archive transaction"
+                        onClick={onArchive}
+                    >
+                        <Archive aria-hidden="true" />
+                        <span>Archive</span>
+                    </Button>
+                ) : null}
                 <Button
                     type="submit"
-                    className="w-full"
+                    className={onArchive ? 'h-11 min-w-0 flex-[1.4]' : 'h-11 w-full'}
                     isLoading={isPending || isSubmitting}
                     loadingText="Saving..."
                 >
                     Save
                 </Button>
-
-                {onArchive ? (
-                    <div className="border-t border-border/60 pt-4">
-                        <Button
-                            type="button"
-                            color="destructive"
-                            variant="outlined"
-                            className="w-full"
-                            disabled={isPending || isSubmitting || isArchivePending}
-                            isLoading={isArchivePending}
-                            loadingText="Archiving..."
-                            onClick={onArchive}
-                        >
-                            Archive transaction
-                        </Button>
-                    </div>
-                ) : null}
             </DrawerFooter>
         </form>
     )

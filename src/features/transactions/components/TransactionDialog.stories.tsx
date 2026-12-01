@@ -115,6 +115,18 @@ export const MobileEdit: Story = {
     args: { mode: 'edit', initialValues, onArchive: fn() },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
+export const MobileLongForm: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: {
+            ...initialValues,
+            merchant: 'A very long merchant name to verify responsive field wrapping',
+            note: 'A detailed transaction note that remains usable while the form body scrolls independently from the persistent save and archive actions.',
+        },
+        onArchive: fn(),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 export const ArchiveConfirmation: Story = {
     args: { mode: 'edit', initialValues, onArchive: fn() },
     play: async () => {

@@ -106,7 +106,10 @@ describe('IconPickerField', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Icon: Wallet' }))
+        const trigger = screen.getByRole('button', { name: 'Icon: Wallet' })
+        expect(trigger.querySelector('.lucide-wallet')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-xl')).toBeInTheDocument()
+        await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Choose icon' })
         await user.type(screen.getByRole('searchbox', { name: 'Search icons' }), 'dining')
         expect(screen.getByRole('radio', { name: 'Dining' })).toBeInTheDocument()
