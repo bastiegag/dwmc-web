@@ -31,12 +31,7 @@ export const RecentTransactionsCard = ({
     onEdit,
 }: Props) => {
     return (
-        <Card
-            title={
-                <span className="block text-left text-lg font-semibold">Recent transactions</span>
-            }
-            className="border border-border/60 shadow-sm"
-        >
+        <Card title="Recent transactions">
             {transactions.length === 0 ? (
                 <div className="text-sm text-muted-foreground">No recent transactions.</div>
             ) : (

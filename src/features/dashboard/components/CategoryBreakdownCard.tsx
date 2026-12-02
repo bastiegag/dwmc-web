@@ -13,7 +13,7 @@ type Props = {
 
 export const CategoryBreakdownCard = ({ title, items }: Props) => {
     return (
-        <Card title={<span className="text-sm">{title}</span>}>
+        <Card title={title}>
             {items.length === 0 ? (
                 <div className="text-sm text-muted-foreground">No categories to show.</div>
             ) : (

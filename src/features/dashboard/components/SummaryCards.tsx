@@ -10,7 +10,7 @@ export const SummaryCards = ({ totals }: SummaryCardsProps) => {
     const { incomeTotal, expenseTotal, netTotal, transactionCount } = totals
 
     return (
-        <Card className="shadow-none">
+        <Card>
             <dl
                 aria-label="Monthly totals"
                 className="grid grid-cols-3 gap-1 rounded-lg bg-muted px-2 py-3 sm:gap-3 sm:px-4 sm:py-4"

@@ -8,7 +8,7 @@ type Props = {
 
 export const AccountBreakdownCard = ({ items }: Props) => {
     return (
-        <Card title={<span className="text-sm">Monthly account activity</span>}>
+        <Card title="Monthly account activity">
             {items.length === 0 ? (
                 <div className="text-sm text-muted-foreground">No accounts to show.</div>
             ) : (
