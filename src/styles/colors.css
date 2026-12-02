@@ -208,7 +208,7 @@
     --semantic-info-border: var(--color-blue-700);
 
     --muted: var(--color-neutral-100);
-    --muted-foreground: var(--color-neutral-600);
+    --muted-foreground: var(--color-neutral-400);
     --muted-border: var(--color-neutral-200);
     --accent: var(--color-neutral-100);
     --accent-foreground: var(--color-neutral-900);
