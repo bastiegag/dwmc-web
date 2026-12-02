@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import type { CSSProperties } from 'react'
 import { Wallet } from 'lucide-react'
 import { Card } from '@/components/ui'
@@ -19,7 +18,7 @@ type CategoryBreakdownItemProps = Pick<
     sectionColor?: string | null
 }
 
-const CategoryBreakdownItem = memo(function CategoryBreakdownItem({
+const CategoryBreakdownItem = function CategoryBreakdownItem({
     name,
     icon,
     total,
@@ -86,9 +85,9 @@ const CategoryBreakdownItem = memo(function CategoryBreakdownItem({
             </p>
         </li>
     )
-})
+}
 
-export const CategoryBreakdownCard = memo(function CategoryBreakdownCard({ title, items }: Props) {
+export const CategoryBreakdownCard = function CategoryBreakdownCard({ title, items }: Props) {
     return (
         <Card title={title}>
             {items.length === 0 ? (
@@ -110,6 +109,6 @@ export const CategoryBreakdownCard = memo(function CategoryBreakdownCard({ title
             )}
         </Card>
     )
-})
+}
 
 export default CategoryBreakdownCard

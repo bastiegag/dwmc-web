@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import { Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
 import type { SummaryAccountBreakdown } from '@/features/dashboard/types/summary.types'
@@ -12,7 +11,7 @@ type AccountBreakdownRowProps = Pick<
     'name' | 'type' | 'netTotal' | 'transactionCount'
 >
 
-const AccountBreakdownRow = memo(function AccountBreakdownRow({
+const AccountBreakdownRow = function AccountBreakdownRow({
     name,
     type,
     netTotal,
@@ -34,9 +33,9 @@ const AccountBreakdownRow = memo(function AccountBreakdownRow({
             </div>
         </li>
     )
-})
+}
 
-export const AccountBreakdownCard = memo(function AccountBreakdownCard({ items }: Props) {
+export const AccountBreakdownCard = function AccountBreakdownCard({ items }: Props) {
     return (
         <Card
             title="Monthly account activity"
@@ -59,6 +58,6 @@ export const AccountBreakdownCard = memo(function AccountBreakdownCard({ items }
             )}
         </Card>
     )
-})
+}
 
 export default AccountBreakdownCard
