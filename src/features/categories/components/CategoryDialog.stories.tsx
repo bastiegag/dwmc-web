@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { CategoryDialog } from './CategoryDialog'
 import type { SectionWithCategories } from '@/features/categories/types'
 
@@ -8,7 +8,7 @@ const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#7cb2ac',
+        color: 'secondary',
         isArchived: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
@@ -27,12 +27,23 @@ const meta = {
         onOpenChange: fn(),
         onSubmit: fn(),
     },
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Responsive category form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Pending saves prevent dismissal.',
+            },
+        },
+    },
 } satisfies Meta<typeof CategoryDialog>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Create: Story = { args: {} }
+export const Create: Story = {
+    args: {},
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 
 export const Edit: Story = {
     args: {
@@ -43,6 +54,19 @@ export const Edit: Story = {
             sectionId: 'section-needs',
         },
     },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const MobileEdit: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: {
+            name: 'Groceries',
+            icon: 'shopping-cart',
+            sectionId: 'section-needs',
+        },
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
 export const Controlled: Story = {
@@ -66,8 +90,26 @@ export const Controlled: Story = {
     },
 }
 
-export const Pending: Story = { args: { isPending: true } }
+export const Pending: Story = {
+    args: { isPending: true },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.keyboard('{Escape}')
+        await expect(canvas.getByRole('dialog', { name: 'Create category' })).toBeVisible()
+        await expect(canvas.getByRole('button', { name: 'Close category dialog' })).toBeDisabled()
+    },
+}
 
 export const Error: Story = {
     args: { errorMessage: 'The category could not be saved. Please try again.' },
+}
+
+export const ValidationErrors: Story = {
+    args: {},
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Create category' }))
+        await canvas.findAllByRole('alert')
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }

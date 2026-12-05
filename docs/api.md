@@ -57,7 +57,11 @@ The exact request schemas, filters, status codes, and resource endpoints are mai
 
 Feature API modules live under feature `api/` directories for accounts, categories, sections, dashboard summary, transactions, and budgets. TanStack Query hooks wrap those functions for reads and mutations.
 
-Month-scoped query keys include the selected month. The dashboard summary request currently includes `recentLimit: 5` from the page.
+Transaction query keys include the selected period, search/type/account/category
+filters, and pagination. Monthly transaction requests use `month=YYYY-MM`; other
+periods use the API's inclusive `startDate` and `endDate` date-only parameters.
+The client does not send `month` alongside date bounds. The dashboard summary
+request currently includes `recentLimit: 5` from the page.
 
 Section and category list clients consume the backend cursor contract internally and fetch all pages for selector-facing data. The UI keeps active Sections and Categories as the default; historical Transaction and Budget edit flows may request archived relations so an existing archived Category remains identifiable and selectable for that record.
 

@@ -1,12 +1,5 @@
 import type { SectionFormValues } from '@/features/categories/schemas'
-import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui'
+import { FormDrawer } from '@/components/ui'
 import { SectionForm } from './SectionForm'
 
 type SectionDialogProps = {
@@ -35,34 +28,22 @@ export const SectionDialog = ({
     }
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="max-w-md">
-                <DialogHeader className="mb-4 flex-row items-center justify-between gap-3">
-                    <DialogTitle>{title}</DialogTitle>
-                    <Button
-                        type="button"
-                        variant="link"
-                        className="no-underline hover:bg-accent/10"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={() => handleOpenChange(false)}
-                        aria-label="Close section dialog"
-                    >
-                        Close
-                    </Button>
-                </DialogHeader>
-                <DialogDescription className="sr-only">
-                    Enter the section details and submit the form.
-                </DialogDescription>
-
-                <SectionForm
-                    initialValues={initialValues}
-                    submitLabel={mode === 'create' ? 'Create section' : 'Save changes'}
-                    isPending={isPending}
-                    errorMessage={errorMessage}
-                    onSubmit={onSubmit}
-                />
-            </DialogContent>
-        </Dialog>
+        <FormDrawer
+            open={open}
+            onOpenChange={handleOpenChange}
+            preventClose={isPending}
+            title={title}
+            description="Enter the section details and submit the form."
+            closeLabel="Close section dialog"
+            className="lg:max-w-md"
+        >
+            <SectionForm
+                initialValues={initialValues}
+                submitLabel={mode === 'create' ? 'Create section' : 'Save changes'}
+                isPending={isPending}
+                errorMessage={errorMessage}
+                onSubmit={onSubmit}
+            />
+        </FormDrawer>
     )
 }

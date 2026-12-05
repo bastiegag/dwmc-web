@@ -13,7 +13,7 @@ const accounts: Account[] = [
         startingBalance: 1200,
         currentBalance: 1200,
         goal: null,
-        color: '#ed6a5a',
+        color: 'destructive',
         icon: 'wallet',
         isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
@@ -26,7 +26,7 @@ const accounts: Account[] = [
         startingBalance: 4000,
         currentBalance: 4000,
         goal: 6000,
-        color: '#4f9d69',
+        color: 'success',
         icon: 'piggy-bank',
         isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
@@ -38,7 +38,7 @@ const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#ed6a5a',
+        color: 'destructive',
         isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
@@ -144,4 +144,43 @@ export const LongValues: Story = {
             note: 'A detailed note with a long value that should remain usable on a smaller screen.',
         }),
     },
+}
+export const MobileExpense: Story = {
+    args: {
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+            merchant: 'Neighbourhood Market',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const MobileTransfer: Story = {
+    args: {
+        initialValues: values({
+            type: 'TRANSFER',
+            amount: 350,
+            accountId: null,
+            fromAccountId: 'account-chequing',
+            toAccountId: 'account-savings',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const DarkTheme: Story = {
+    args: {
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+        }),
+    },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
 }

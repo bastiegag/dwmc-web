@@ -49,6 +49,10 @@ headers manually or call `fetch` for domain requests.
 | `src/stories/`             | Foundation and pattern Storybook stories.                                                                           |
 | `src/test/`                | Shared Vitest setup, fixtures, MSW handlers, render helpers, and test utilities.                                    |
 
+`src/components/ui/layout/` contains shared layout primitives; the separate
+`src/components/layout/` directory contains the application shell and
+navigation.
+
 Feature folders commonly contain `api/`, `components/`, `hooks/`, `pages/`,
 `schemas/`, `types/`, and a public `index.ts`. The exact folders vary by
 feature; follow the existing slice rather than creating empty layers. Imports
@@ -66,6 +70,7 @@ The root route redirects to `/login`. Protected application routes include:
 
 - `/dashboard`
 - `/transactions`
+- `/transactions/list`
 - `/budgets`
 - `/accounts`
 - `/categories`
@@ -80,17 +85,18 @@ not-found page.
 
 ## State ownership
 
-| State                                                 | Owner                                                        |
-| ----------------------------------------------------- | ------------------------------------------------------------ |
-| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.             |
-| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                 |
-| Monthly summary                                       | Backend plus TanStack Query.                                 |
-| Selected month                                        | URL query parameter `month=YYYY-MM`.                         |
-| Form inputs and validation                            | React Hook Form plus Zod.                                    |
-| Dialog visibility and temporary UI state              | Local component state.                                       |
-| Contextual primary action                             | Shared primary-action context registered by the active page. |
-| Theme preference                                      | Existing ThemeProvider and its storage key.                  |
-| Last transaction date per month                       | Local-storage UX helper.                                     |
+| State                                                 | Owner                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.                         |
+| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                             |
+| Monthly summary                                       | Backend plus TanStack Query.                                             |
+| Transactions period and filters                       | Transactions URL query parameters; dialog edits temporary drafts.        |
+| Selected month                                        | URL query parameter `month=YYYY-MM` on Budgets and monthly Transactions. |
+| Form inputs and validation                            | React Hook Form plus Zod.                                                |
+| Dialog visibility and temporary UI state              | Local component state.                                                   |
+| Contextual primary action                             | Shared primary-action context registered by the active page.             |
+| Theme preference                                      | Existing ThemeProvider and its storage key.                              |
+| Last transaction date per month                       | Local-storage UX helper.                                                 |
 
 TanStack Query keys include every response-changing filter, including `month`
 and the dashboard summary's `recentLimit`. Mutations invalidate affected query
@@ -99,15 +105,39 @@ intentional when a transaction affects accounts, budgets, or dashboard data.
 
 ## Month and navigation rules
 
-The selected month is URL state on dashboard, transactions, and budgets routes.
-Missing or invalid values fall back to the current local calendar month without
-rewriting the URL. Month navigation uses replacement history and preserves
-unrelated query parameters. Application links preserve the selected month.
+Budgets stores its selected month in the URL as `month=YYYY-MM`; missing or
+invalid values fall back to the current local calendar month without rewriting
+the URL. Monthly Transactions URLs retain the same convention. Transaction
+periods and filters are committed URL state, while the Period & Filters dialog
+owns only temporary drafts. Applying a selection or navigating a period updates
+the URL as one history entry and resets pagination.
 
-Mobile global navigation exposes Overview, Budgets, Accounts, and Tools.
-Transactions remains an independent route exposed through dashboard secondary
-navigation. Desktop navigation also includes Transactions. The contextual
-floating action is registered by the active page and rendered by the layout.
+Transactions uses a shared layout at `/transactions`: the index route is
+Overview, and `/transactions/list` is History. The layout owns the shared
+period/filter controls, result count, create/edit dialog, and primary action;
+History owns the existing transaction listing and pagination. Switching
+between the two views preserves period, filters, and unrelated query
+parameters, but removes History's page parameter.
+
+The Dashboard always requests the current local calendar month. Its
+`useCurrentMonth` hook updates at the next month boundary and refreshes on
+window focus or document visibility restoration. Dashboard URLs discard only
+an obsolete `month` parameter using replacement history; unrelated query
+parameters remain intact.
+
+`src/shared/period` contains the date-only period model, pure period utilities,
+and controlled `PeriodNavigator`. Transactions supplies its selected-period
+label, result count, and callbacks from the feature page; the app layout uses
+the same component for Budgets. The shared component does not own URL state or
+fetch data.
+
+Mobile global navigation exposes Home, Transactions, Budgets, and Accounts.
+The top-bar hamburger menu exposes Categories, Profile, Settings, and Logout
+on mobile and desktop; `/tools` redirects to `/tools/settings`. Desktop
+navigation exposes Dashboard, Transactions, Budgets, and Accounts. The
+Transactions item is active for both its Overview and History routes. The
+contextual floating action is registered by the active page and rendered by
+the layout.
 
 ## Feature boundaries
 

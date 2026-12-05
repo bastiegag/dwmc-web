@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from 'react'
-import { Alert } from '@/components/ui'
+import { Alert, Button } from '@/components/ui'
 import { QueryState } from '@/components/feedback'
 import {
     type CategoryFormSubmitValues,
@@ -155,7 +155,20 @@ export const CategoriesPage = () => {
             <PageHeader
                 id="categories-heading"
                 title="Categories"
-                description="Group your categories into sections for clearer budgeting."
+                description="Manage your categories and sections."
+                className="max-w-4xl"
+                actions={
+                    hasSections ? (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            className="min-h-11"
+                            onClick={openCreateSection}
+                        >
+                            Add section
+                        </Button>
+                    ) : undefined
+                }
             />
 
             <QueryState
@@ -187,21 +200,23 @@ export const CategoriesPage = () => {
             {hasSectionsData && sections.length === 0 ? <EmptyCategoriesState /> : null}
 
             {hasSectionsData && sections.length > 0 ? (
-                <SectionList
-                    sections={sections}
-                    onEditSection={(section) => {
-                        setActiveSection(section)
-                        setSectionFormError(null)
-                        setSectionDialogOpen(true)
-                    }}
-                    onArchiveSection={handleArchiveSection}
-                    onEditCategory={(category) => {
-                        setActiveCategory(category)
-                        setCategoryFormError(null)
-                        setCategoryDialogOpen(true)
-                    }}
-                    onArchiveCategory={handleArchiveCategory}
-                />
+                <div className="max-w-4xl">
+                    <SectionList
+                        sections={sections}
+                        onEditSection={(section) => {
+                            setActiveSection(section)
+                            setSectionFormError(null)
+                            setSectionDialogOpen(true)
+                        }}
+                        onArchiveSection={handleArchiveSection}
+                        onEditCategory={(category) => {
+                            setActiveCategory(category)
+                            setCategoryFormError(null)
+                            setCategoryDialogOpen(true)
+                        }}
+                        onArchiveCategory={handleArchiveCategory}
+                    />
+                </div>
             ) : null}
             <SectionDialog
                 open={isSectionDialogOpen}

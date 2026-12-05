@@ -9,7 +9,7 @@ test.describe('Settings', () => {
         const loginPage = new LoginPage(page)
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
-        await page.getByRole('link', { name: 'Tools' }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
         await page.getByRole('link', { name: /Settings/ }).click()
 
         await expect(page).toHaveURL(/\/tools\/settings/)

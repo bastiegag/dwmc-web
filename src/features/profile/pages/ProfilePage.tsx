@@ -1,6 +1,6 @@
-import { AlertCircle } from 'lucide-react'
 import { QueryState } from '@/components/feedback'
-import { Alert } from '@/components/ui'
+import { Alert, Badge, Card } from '@/components/ui'
+import { PageHeader } from '@/components/layout'
 import { useAuth } from '@/features/auth'
 import { getErrorMessage } from '@/shared/errors'
 import { useProfile } from '../hooks'
@@ -12,15 +12,13 @@ export const ProfilePage = () => {
     const hasProfile = profile.data !== undefined
 
     return (
-        <section className="space-y-6 px-4 sm:px-6 lg:px-8" aria-labelledby="profile-heading">
-            <div>
-                <h1 id="profile-heading" className="text-2xl font-bold">
-                    Profile
-                </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    Manage your personal information and profile preferences.
-                </p>
-            </div>
+        <section className="space-y-6" aria-labelledby="profile-heading">
+            <PageHeader
+                id="profile-heading"
+                title="Profile"
+                description="Manage your personal information and preferences."
+                className="max-w-3xl"
+            />
             <QueryState
                 isLoading={profile.isLoading && !hasProfile}
                 isError={profile.isError && !hasProfile}
@@ -46,36 +44,31 @@ export const ProfilePage = () => {
                 />
             ) : null}
             {hasProfile ? (
-                <>
-                    <div className="max-w-2xl rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
+                <div className="max-w-3xl space-y-6">
+                    <Card className="border border-border shadow-sm">
                         <section
                             aria-labelledby="account-information-heading"
-                            className="mb-8 space-y-3"
+                            className="space-y-3"
                         >
                             <h2 id="account-information-heading" className="text-lg font-semibold">
                                 Account information
                             </h2>
-                            <div className="flex flex-wrap items-center gap-2 text-sm">
-                                <span className="font-medium">Email</span>
-                                <span className="break-all text-muted-foreground">
+                            <dl className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center">
+                                <dt className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                                    Email address
+                                    <Badge variant="secondary">Read-only</Badge>
+                                </dt>
+                                <dd className="break-all text-sm text-muted-foreground">
                                     {user?.email ?? 'Unavailable'}
-                                </span>
-                                <span className="sr-only">Read-only</span>
-                            </div>
+                                </dd>
+                            </dl>
                         </section>
-                        <ProfileForm
-                            key={`${profile.data.authUserId}:${profile.data.id}`}
-                            profile={profile.data}
-                        />
-                    </div>
-                    <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        <p>
-                            Financial amounts keep their existing meaning when this preference
-                            changes.
-                        </p>
-                    </div>
-                </>
+                    </Card>
+                    <ProfileForm
+                        key={`${profile.data.authUserId}:${profile.data.id}`}
+                        profile={profile.data}
+                    />
+                </div>
             ) : null}
         </section>
     )

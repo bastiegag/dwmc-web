@@ -1,8 +1,30 @@
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
-import { act, fireEvent, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor } from '@/test/utils/render'
 import TransactionFilters from '@/features/transactions/components/TransactionFilters'
+import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
+
+const ControlledFilters = ({
+    onChange,
+    initialValues = { search: '' },
+}: {
+    onChange: (filters: TransactionFilterValues) => void
+    initialValues?: TransactionFilterValues
+}) => {
+    const [values, setValues] = useState(initialValues)
+    return (
+        <TransactionFilters
+            accounts={[]}
+            sections={[]}
+            values={values}
+            onChange={(nextValues) => {
+                setValues(nextValues)
+                onChange(nextValues)
+            }}
+        />
+    )
+}
 
 const chooseOption = async (
     user: ReturnType<typeof userEvent.setup>,
@@ -14,36 +36,56 @@ const chooseOption = async (
 }
 
 describe('TransactionFilters', () => {
-    afterEach(() => {
-        vi.useRealTimers()
+    it('receives and changes its controlled filter values', async () => {
+        const user = userEvent.setup()
+        const onChange = vi.fn()
+
+        render(
+            <ControlledFilters
+                initialValues={{ search: '', type: 'EXPENSE', accountId: 'account-1' }}
+                onChange={onChange}
+            />,
+        )
+
+        expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Expense')
+        expect(screen.getByRole('combobox', { name: 'Account' })).toHaveTextContent('account-1')
+
+        await chooseOption(user, 'Type', 'Income')
+        await user.type(screen.getByLabelText('Search'), 'groceries')
+
+        await waitFor(() => {
+            expect(onChange).toHaveBeenLastCalledWith({
+                search: 'groceries',
+                type: 'INCOME',
+                accountId: 'account-1',
+            })
+        })
     })
 
-    it('reports selected type, account, category, and search filters', async () => {
+    it('updates search immediately without a debounce', async () => {
+        const user = userEvent.setup()
+        const onChange = vi.fn()
+
+        render(<ControlledFilters onChange={onChange} />)
+
+        await user.type(screen.getByLabelText('Search'), 'coffee')
+
+        expect(onChange).toHaveBeenLastCalledWith({ search: 'coffee' })
+        expect(screen.getByLabelText('Search')).toHaveValue('coffee')
+    })
+
+    it('keeps grouped category options and clears one selected filter when All is chosen', async () => {
         const user = userEvent.setup()
         const onChange = vi.fn()
 
         render(
             <TransactionFilters
-                accounts={[
-                    {
-                        id: 'account-1',
-                        name: 'Checking',
-                        type: 'CHECKING',
-                        startingBalance: 0,
-                        currentBalance: 0,
-                        goal: null,
-                        color: '#000000',
-                        icon: 'wallet',
-                        isArchived: false,
-                        createdAt: '',
-                        updatedAt: '',
-                    },
-                ]}
+                accounts={[]}
                 sections={[
                     {
                         id: 'section-1',
                         name: 'Living',
-                        color: '#000000',
+                        color: 'primary',
                         isArchived: false,
                         createdAt: '',
                         updatedAt: '',
@@ -51,7 +93,7 @@ describe('TransactionFilters', () => {
                             {
                                 id: 'category-1',
                                 name: 'Groceries',
-                                icon: 'cart',
+                                icon: 'shopping-cart',
                                 sectionId: 'section-1',
                                 isArchived: false,
                                 createdAt: '',
@@ -60,119 +102,14 @@ describe('TransactionFilters', () => {
                         ],
                     },
                 ]}
+                values={{ search: '', categoryId: 'category-1' }}
                 onChange={onChange}
             />,
         )
 
-        await chooseOption(user, 'Type', 'Income')
-        await chooseOption(user, 'Account', 'Checking')
-        await chooseOption(user, 'Category', 'Groceries')
-        await user.type(screen.getByLabelText('Search'), 'groceries')
+        expect(screen.getByRole('combobox', { name: 'Category' })).toHaveTextContent('Groceries')
+        await chooseOption(user, 'Category', 'All categories')
 
-        await waitFor(() => {
-            expect(onChange).toHaveBeenLastCalledWith({
-                type: 'INCOME',
-                accountId: 'account-1',
-                categoryId: 'category-1',
-                search: 'groceries',
-            })
-        })
-    })
-
-    it('clears all selected filters', async () => {
-        const user = userEvent.setup()
-        const onChange = vi.fn()
-
-        render(<TransactionFilters accounts={[]} sections={[]} onChange={onChange} />)
-
-        await chooseOption(user, 'Type', 'Income')
-        await user.click(screen.getByRole('button', { name: 'Clear' }))
-
-        expect(onChange).toHaveBeenLastCalledWith({})
-        expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('All')
-    })
-
-    it('updates the search input immediately and applies only the latest value after 300ms', async () => {
-        vi.useFakeTimers()
-        const onChange = vi.fn()
-
-        render(<TransactionFilters accounts={[]} sections={[]} onChange={onChange} />)
-
-        const searchInput = screen.getByLabelText('Search')
-        fireEvent.change(searchInput, { target: { value: 'coffee' } })
-
-        expect(searchInput).toHaveValue('coffee')
-        expect(onChange).toHaveBeenLastCalledWith({})
-
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(299)
-        })
-        expect(onChange).toHaveBeenLastCalledWith({})
-
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(1)
-        })
-        expect(onChange).toHaveBeenLastCalledWith({ search: 'coffee' })
-        expect(onChange.mock.calls.filter(([filters]) => 'search' in filters)).toHaveLength(1)
-    })
-
-    it('applies other filters immediately without losing a pending search', async () => {
-        vi.useFakeTimers()
-        const onChange = vi.fn()
-
-        render(<TransactionFilters accounts={[]} sections={[]} onChange={onChange} />)
-
-        fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'coffee' } })
-        fireEvent.click(screen.getByRole('combobox', { name: 'Type' }))
-        const incomeOption = screen.getByRole('option', { name: 'Income' })
-        fireEvent.pointerDown(incomeOption, { button: 0, pointerId: 1, pointerType: 'mouse' })
-        fireEvent.click(incomeOption, { button: 0, detail: 1 })
-
-        expect(onChange).toHaveBeenLastCalledWith({ type: 'INCOME' })
-
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(300)
-        })
-        expect(onChange).toHaveBeenLastCalledWith({ type: 'INCOME', search: 'coffee' })
-    })
-
-    it('clears filters immediately and does not apply an outdated pending search', async () => {
-        vi.useFakeTimers()
-        const onChange = vi.fn()
-
-        render(<TransactionFilters accounts={[]} sections={[]} onChange={onChange} />)
-
-        const searchInput = screen.getByLabelText('Search')
-        fireEvent.change(searchInput, { target: { value: 'outdated' } })
-        fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
-
-        expect(searchInput).toHaveValue('')
-        expect(onChange).toHaveBeenLastCalledWith({})
-
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(300)
-        })
-
-        expect(onChange).toHaveBeenLastCalledWith({})
-        expect(onChange.mock.calls.filter(([filters]) => 'search' in filters)).toHaveLength(0)
-    })
-
-    it('cancels a pending search update when unmounted', async () => {
-        vi.useFakeTimers()
-        const onChange = vi.fn()
-
-        const { unmount } = render(
-            <TransactionFilters accounts={[]} sections={[]} onChange={onChange} />,
-        )
-
-        fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'pending' } })
-        unmount()
-
-        await act(async () => {
-            await vi.advanceTimersByTimeAsync(300)
-        })
-
-        expect(onChange.mock.calls.filter(([filters]) => 'search' in filters)).toHaveLength(0)
-        expect(vi.getTimerCount()).toBe(0)
+        expect(onChange).toHaveBeenCalledWith({ search: '' })
     })
 })

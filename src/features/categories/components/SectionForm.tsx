@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { FormError } from '@/components/form/FormError'
-import { Button } from '@/components/ui'
-import { TextField } from '@/components/form/TextField'
+import { Controller, useForm } from 'react-hook-form'
+import { ColorPickerField, FormError, TextField } from '@/components/form'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { sectionFormSchema, type SectionFormValues } from '@/features/categories/schemas'
 
 type SectionFormProps = {
@@ -16,7 +15,7 @@ type SectionFormProps = {
 
 const defaultValues: SectionFormValues = {
     name: '',
-    color: '#22c55e',
+    color: 'success',
 }
 
 export const SectionForm = ({
@@ -29,6 +28,7 @@ export const SectionForm = ({
     const {
         register,
         handleSubmit,
+        control,
         formState: { errors, isSubmitting },
         reset,
     } = useForm<SectionFormValues>({
@@ -45,38 +45,57 @@ export const SectionForm = ({
 
     return (
         <form
-            className="space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={handleSubmit(async (values) => {
                 await onSubmit(values)
             })}
             noValidate
         >
-            <fieldset disabled={isBusy} className="min-w-0 space-y-4 border-0 p-0">
-                <TextField
-                    id="section-name"
-                    label="Section name"
-                    placeholder="Food"
-                    required
-                    maxLength={80}
-                    {...register('name')}
-                    error={errors.name?.message}
-                />
+            <fieldset
+                disabled={isBusy}
+                className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
+            >
+                <DrawerBody className="space-y-4 py-4">
+                    <TextField
+                        id="section-name"
+                        label="Section name"
+                        placeholder="Food"
+                        required
+                        maxLength={80}
+                        {...register('name')}
+                        error={errors.name?.message}
+                    />
 
-                <TextField
-                    id="section-color"
-                    label="Color"
-                    type="color"
-                    required
-                    {...register('color')}
-                    error={errors.color?.message}
-                />
-
-                <Button type="submit" className="w-full" isLoading={isBusy} loadingText="Saving...">
-                    {submitLabel}
-                </Button>
+                    <Controller
+                        name="color"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <ColorPickerField
+                                id="section-color"
+                                label="Color"
+                                required
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                ref={field.ref}
+                                disabled={isBusy}
+                                error={fieldState.error?.message}
+                            />
+                        )}
+                    />
+                </DrawerBody>
+                <DrawerFooter className="mt-0">
+                    <FormError message={errorMessage} />
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        isLoading={isBusy}
+                        loadingText="Saving..."
+                    >
+                        {submitLabel}
+                    </Button>
+                </DrawerFooter>
             </fieldset>
-
-            <FormError message={errorMessage} />
         </form>
     )
 }

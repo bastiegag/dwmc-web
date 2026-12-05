@@ -9,8 +9,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Displays the monthly income, expense, net, and transaction totals returned by the summary API.',
+                    'Displays income, expenses, and net balance in a compact three-column layout. Transaction count remains as a separate caption.',
             },
+        },
+        viewport: {
+            defaultViewport: 'smallMobile',
         },
     },
 } satisfies Meta<typeof SummaryCards>

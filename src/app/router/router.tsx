@@ -52,8 +52,15 @@ const TransactionsPage = lazyNamed(
     () => import('@/features/transactions/pages/TransactionsPage'),
     'TransactionsPage',
 )
+const TransactionsLayout = lazyNamed(
+    () => import('@/features/transactions/layouts/TransactionsLayout'),
+    'TransactionsLayout',
+)
+const TransactionsOverviewPage = lazyNamed(
+    () => import('@/features/transactions/pages/TransactionsOverviewPage'),
+    'TransactionsOverviewPage',
+)
 const BudgetsPage = lazyNamed(() => import('@/features/budgets/pages/BudgetsPage'), 'BudgetsPage')
-const ToolsPage = lazyNamed(() => import('@/app/pages/ToolsPage'), 'ToolsPage')
 const ProfilePage = lazyNamed(() => import('@/features/profile/pages/ProfilePage'), 'ProfilePage')
 const SettingsPage = lazyNamed(() => import('@/features/settings'), 'SettingsPage')
 const PageLoader = () => {
@@ -82,7 +89,11 @@ const router = createBrowserRouter([
                     },
                     {
                         path: 'transactions',
-                        element: <TransactionsPage />,
+                        element: <TransactionsLayout />,
+                        children: [
+                            { index: true, element: <TransactionsOverviewPage /> },
+                            { path: 'list', element: <TransactionsPage /> },
+                        ],
                     },
                     {
                         path: 'budgets',
@@ -96,7 +107,7 @@ const router = createBrowserRouter([
                         path: 'tools',
                         element: <Outlet />,
                         children: [
-                            { index: true, element: <ToolsPage /> },
+                            { index: true, element: <Navigate to="/tools/settings" replace /> },
                             { path: 'profile', element: <ProfilePage /> },
                             { path: 'settings', element: <SettingsPage /> },
                             { path: 'categories', element: <Navigate to="/categories" replace /> },

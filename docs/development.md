@@ -29,12 +29,13 @@ this repository.
 - Keep feature code in `src/features/<feature-name>`.
 - Use feature public `index.ts` exports across feature boundaries.
 - Keep cross-feature code in `src/shared`.
-- Use the shared Radix Dialog and AlertDialog primitives for modal UI. Provide
-  an accessible title and description, use controlled `open` and
-  `onOpenChange` state where the parent owns the workflow, and preserve
-  explicit Cancel and Confirm actions for destructive operations. The
-  primitives provide modal background isolation, focus trapping, Escape
-  handling, and focus restoration.
+- Use the shared Base UI Dialog, AlertDialog, and Drawer primitives for modal
+  UI. Provide an accessible title, use controlled `open` and `onOpenChange`
+  state where the parent owns the workflow, and preserve explicit Cancel and
+  Confirm actions for destructive operations. Drawer is the adaptive,
+  mobile-first option; `preventClose` blocks dismissal during protected work.
+  The primitives provide modal background isolation, focus trapping, Escape
+  handling, and focus restoration. See the [overlay guidance](design-system.md#overlay-selection).
 
 Tests mirror their source filename and are colocated with the source. Shared
 fixtures, MSW handlers, setup, and test utilities remain under `src/test/`.

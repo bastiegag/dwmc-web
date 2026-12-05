@@ -24,7 +24,7 @@ const categories: SummaryCategoryBreakdown[] = [
         categoryId: 'category-groceries',
         name: 'Groceries',
         icon: 'shopping-bag',
-        section: { id: 'section-needs', name: 'Needs', color: '#7cb2ac' },
+        section: { id: 'section-needs', name: 'Needs', color: 'secondary' },
         total: 720,
         transactionCount: 8,
         percentage: 42.5,
@@ -33,7 +33,7 @@ const categories: SummaryCategoryBreakdown[] = [
         categoryId: 'category-household',
         name: 'Household supplies and other recurring home essentials',
         icon: null,
-        section: { id: 'section-needs', name: 'Needs', color: '#7cb2ac' },
+        section: { id: 'section-needs', name: 'Needs', color: 'secondary' },
         total: 125,
         transactionCount: 3,
         percentage: 7.4,
@@ -64,4 +64,39 @@ export const LongCategoryName: Story = {
             },
         ],
     },
+}
+
+export const InvalidProgressAndFallbacks: Story = {
+    args: {
+        title: 'Top expense categories',
+        items: [
+            {
+                categoryId: 'category-unknown',
+                name: 'Other',
+                icon: 'not-a-finance-icon',
+                section: { id: 'section-unknown', name: 'Other', color: 'not-a-semantic-color' },
+                total: 123456789.99,
+                transactionCount: 2,
+                percentage: 140,
+            },
+        ],
+    },
+}
+
+export const Mobile: Story = {
+    args: { title: 'Top expense categories', items: categories },
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <CategoryBreakdownCard {...args} />
+        </div>
+    ),
+}
+
+export const DarkTheme: Story = {
+    args: { title: 'Top expense categories', items: categories },
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <CategoryBreakdownCard {...args} />
+        </div>
+    ),
 }

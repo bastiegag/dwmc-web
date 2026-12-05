@@ -6,29 +6,53 @@ type Props = {
     items: SummaryAccountBreakdown[]
 }
 
-export const AccountBreakdownCard = ({ items }: Props) => {
+type AccountBreakdownRowProps = Pick<
+    SummaryAccountBreakdown,
+    'name' | 'type' | 'netTotal' | 'transactionCount'
+>
+
+const AccountBreakdownRow = function AccountBreakdownRow({
+    name,
+    type,
+    netTotal,
+    transactionCount,
+}: AccountBreakdownRowProps) {
     return (
-        <Card title={<span className="text-sm">Monthly account activity</span>}>
+        <li className="grid grid-cols-2 items-center gap-x-4">
+            <div className="min-w-0">
+                <div className="break-words font-medium">{name}</div>
+                <div className="text-sm text-muted-foreground">{type}</div>
+            </div>
+            <div className="min-w-0 text-right">
+                <div className="break-words font-semibold tabular-nums">
+                    {formatCurrency(netTotal)}
+                </div>
+                <div className="text-sm text-muted-foreground">
+                    {transactionCount} {transactionCount === 1 ? 'transaction' : 'transactions'}
+                </div>
+            </div>
+        </li>
+    )
+}
+
+export const AccountBreakdownCard = function AccountBreakdownCard({ items }: Props) {
+    return (
+        <Card
+            title="Monthly account activity"
+            description="Overview of your account activity for the month"
+        >
             {items.length === 0 ? (
                 <div className="text-sm text-muted-foreground">No accounts to show.</div>
             ) : (
                 <ul className="space-y-3">
-                    {items.map((a) => (
-                        <li key={a.accountId} className="grid grid-cols-2 items-center gap-x-4">
-                            <div className="min-w-0">
-                                <div className="break-words font-medium">{a.name}</div>
-                                <div className="text-sm text-muted-foreground">{a.type}</div>
-                            </div>
-                            <div className="min-w-0 text-right">
-                                <div className="break-words font-semibold tabular-nums">
-                                    {formatCurrency(a.netTotal)}
-                                </div>
-                                <div className="text-sm text-muted-foreground">
-                                    {a.transactionCount}{' '}
-                                    {a.transactionCount === 1 ? 'transaction' : 'transactions'}
-                                </div>
-                            </div>
-                        </li>
+                    {items.map((account) => (
+                        <AccountBreakdownRow
+                            key={account.accountId}
+                            name={account.name}
+                            type={account.type}
+                            netTotal={account.netTotal}
+                            transactionCount={account.transactionCount}
+                        />
                     ))}
                 </ul>
             )}

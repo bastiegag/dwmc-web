@@ -1,17 +1,8 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { FormError } from '@/components/form/FormError'
-import { FormField } from '@/components/form/FormField'
-import {
-    Button,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui'
-import { TextField } from '@/components/form/TextField'
+import { IconPickerField, FormError, SelectField, TextField } from '@/components/form'
+import { Button, DrawerBody, DrawerFooter, SelectItem } from '@/components/ui'
 import {
     categoryFormSchema,
     type CategoryFormSubmitValues,
@@ -30,7 +21,7 @@ type CategoryFormProps = {
 
 const defaultValues: CategoryFormValues = {
     name: '',
-    icon: '',
+    icon: 'shopping-cart',
     sectionId: '',
 }
 
@@ -74,99 +65,102 @@ export const CategoryForm = ({
     }
 
     return (
-        <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>
-            <fieldset disabled={isBusy} className="min-w-0 space-y-4 border-0 p-0">
-                <TextField
-                    id="category-name"
-                    label="Category name"
-                    placeholder="Groceries"
-                    required
-                    maxLength={80}
-                    {...register('name')}
-                    error={errors.name?.message}
-                />
+        <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit(submit)} noValidate>
+            <fieldset
+                disabled={isBusy}
+                className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
+            >
+                <DrawerBody className="space-y-4 py-4">
+                    <TextField
+                        id="category-name"
+                        label="Category name"
+                        placeholder="Groceries"
+                        required
+                        maxLength={80}
+                        {...register('name')}
+                        error={errors.name?.message}
+                    />
 
-                <TextField
-                    id="category-icon"
-                    label="Icon"
-                    placeholder="shopping-cart"
-                    required
-                    maxLength={80}
-                    {...register('icon')}
-                    error={errors.icon?.message}
-                />
+                    <Controller
+                        name="icon"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <IconPickerField
+                                id="category-icon"
+                                label="Icon"
+                                required
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                ref={field.ref}
+                                disabled={isBusy}
+                                error={fieldState.error?.message}
+                            />
+                        )}
+                    />
 
-                <FormField
-                    id="category-section"
-                    label="Section"
-                    required
-                    error={errors.sectionId?.message}
-                    description={
-                        selectableSections.length === 0
-                            ? 'No active sections are available. Create a section before adding a category.'
-                            : undefined
-                    }
-                    disabled={isBusy || selectableSections.length === 0}
-                >
                     <Controller
                         name="sectionId"
                         control={control}
-                        render={({ field }) => {
+                        render={({ field, fieldState }) => {
                             const selectedSection = sections.find(
                                 (section) => section.id === field.value,
                             )
 
                             return (
-                                <Select
+                                <SelectField
+                                    id="category-section"
+                                    label="Section"
                                     name={field.name}
-                                    value={field.value || null}
                                     required
-                                    disabled={isBusy || selectableSections.length === 0}
+                                    value={field.value || null}
                                     onValueChange={(value) => field.onChange(value ?? '')}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    disabled={isBusy || selectableSections.length === 0}
+                                    error={fieldState.error?.message}
+                                    description={
+                                        selectableSections.length === 0
+                                            ? 'No active sections are available. Create a section before adding a category.'
+                                            : undefined
+                                    }
+                                    placeholder="Select a section"
+                                    valueLabel={
+                                        selectedSection
+                                            ? `${selectedSection.name}${selectedSection.isArchived ? ' (archived)' : ''}`
+                                            : undefined
+                                    }
                                 >
-                                    <SelectTrigger
-                                        id="category-section"
-                                        ref={field.ref}
-                                        onBlur={field.onBlur}
-                                        aria-required="true"
-                                        aria-invalid={Boolean(errors.sectionId)}
-                                        aria-describedby={
-                                            errors.sectionId ? 'category-section-error' : undefined
-                                        }
-                                    >
-                                        <SelectValue placeholder="Select a section">
-                                            {selectedSection
-                                                ? `${selectedSection.name}${selectedSection.isArchived ? ' (archived)' : ''}`
-                                                : undefined}
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {sections.map((section) => (
-                                            <SelectItem
-                                                key={section.id}
-                                                value={section.id}
-                                                disabled={
-                                                    section.isArchived &&
-                                                    section.id !== initialValues?.sectionId
-                                                }
-                                            >
-                                                {section.name}
-                                                {section.isArchived ? ' (archived)' : ''}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    {sections.map((section) => (
+                                        <SelectItem
+                                            key={section.id}
+                                            value={section.id}
+                                            disabled={
+                                                section.isArchived &&
+                                                section.id !== initialValues?.sectionId
+                                            }
+                                        >
+                                            {section.name}
+                                            {section.isArchived ? ' (archived)' : ''}
+                                        </SelectItem>
+                                    ))}
+                                </SelectField>
                             )
                         }}
                     />
-                </FormField>
-
-                <Button type="submit" className="w-full" isLoading={isBusy} loadingText="Saving...">
-                    {submitLabel}
-                </Button>
+                </DrawerBody>
+                <DrawerFooter className="mt-0">
+                    <FormError message={errorMessage} />
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        isLoading={isBusy}
+                        loadingText="Saving..."
+                    >
+                        {submitLabel}
+                    </Button>
+                </DrawerFooter>
             </fieldset>
-
-            <FormError message={errorMessage} />
         </form>
     )
 }

@@ -142,7 +142,7 @@ describe('CategoriesPage', () => {
 
         await user.click(screen.getByRole('button', { name: 'Add category' }))
         await user.type(screen.getByLabelText(/category name/i), 'Utilities')
-        await user.type(screen.getByLabelText(/icon/i), 'bolt')
+        await user.click(screen.getByRole('radio', { name: 'Phone' }))
         await user.click(screen.getByRole('combobox', { name: /section/i }))
         await user.click(await screen.findByRole('option', { name: 'Food' }))
         await user.click(screen.getByRole('button', { name: 'Create category' }))
@@ -150,10 +150,19 @@ describe('CategoriesPage', () => {
         await waitFor(() =>
             expect(createCategoryMock).toHaveBeenCalledWith({
                 name: 'Utilities',
-                icon: 'bolt',
+                icon: 'smartphone',
                 sectionId: 'section-1',
             }),
         )
+    })
+
+    it('keeps section creation available after sections exist', async () => {
+        const user = userEvent.setup()
+        sectionsData = [createSectionWithCategories()]
+        render(<CategoriesPage />)
+
+        await user.click(screen.getByRole('button', { name: 'Add section' }))
+        expect(screen.getByRole('dialog', { name: 'Create section' })).toBeVisible()
     })
 
     it('shows an error when archiving a category fails', async () => {
@@ -162,7 +171,10 @@ describe('CategoriesPage', () => {
         sectionsData = [createSectionWithCategories()]
         render(<CategoriesPage />)
 
-        await user.click(screen.getByRole('button', { name: /Archive category Groceries/i }))
+        await user.click(
+            screen.getByRole('button', { name: 'More actions for category Groceries' }),
+        )
+        await user.click(await screen.findByRole('menuitem', { name: 'Archive category' }))
         const dialog = await screen.findByRole('alertdialog')
         await user.click(within(dialog).getByRole('button', { name: /Archive/i }))
 

@@ -10,9 +10,10 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        await expect(page.getByRole('heading', { name: 'Income' })).toBeVisible()
+        await expect(page.getByText('Income')).toBeVisible()
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
         await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible()
 
@@ -54,16 +55,17 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        const incomeCard = page.getByRole('heading', { name: 'Income' }).locator('..').locator('..')
-        await expect(incomeCard).toContainText(/1.?000/)
+        const incomeMetric = page.getByText('Income').locator('..')
+        await expect(incomeMetric).toContainText(/1.?000/)
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
 
         summary = { ...summary, totals: { ...summary.totals, incomeTotal: 25 } }
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        await expect(incomeCard).toContainText(/25/)
-        await expect(incomeCard).not.toContainText(/1.?000/)
+        await expect(incomeMetric).toContainText(/25/)
+        await expect(incomeMetric).not.toContainText(/1.?000/)
     })
 })

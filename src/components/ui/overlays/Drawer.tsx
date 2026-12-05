@@ -1,33 +1,77 @@
 import {
+    createContext,
     forwardRef,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
     type ComponentPropsWithoutRef,
     type ComponentRef,
     type HTMLAttributes,
+    type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import type { DialogPopupState } from '@base-ui/react/dialog'
 import { cn } from '@/lib/utils'
 
-export const Drawer = DialogPrimitive.Root
+type DrawerRootProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Root>
+type DrawerActionsRef = NonNullable<DrawerRootProps['actionsRef']>
+type DrawerActions = DrawerActionsRef['current']
+
+export type DrawerProps = DrawerRootProps & {
+    preventClose?: boolean
+}
+
+const DrawerActionsContext = createContext<DrawerActionsRef | null>(null)
+const NestedDrawerContext = createContext(false)
+
+export const Drawer = ({
+    actionsRef,
+    onOpenChange,
+    preventClose = false,
+    ...props
+}: DrawerProps) => {
+    const internalActionsRef = useRef<DrawerActions>(null)
+    const rootActionsRef = actionsRef ?? internalActionsRef
+
+    return (
+        <DrawerActionsContext.Provider value={rootActionsRef}>
+            <DialogPrimitive.Root
+                {...props}
+                actionsRef={rootActionsRef}
+                onOpenChange={(open, eventDetails) => {
+                    if (!open && preventClose) {
+                        eventDetails.cancel()
+                        return
+                    }
+
+                    onOpenChange?.(open, eventDetails)
+                }}
+            />
+        </DrawerActionsContext.Provider>
+    )
+}
+
 export const DrawerTrigger = DialogPrimitive.Trigger
 export const DrawerClose = DialogPrimitive.Close
 export const DrawerPortal = DialogPrimitive.Portal
 
+// Base UI omits nested backdrops by default, so Drawer forces them into the shared portal stack.
 export const DrawerOverlay = forwardRef<
     ComponentRef<typeof DialogPrimitive.Backdrop>,
     ComponentPropsWithoutRef<typeof DialogPrimitive.Backdrop>
->(({ className, ...props }, ref) => (
+>(({ className, forceRender = true, ...props }, ref) => (
     <DialogPrimitive.Backdrop
         {...props}
         ref={ref}
+        forceRender={forceRender}
         className={cn(
             'fixed inset-0 z-50 bg-black/50',
-
             'transition-opacity duration-300',
             'data-starting-style:opacity-0',
             'data-ending-style:opacity-0',
-
             'motion-reduce:transition-none',
-
             className,
         )}
     />
@@ -35,62 +79,239 @@ export const DrawerOverlay = forwardRef<
 
 DrawerOverlay.displayName = 'DrawerOverlay'
 
+export interface DrawerContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Popup> {
+    fullScreen?: boolean
+}
+
+type PointerGesture = {
+    pointerId: number
+    startX: number
+    startY: number
+    startedAt: number
+    axisLocked: boolean
+    canceled: boolean
+}
+
 export const DrawerContent = forwardRef<
     ComponentRef<typeof DialogPrimitive.Popup>,
-    ComponentPropsWithoutRef<typeof DialogPrimitive.Popup>
->(({ className, children, ...props }, ref) => (
-    <DrawerPortal>
-        <DrawerOverlay />
+    DrawerContentProps
+>(({ className, children, fullScreen = false, onPointerDown, style, ...props }, ref) => {
+    const rootActionsRef = useContext(DrawerActionsContext)
+    const isNested = useContext(NestedDrawerContext)
+    const popupRef = useRef<ComponentRef<typeof DialogPrimitive.Popup>>(null)
+    const gestureRef = useRef<PointerGesture | null>(null)
+    const removeGestureListenersRef = useRef<(() => void) | null>(null)
+    const [dragDistance, setDragDistance] = useState(0)
+    const [isDragging, setIsDragging] = useState(false)
 
-        <DialogPrimitive.Popup
-            {...props}
-            ref={ref}
-            className={cn(
-                // Position
-                'fixed inset-x-0 bottom-0 z-50',
+    const setPopupRef = useCallback(
+        (node: ComponentRef<typeof DialogPrimitive.Popup> | null) => {
+            popupRef.current = node
 
-                // Layout
-                'flex max-h-[90dvh] flex-col',
-                'min-h-0 overflow-y-auto',
-                'overscroll-contain',
+            if (typeof ref === 'function') {
+                ref(node)
+            } else if (ref) {
+                ref.current = node
+            }
+        },
+        [ref],
+    )
 
-                // Surface
-                'rounded-t-xl border border-border',
-                'bg-background p-6 shadow-lg',
+    useEffect(
+        () => () => {
+            removeGestureListenersRef.current?.()
+        },
+        [],
+    )
 
-                // Safe area
-                'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+    const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (
+            !event.isPrimary ||
+            event.button !== 0 ||
+            (window.getSelection && !window.getSelection()?.isCollapsed)
+        ) {
+            return
+        }
 
-                // Focus
-                'outline-none',
+        if (!(event.target instanceof Element)) {
+            return
+        }
+        const handle = event.target.closest('[data-drawer-handle]')
+        if (!handle || !popupRef.current?.contains(handle)) return
 
-                // Animation
-                'transition-transform duration-300 ease-out',
-                'data-starting-style:translate-y-full',
-                'data-ending-style:translate-y-full',
+        if (gestureRef.current) return
 
-                // Reduced motion
-                'motion-reduce:transition-none',
+        const gesture: PointerGesture = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            startedAt: event.timeStamp,
+            axisLocked: false,
+            canceled: false,
+        }
+        gestureRef.current = gesture
+        setDragDistance(0)
+        setIsDragging(true)
 
-                className,
-            )}
-        >
-            {children}
-        </DialogPrimitive.Popup>
-    </DrawerPortal>
-))
+        const handleMove = (moveEvent: PointerEvent) => {
+            const activeGesture = gestureRef.current
+            if (!activeGesture || moveEvent.pointerId !== activeGesture.pointerId) return
+
+            const deltaX = moveEvent.clientX - activeGesture.startX
+            const deltaY = moveEvent.clientY - activeGesture.startY
+
+            if (!activeGesture.axisLocked && Math.max(Math.abs(deltaX), Math.abs(deltaY)) >= 6) {
+                activeGesture.axisLocked = true
+                activeGesture.canceled = Math.abs(deltaX) > Math.abs(deltaY)
+            }
+
+            if (activeGesture.canceled || !activeGesture.axisLocked) return
+            setDragDistance(Math.max(0, deltaY))
+        }
+
+        let removeListeners = () => {}
+
+        const handleEnd = (endEvent: PointerEvent) => {
+            const activeGesture = gestureRef.current
+            if (!activeGesture || endEvent.pointerId !== activeGesture.pointerId) return
+
+            const deltaX = endEvent.clientX - activeGesture.startX
+            const deltaY = endEvent.clientY - activeGesture.startY
+            const elapsed = Math.max(endEvent.timeStamp - activeGesture.startedAt, 1)
+            const velocity = deltaY / elapsed
+            const dismissDistance = Math.max(
+                100,
+                Math.min(160, (popupRef.current?.clientHeight ?? 480) * 0.25),
+            )
+            const shouldDismiss =
+                !activeGesture.canceled &&
+                deltaY > 0 &&
+                Math.abs(deltaX) <= Math.abs(deltaY) &&
+                (deltaY >= dismissDistance || (deltaY >= 36 && velocity >= 0.6))
+
+            removeListeners()
+            removeGestureListenersRef.current = null
+            gestureRef.current = null
+            setDragDistance(0)
+            setIsDragging(false)
+
+            if (shouldDismiss) rootActionsRef?.current?.close()
+        }
+
+        const handleCancel = (cancelEvent: PointerEvent) => {
+            if (cancelEvent.pointerId !== gesture.pointerId) return
+            removeListeners()
+            removeGestureListenersRef.current = null
+            gestureRef.current = null
+            setDragDistance(0)
+            setIsDragging(false)
+        }
+
+        removeListeners = () => {
+            document.removeEventListener('pointermove', handleMove)
+            document.removeEventListener('pointerup', handleEnd)
+            document.removeEventListener('pointercancel', handleCancel)
+        }
+
+        document.addEventListener('pointermove', handleMove)
+        document.addEventListener('pointerup', handleEnd)
+        document.addEventListener('pointercancel', handleCancel)
+        removeGestureListenersRef.current = removeListeners
+    }
+
+    const popupStyle =
+        dragDistance > 0 || isDragging
+            ? (state: DialogPopupState) => {
+                  const resolvedStyle = typeof style === 'function' ? style(state) : style
+                  return {
+                      ...resolvedStyle,
+                      ...(dragDistance > 0 ? { transform: `translateY(${dragDistance}px)` } : {}),
+                      ...(isDragging ? { transitionDuration: '0ms' } : {}),
+                  }
+              }
+            : style
+
+    return (
+        <DrawerPortal>
+            <DrawerOverlay className={isNested ? 'bg-black/35' : undefined} />
+
+            <DialogPrimitive.Popup
+                {...props}
+                ref={setPopupRef}
+                onPointerDown={(event) => {
+                    onPointerDown?.(event)
+                    if (!event.defaultPrevented) handlePointerDown(event)
+                }}
+                style={popupStyle}
+                className={cn(
+                    'fixed inset-x-0 bottom-0 z-50',
+                    'flex max-h-[90dvh] min-h-0 flex-col overflow-y-auto overscroll-contain',
+                    'rounded-t-2xl border border-border bg-card p-6 shadow-lg',
+                    'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+                    'outline-none',
+                    'transition-[translate,transform,opacity] duration-300 ease-out',
+                    'data-starting-style:translate-y-full',
+                    'data-ending-style:translate-y-full',
+                    'lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2',
+                    'lg:w-[calc(100%-2rem)] lg:max-w-lg lg:max-h-[calc(100dvh-2rem)] lg:rounded-xl',
+                    'lg:[transform:translate(-50%,-50%)]',
+                    'lg:data-starting-style:translate-y-0 lg:data-ending-style:translate-y-0',
+                    'lg:data-starting-style:[transform:translate(-50%,-50%)_scale(0.95)]',
+                    'lg:data-ending-style:[transform:translate(-50%,-50%)_scale(0.95)]',
+                    'lg:data-starting-style:opacity-0 lg:data-ending-style:opacity-0',
+                    'motion-reduce:transition-none',
+                    fullScreen &&
+                        'h-[100dvh] max-h-[100dvh] pt-[max(1.5rem,env(safe-area-inset-top))] lg:h-auto lg:max-h-[calc(100dvh-2rem)]',
+                    className,
+                )}
+            >
+                <NestedDrawerContext.Provider value>{children}</NestedDrawerContext.Provider>
+            </DialogPrimitive.Popup>
+        </DrawerPortal>
+    )
+})
 
 DrawerContent.displayName = 'DrawerContent'
 
+export const DrawerHandle = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
+    <div
+        {...props}
+        aria-hidden="true"
+        data-drawer-handle=""
+        className={cn(
+            'mx-auto mb-4 mt-1 flex h-5 w-12 shrink-0 items-center justify-center',
+            'cursor-grab touch-none select-none active:cursor-grabbing lg:hidden',
+            className,
+        )}
+    >
+        <span className="h-1 w-10 rounded-full bg-muted-foreground/40" />
+    </div>
+)
+
+DrawerHandle.displayName = 'DrawerHandle'
+
 export const DrawerHeader = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-    <div className={cn('flex flex-col gap-1.5', 'text-left', className)} {...props} />
+    <div className={cn('flex shrink-0 flex-col gap-1.5 text-left', className)} {...props} />
 )
 
 DrawerHeader.displayName = 'DrawerHeader'
 
+export const DrawerBody = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
+    <div
+        className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', className)}
+        {...props}
+    />
+)
+
+DrawerBody.displayName = 'DrawerBody'
+
 export const DrawerFooter = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
     <div
-        className={cn('mt-4 flex flex-col-reverse gap-2', 'sm:flex-row sm:justify-end', className)}
+        className={cn(
+            'sticky bottom-0 mt-4 flex shrink-0 flex-col-reverse gap-2 border-t border-border/60 bg-card pt-4',
+            'sm:flex-row sm:justify-end',
+            className,
+        )}
         {...props}
     />
 )

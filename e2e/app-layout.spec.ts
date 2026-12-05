@@ -18,6 +18,7 @@ test.describe('App Layout', () => {
         test('shows the mobile bottom navigation', async ({ page }) => {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
             await expect(page.getByTestId('desktop-sidebar')).not.toBeVisible()
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
         test('floating action button opens the transaction dialog on the dashboard', async ({
@@ -160,41 +161,56 @@ test.describe('App Layout', () => {
 
             const dialog = page.getByRole('dialog', { name: 'New Transaction' })
             await expect(dialog).toBeVisible()
-            const type = dialog.getByRole('combobox', { name: 'Type' })
-            await type.focus()
-            await page.keyboard.press('Space')
-            await page.keyboard.press('Home')
-            await page.keyboard.press('ArrowDown')
-            await page.keyboard.press('ArrowDown')
-            await page.keyboard.press('Enter')
+            const type = dialog.getByRole('radiogroup', { name: 'Type' })
+            const expense = type.getByRole('radio', { name: 'Expense' })
+            await expense.focus()
+            await page.keyboard.press('ArrowRight')
 
-            await expect(type).toContainText(/transfer/i)
-            await expect(dialog.getByRole('combobox', { name: 'From account' })).toBeVisible()
-            await expect(dialog.getByRole('combobox', { name: 'To account' })).toBeVisible()
+            await expect(type.getByRole('radio', { name: 'Transfer' })).toHaveAttribute(
+                'aria-checked',
+                'true',
+            )
+            await expect(dialog.getByRole('button', { name: /^From account:/ })).toBeVisible()
+            await expect(dialog.getByRole('button', { name: /^To account:/ })).toBeVisible()
         })
 
         test('shows the desktop sidebar', async ({ page }) => {
             await expect(page.getByTestId('desktop-sidebar')).toBeVisible()
             await expect(page.getByTestId('mobile-bottom-nav')).not.toBeVisible()
+            const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+            await expect(navigation.getByRole('link')).toHaveCount(4)
+            for (const section of ['Dashboard', 'Transactions', 'Budgets', 'Accounts']) {
+                await expect(navigation.getByRole('link', { name: section })).toBeVisible()
+            }
+            await expect(navigation.getByRole('link', { name: 'Tools' })).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
-        test('month navigator updates the URL', async ({ page }) => {
-            await page.goto('/dashboard?month=2026-12')
+        test('period navigator updates the Transactions URL', async ({ page }) => {
+            await page.goto('/transactions?month=2026-12')
 
-            await page.getByLabel('Go to next month').click()
-            await expect(page).toHaveURL('/dashboard?month=2027-01')
+            await page.getByLabel('Go to next period').click()
+            await expect(page).toHaveURL('/transactions?month=2027-01')
         })
 
-        test('month navigation replaces history instead of adding month entries', async ({
+        test('monthly navigation replaces history instead of adding month entries', async ({
             page,
         }) => {
-            await page.goto('/dashboard?month=2026-05')
+            await page.goto('/budgets?month=2026-05')
             const historyLength = await page.evaluate(() => window.history.length)
 
-            await page.getByLabel('Go to next month').click()
+            await page.getByLabel('Go to next period').click()
 
-            await expect(page).toHaveURL('/dashboard?month=2026-06')
+            await expect(page).toHaveURL('/budgets?month=2026-06')
             await expect.poll(() => page.evaluate(() => window.history.length)).toBe(historyLength)
+        })
+
+        test('does not render a period navigator on the Dashboard', async ({ page }) => {
+            await page.goto('/dashboard?month=2026-12')
+
+            await expect(page).toHaveURL('/dashboard')
+            await expect(page.getByLabel('Go to previous period')).toBeHidden()
+            await expect(page.getByLabel('Go to next period')).toBeHidden()
         })
     })
 })

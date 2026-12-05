@@ -121,7 +121,6 @@ export const AccountsPage = () => {
                         setFormError(null)
                         setDialogOpen(true)
                     }}
-                    onArchive={handleArchive}
                 />
             ) : null}
 
@@ -130,11 +129,13 @@ export const AccountsPage = () => {
                 mode={activeAccount ? 'edit' : 'create'}
                 initialValues={initialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
+                isArchivePending={deleteMutation.isPending}
                 errorMessage={formError}
                 onOpenChange={(open) => {
                     if (!open) closeDialog()
                 }}
                 onSubmit={handleSubmit}
+                onArchive={activeAccount ? () => handleArchive(activeAccount) : undefined}
             />
         </section>
     )

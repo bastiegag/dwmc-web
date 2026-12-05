@@ -1,20 +1,21 @@
 import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FormError } from '@/components/form/FormError'
-import { CurrencyInput } from '@/components/form/CurrencyInput'
+import { Archive, Check } from 'lucide-react'
 import {
-    Button,
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectGroupLabel,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui'
-import { TextField } from '@/components/form/TextField'
-import { FormField } from '@/components/form/FormField'
+    AccountSelectionField,
+    CategorySelectionField,
+    CurrencyInput,
+    DateNavigatorField,
+    FieldError,
+    FieldLegend,
+    Fieldset,
+    FormError,
+    TextField,
+    TextareaField,
+} from '@/components/form'
+import { Button, DrawerBody, DrawerFooter, RadioGroup, RadioGroupItem } from '@/components/ui'
 import {
     transactionFormSchema,
     type TransactionFormInput,
@@ -22,17 +23,19 @@ import {
     defaultTransactionFormValues,
 } from '@/features/transactions/schemas/transaction.schema'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
+import { formatLocalDate, isValidDateOnly, parseDateOnly } from '@/shared/date/date.utils'
 import type { Account } from '@/features/accounts'
 import type { SectionWithCategories } from '@/features/categories/types'
-
-const NO_CATEGORY_VALUE = '__no_category__'
 
 type TransactionFormProps = {
     accounts: Account[]
     sections: SectionWithCategories[]
     initialValues?: TransactionFormValues
     isPending?: boolean
+    isArchivePending?: boolean
     errorMessage?: string | null
+    optionsState?: ReactNode
+    onArchive?: () => void
     onSubmit: (values: TransactionFormValues) => Promise<void> | void
 }
 
@@ -41,7 +44,10 @@ export const TransactionForm = ({
     sections,
     initialValues,
     isPending = false,
+    isArchivePending = false,
     errorMessage,
+    optionsState,
+    onArchive,
     onSubmit,
 }: TransactionFormProps) => {
     const {
@@ -59,10 +65,6 @@ export const TransactionForm = ({
     useEffect(() => reset(initialValues ?? defaultTransactionFormValues), [initialValues, reset])
 
     const type = useWatch({ control, name: 'type' })
-    const selectedAccountId = useWatch({ control, name: 'accountId' })
-    const selectedFromAccountId = useWatch({ control, name: 'fromAccountId' })
-    const selectedToAccountId = useWatch({ control, name: 'toAccountId' })
-    const selectedCategoryId = useWatch({ control, name: 'categoryId' })
 
     useEffect(() => {
         if (type === 'TRANSFER') {
@@ -92,288 +94,245 @@ export const TransactionForm = ({
         <form
             onSubmit={handleSubmit(async (values) => await submit(values))}
             noValidate
-            className="space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
         >
-            <FormField id="type" label="Type" required error={errors.type?.message}>
+            <DrawerBody className="space-y-5 py-4">
+                {optionsState}
                 <Controller
                     name="type"
                     control={control}
                     render={({ field }) => (
-                        <Select
-                            value={field.value}
-                            onValueChange={(value) => {
-                                if (value) field.onChange(value)
-                            }}
-                        >
-                            <SelectTrigger
-                                id="type"
-                                ref={field.ref}
-                                onBlur={field.onBlur}
+                        <Fieldset className="space-y-1.5">
+                            <FieldLegend id="type-label" className="text-sm font-medium">
+                                Type
+                            </FieldLegend>
+                            <RadioGroup
+                                aria-labelledby="type-label"
                                 aria-invalid={Boolean(errors.type)}
                                 aria-describedby={errors.type ? 'type-error' : undefined}
+                                required
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                orientation="horizontal"
+                                className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4"
                             >
-                                <SelectValue placeholder="Select transaction type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="INCOME">Income</SelectItem>
-                                <SelectItem value="EXPENSE">Expense</SelectItem>
-                                <SelectItem value="TRANSFER">Transfer</SelectItem>
-                                <SelectItem value="ADJUSTMENT">Adjustment</SelectItem>
-                            </SelectContent>
-                        </Select>
+                                {[
+                                    { value: 'INCOME', label: 'Income' },
+                                    { value: 'EXPENSE', label: 'Expense' },
+                                    { value: 'TRANSFER', label: 'Transfer' },
+                                    { value: 'ADJUSTMENT', label: 'Adjustment' },
+                                ].map((option) => (
+                                    <RadioGroupItem
+                                        key={option.value}
+                                        ref={field.value === option.value ? field.ref : undefined}
+                                        value={option.value}
+                                        disabled={isPending || isSubmitting}
+                                        showIndicator={false}
+                                        className="h-11 w-full min-w-0 justify-between gap-1 rounded-xl border border-border bg-muted/30 px-2 text-xs font-medium text-foreground data-checked:border-primary data-checked:bg-primary-background data-checked:text-primary"
+                                    >
+                                        <span className="truncate">{option.label}</span>
+                                        {field.value === option.value ? (
+                                            <Check
+                                                className="size-3.5 shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                        ) : null}
+                                    </RadioGroupItem>
+                                ))}
+                            </RadioGroup>
+                            <FieldError id="type-error">{errors.type?.message}</FieldError>
+                        </Fieldset>
                     )}
                 />
-            </FormField>
 
-            <Controller
-                name="amount"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <CurrencyInput
-                        id="amount"
-                        name={field.name}
-                        ref={field.ref}
-                        value={
-                            field.value === null || field.value === undefined
-                                ? null
-                                : String(field.value)
-                        }
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        label={type === 'ADJUSTMENT' ? 'Balance adjustment' : 'Amount'}
-                        required
-                        currency="CAD"
-                        locale="fr-CA"
-                        allowNegative={type === 'ADJUSTMENT'}
-                        min={type === 'ADJUSTMENT' ? `-${MAX_MONEY_AMOUNT}` : undefined}
-                        max={MAX_MONEY_AMOUNT}
-                        error={fieldState.error?.message}
-                    />
-                )}
-            />
+                <Controller
+                    name="amount"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <div className="rounded-2xl bg-muted/30 px-4 py-4 [&>div>label]:text-center">
+                            <CurrencyInput
+                                id="amount"
+                                name={field.name}
+                                ref={field.ref}
+                                value={
+                                    field.value === null || field.value === undefined
+                                        ? null
+                                        : String(field.value)
+                                }
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                label={type === 'ADJUSTMENT' ? 'Balance adjustment' : 'Amount'}
+                                required
+                                currency="CAD"
+                                locale="fr-CA"
+                                allowNegative={type === 'ADJUSTMENT'}
+                                min={type === 'ADJUSTMENT' ? `-${MAX_MONEY_AMOUNT}` : undefined}
+                                max={MAX_MONEY_AMOUNT}
+                                error={fieldState.error?.message}
+                                className="h-16 border-0 bg-transparent px-1 text-center text-4xl font-semibold tracking-tight shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-5xl"
+                            />
+                        </div>
+                    )}
+                />
 
-            <TextField
-                id="date"
-                label="Date"
-                type="date"
-                required
-                {...register('date' as const)}
-                error={errors.date?.message}
-            />
+                <Controller
+                    name="date"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <DateNavigatorField
+                            id="date"
+                            label="Date"
+                            date={
+                                isValidDateOnly(field.value)
+                                    ? parseDateOnly(field.value)
+                                    : undefined
+                            }
+                            onSelect={(nextDate) =>
+                                field.onChange(nextDate ? formatLocalDate(nextDate) : '')
+                            }
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            required
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
 
-            {(type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') && (
-                <FormField
-                    id="accountId"
-                    label="Account"
-                    required
-                    error={errors.accountId?.message}
-                >
+                {(type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') && (
                     <Controller
                         name="accountId"
                         control={control}
                         render={({ field, fieldState }) => (
-                            <Select value={field.value ?? null} onValueChange={field.onChange}>
-                                <SelectTrigger
-                                    id="accountId"
-                                    ref={field.ref}
-                                    onBlur={field.onBlur}
-                                    aria-invalid={Boolean(fieldState.error)}
-                                    aria-describedby={
-                                        fieldState.error ? 'accountId-error' : undefined
-                                    }
-                                >
-                                    <SelectValue placeholder="Select account" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {accounts.map((account) => (
-                                        <SelectItem
-                                            key={account.id}
-                                            value={account.id}
-                                            disabled={
-                                                account.isArchived &&
-                                                account.id !== selectedAccountId
-                                            }
-                                        >
-                                            {account.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <AccountSelectionField
+                                id="accountId"
+                                label="Account"
+                                name={field.name}
+                                accounts={accounts}
+                                required
+                                value={field.value ?? null}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                ref={field.ref}
+                                error={fieldState.error?.message}
+                                placeholder="Select account"
+                            />
                         )}
                     />
-                </FormField>
-            )}
+                )}
 
-            {type !== 'TRANSFER' && type !== 'ADJUSTMENT' && (
-                <FormField
-                    id="categoryId"
-                    label="Category (optional)"
-                    error={errors.categoryId?.message}
-                >
+                {type !== 'TRANSFER' && type !== 'ADJUSTMENT' && (
                     <Controller
                         name="categoryId"
                         control={control}
-                        render={({ field, fieldState }) => (
-                            <Select
-                                value={field.value ?? null}
-                                onValueChange={(value) =>
-                                    field.onChange(value === NO_CATEGORY_VALUE ? null : value)
-                                }
-                            >
-                                <SelectTrigger
+                        render={({ field, fieldState }) => {
+                            return (
+                                <CategorySelectionField
                                     id="categoryId"
-                                    ref={field.ref}
+                                    label="Category (optional)"
+                                    name={field.name}
+                                    sections={sections}
+                                    value={field.value ?? null}
+                                    onValueChange={field.onChange}
                                     onBlur={field.onBlur}
-                                    aria-invalid={Boolean(fieldState.error)}
-                                    aria-describedby={
-                                        fieldState.error ? 'categoryId-error' : undefined
-                                    }
-                                >
-                                    <SelectValue placeholder="No category" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value={NO_CATEGORY_VALUE}>No category</SelectItem>
-                                    {sections.map((section) => (
-                                        <SelectGroup key={section.id}>
-                                            <SelectGroupLabel>
-                                                {section.isArchived
-                                                    ? `${section.name} (archived)`
-                                                    : section.name}
-                                            </SelectGroupLabel>
-                                            {section.categories.map((category) => (
-                                                <SelectItem
-                                                    key={category.id}
-                                                    value={category.id}
-                                                    disabled={
-                                                        category.isArchived &&
-                                                        category.id !== (selectedCategoryId ?? '')
-                                                    }
-                                                >
-                                                    {category.isArchived
-                                                        ? `${category.name} (archived)`
-                                                        : category.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        )}
+                                    ref={field.ref}
+                                    error={fieldState.error?.message}
+                                    placeholder="No category"
+                                    includeNoCategory
+                                />
+                            )
+                        }}
                     />
-                </FormField>
-            )}
+                )}
 
-            {(type === 'INCOME' || type === 'EXPENSE') && (
-                <TextField
-                    id="merchant"
-                    label="Merchant (optional)"
-                    {...register('merchant' as const)}
-                    error={errors.merchant?.message}
-                />
-            )}
+                {(type === 'INCOME' || type === 'EXPENSE') && (
+                    <TextField
+                        id="merchant"
+                        label="Merchant (optional)"
+                        {...register('merchant' as const)}
+                        error={errors.merchant?.message}
+                    />
+                )}
 
-            {type === 'TRANSFER' && (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <FormField
-                        id="fromAccountId"
-                        label="From account"
-                        required
-                        error={errors.fromAccountId?.message}
-                    >
+                {type === 'TRANSFER' && (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <Controller
                             name="fromAccountId"
                             control={control}
                             render={({ field, fieldState }) => (
-                                <Select value={field.value ?? null} onValueChange={field.onChange}>
-                                    <SelectTrigger
-                                        id="fromAccountId"
-                                        ref={field.ref}
-                                        onBlur={field.onBlur}
-                                        aria-invalid={Boolean(fieldState.error)}
-                                        aria-describedby={
-                                            fieldState.error ? 'fromAccountId-error' : undefined
-                                        }
-                                    >
-                                        <SelectValue placeholder="Select account" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {accounts.map((account) => (
-                                            <SelectItem
-                                                key={account.id}
-                                                value={account.id}
-                                                disabled={
-                                                    account.isArchived &&
-                                                    account.id !== selectedFromAccountId
-                                                }
-                                            >
-                                                {account.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <AccountSelectionField
+                                    id="fromAccountId"
+                                    label="From account"
+                                    name={field.name}
+                                    accounts={accounts}
+                                    required
+                                    value={field.value ?? null}
+                                    onValueChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    error={fieldState.error?.message}
+                                    placeholder="Select account"
+                                />
                             )}
                         />
-                    </FormField>
-                    <FormField
-                        id="toAccountId"
-                        label="To account"
-                        required
-                        error={errors.toAccountId?.message}
-                    >
                         <Controller
                             name="toAccountId"
                             control={control}
                             render={({ field, fieldState }) => (
-                                <Select value={field.value ?? null} onValueChange={field.onChange}>
-                                    <SelectTrigger
-                                        id="toAccountId"
-                                        ref={field.ref}
-                                        onBlur={field.onBlur}
-                                        aria-invalid={Boolean(fieldState.error)}
-                                        aria-describedby={
-                                            fieldState.error ? 'toAccountId-error' : undefined
-                                        }
-                                    >
-                                        <SelectValue placeholder="Select account" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {accounts.map((account) => (
-                                            <SelectItem
-                                                key={account.id}
-                                                value={account.id}
-                                                disabled={
-                                                    account.isArchived &&
-                                                    account.id !== selectedToAccountId
-                                                }
-                                            >
-                                                {account.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <AccountSelectionField
+                                    id="toAccountId"
+                                    label="To account"
+                                    name={field.name}
+                                    accounts={accounts}
+                                    required
+                                    value={field.value ?? null}
+                                    onValueChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    error={fieldState.error?.message}
+                                    placeholder="Select account"
+                                />
                             )}
                         />
-                    </FormField>
-                </div>
-            )}
+                    </div>
+                )}
 
-            <TextField
-                id="note"
-                label="Note (optional)"
-                {...register('note' as const)}
-                error={errors.note?.message}
-            />
+                <TextareaField
+                    id="note"
+                    label="Note (optional)"
+                    {...register('note' as const)}
+                    error={errors.note?.message}
+                    rows={2}
+                />
 
-            <FormError message={errorMessage} />
-
-            <Button
-                type="submit"
-                className="w-full"
-                isLoading={isPending || isSubmitting}
-                loadingText="Saving..."
-            >
-                Save
-            </Button>
+                <FormError message={errorMessage} />
+            </DrawerBody>
+            <DrawerFooter className="mt-0 flex-row gap-3 pt-3">
+                {onArchive ? (
+                    <Button
+                        type="button"
+                        color="destructive"
+                        variant="outlined"
+                        className="h-11 min-w-0 flex-1"
+                        disabled={isPending || isSubmitting || isArchivePending}
+                        isLoading={isArchivePending}
+                        loadingText="Archiving..."
+                        aria-label="Archive transaction"
+                        onClick={onArchive}
+                    >
+                        <Archive aria-hidden="true" />
+                        <span>Archive</span>
+                    </Button>
+                ) : null}
+                <Button
+                    type="submit"
+                    className={onArchive ? 'h-11 min-w-0 flex-[1.4]' : 'h-11 w-full'}
+                    isLoading={isPending || isSubmitting}
+                    loadingText="Saving..."
+                >
+                    Save
+                </Button>
+            </DrawerFooter>
         </form>
     )
 }

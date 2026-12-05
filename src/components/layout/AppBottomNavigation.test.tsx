@@ -8,26 +8,43 @@ describe('AppBottomNavigation', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('contains four global destinations and preserves the selected month', async () => {
+    it('shows Home, Transactions, Budgets, and Accounts', async () => {
         const user = userEvent.setup()
 
         renderMonthAwareNavigation(<AppBottomNavigation />, '2026-06')
 
         expect(screen.getAllByRole('link')).toHaveLength(4)
-        expect(screen.queryByRole('link', { name: 'Transactions' })).not.toBeInTheDocument()
-        expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard?month=2026-06')
+        expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/dashboard')
+        expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute(
+            'href',
+            '/transactions',
+        )
+        expect(screen.queryByRole('link', { name: 'Tools' })).not.toBeInTheDocument()
 
         await user.click(screen.getByRole('link', { name: /budgets/i }))
 
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
     })
 
-    it('keeps Overview active for the Dashboard section on the Transactions route', () => {
-        renderMonthAwareNavigation(<AppBottomNavigation />, '2026-06', '/transactions')
+    it('activates Transactions for both Overview and History routes', () => {
+        renderMonthAwareNavigation(<AppBottomNavigation />, '2026-06', '/transactions/list')
 
-        expect(screen.getByRole('link', { name: /overview/i })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute(
             'aria-current',
             'page',
+        )
+    })
+
+    it('preserves transaction period and filters without History pagination', () => {
+        renderMonthAwareNavigation(
+            <AppBottomNavigation />,
+            '2026-06',
+            '/transactions/list?period=weekly&week=2026-06-29&search=coffee&page=3',
+        )
+
+        expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute(
+            'href',
+            '/transactions?period=weekly&week=2026-06-29&search=coffee',
         )
     })
 })

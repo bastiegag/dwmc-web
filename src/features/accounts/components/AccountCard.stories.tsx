@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { AccountCard } from './AccountCard'
 import type { Account } from '@/features/accounts/types/account.types'
+import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 
 const account: Account = {
     id: 'account-chequing',
@@ -10,7 +11,7 @@ const account: Account = {
     startingBalance: 1200,
     currentBalance: 2450.5,
     goal: null,
-    color: '#ed6a5a',
+    color: 'destructive',
     icon: 'wallet',
     isArchived: false,
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -24,7 +25,7 @@ const savings: Account = {
     type: 'SAVINGS',
     currentBalance: 4200,
     goal: 6000,
-    color: '#7cb2ac',
+    color: 'secondary',
     icon: 'landmark',
 }
 
@@ -46,11 +47,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Displays the current and starting account balances, and a savings-goal progress indicator when applicable. Archive is destructive and opens an explicit confirmation dialog before calling the supplied callback. Archived accounts are not shown by the default Accounts query.',
+                    'Select the full account card to edit it. Savings accounts with a positive goal include a progress indicator.',
             },
         },
     },
-    args: { onEdit: fn(), onArchive: fn() },
+    args: { onEdit: fn() },
 } satisfies Meta<typeof AccountCard>
 
 export default meta
@@ -91,6 +92,31 @@ export const LongAccountName: Story = {
             name: 'Primary household chequing account for everyday expenses',
         },
     },
+}
+
+export const ClickToEdit: Story = {
+    args: { account, onEdit: fn() },
+}
+
+export const DifferentAccountColors: Story = {
+    args: { account },
+    render: (args) => (
+        <div className="grid gap-4 sm:grid-cols-2">
+            {SEMANTIC_COLOR_OPTIONS.map(({ value: color }, index) => (
+                <AccountCard
+                    key={color}
+                    {...args}
+                    account={{
+                        ...account,
+                        id: `account-color-${color}`,
+                        name: `${color} account`,
+                        color,
+                        icon: index === 0 ? 'wallet' : 'landmark',
+                    }}
+                />
+            ))}
+        </div>
+    ),
 }
 
 export const DifferentAccountTypes: Story = {

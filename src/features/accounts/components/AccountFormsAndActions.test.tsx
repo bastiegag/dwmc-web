@@ -31,22 +31,26 @@ describe('accounts forms and actions', () => {
         deleteMock.mockClear()
     })
 
-    it('archives an account after confirmation', async () => {
+    it('archives an account only after confirming from its edit dialog', async () => {
         render(<AccountsPage />)
         const user = userEvent.setup()
 
-        // click Archive button on the card
-        await user.click(screen.getByRole('button', { name: /Archive Checking/i }))
-        // confirm archive in dialog
-        // find the confirmation dialog and click the Archive button inside it
-        const dialog = await screen.findByRole('alertdialog')
-        const confirm = within(dialog).getByRole('button', { name: /Archive/i })
-        await user.click(confirm)
+        await user.click(screen.getByRole('button', { name: 'Edit Checking' }))
+        const editDialog = screen.getByRole('dialog', { name: 'Edit account' })
+        expect(
+            within(editDialog).queryByRole('button', { name: 'Archive' }),
+        ).not.toBeInTheDocument()
 
-        // wait for the async mutation to be invoked
-        await waitFor(() => {
-            expect(deleteMock).toHaveBeenCalledWith('a1')
-        })
+        await user.click(within(editDialog).getByRole('button', { name: 'Archive account' }))
+        const confirmation = await screen.findByRole('alertdialog', { name: 'Archive account?' })
+        await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
+        expect(deleteMock).not.toHaveBeenCalled()
+
+        await user.click(within(editDialog).getByRole('button', { name: 'Archive account' }))
+        const reopenedConfirmation = screen.getByRole('alertdialog', { name: 'Archive account?' })
+        await user.click(within(reopenedConfirmation).getByRole('button', { name: 'Archive' }))
+        await waitFor(() => expect(deleteMock).toHaveBeenCalledWith('a1'))
+        expect(screen.getByRole('button', { name: 'Edit Checking' })).toHaveFocus()
     })
 
     it('creates an account from the primary action', async () => {
@@ -91,19 +95,5 @@ describe('accounts forms and actions', () => {
                 }),
             ),
         )
-    })
-
-    it('shows an archive error when archiving fails', async () => {
-        const user = userEvent.setup()
-        deleteMock.mockRejectedValueOnce(new Error('Archive unavailable'))
-        render(<AccountsPage />)
-
-        await user.click(screen.getByRole('button', { name: /Archive Checking/i }))
-        const dialog = await screen.findByRole('alertdialog')
-        await user.click(within(dialog).getByRole('button', { name: /Archive/i }))
-
-        expect(await screen.findByText('Archive unavailable')).toBeInTheDocument()
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(deleteMock).toHaveBeenCalledTimes(1)
     })
 })

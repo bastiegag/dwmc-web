@@ -1,11 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { chooseOption, waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
-
-const chooseOption = async (page: Page, label: string, option: string) => {
-    await page.getByRole('combobox', { name: label }).click()
-    await page.getByRole('option', { name: option }).click()
-}
 
 test('authenticated users can create an account and record an expense', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -136,7 +132,7 @@ test('authenticated users can create an account and record an expense', async ({
     await expect(page.getByText('Daily Checking')).toBeVisible()
     await expect(
         page
-            .locator('.text-2xl.font-semibold')
+            .locator('.text-3xl.font-semibold')
             .filter({ hasText: /1,250\.00|1\s*250,00|1\s*250\.00/ }),
     ).toBeVisible()
 
@@ -158,7 +154,7 @@ test('authenticated users can create an account and record an expense', async ({
     await page.goto('/accounts')
     await expect(
         page
-            .locator('.text-2xl.font-semibold')
+            .locator('.text-3xl.font-semibold')
             .filter({ hasText: /1,175\.00|1\s*175,00|1\s*175\.00/ }),
     ).toBeVisible()
 })
@@ -171,7 +167,7 @@ test('keeps long account content and dialogs within responsive viewports', async
         startingBalance: 123456789.99,
         currentBalance: -123456789.99,
         goal: null,
-        color: '#ed6a5a',
+        color: 'destructive',
         icon: 'wallet',
         isArchived: false,
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -210,6 +206,7 @@ test('keeps long account content and dialogs within responsive viewports', async
     await page.getByTestId('primary-action-button').click()
     const dialog = page.getByRole('dialog', { name: 'Create account' })
     await expect(dialog).toBeVisible()
+    await waitForDrawerAnimation(dialog)
     const dialogBox = await dialog.boundingBox()
 
     expect(dialogBox).not.toBeNull()

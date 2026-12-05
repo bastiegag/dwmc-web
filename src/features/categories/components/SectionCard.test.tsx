@@ -5,7 +5,7 @@ import { SectionCard } from './SectionCard'
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 
 describe('SectionCard', () => {
-    it('renders the section, its categories, and accessible actions', async () => {
+    it('renders the section and categories and edits sections from its actions menu', async () => {
         const user = userEvent.setup()
         const section = createSectionWithCategories(
             [
@@ -34,12 +34,16 @@ describe('SectionCard', () => {
         expect(screen.getByText('Dining out')).toBeInTheDocument()
 
         await user.click(
-            screen.getByRole('button', { name: 'Edit section Food and household essentials' }),
+            screen.getByRole('button', {
+                name: 'More actions for section Food and household essentials',
+            }),
         )
+        await user.click(await screen.findByRole('menuitem', { name: 'Edit section' }))
         expect(onEditSection).toHaveBeenCalledWith(section)
     })
 
-    it('labels archived sections and omits the archive action', () => {
+    it('labels archived sections and omits the archive action', async () => {
+        const user = userEvent.setup()
         const category = createCategory({ isArchived: true })
         const section = createSectionWithCategories([category], { isArchived: true })
 
@@ -54,12 +58,13 @@ describe('SectionCard', () => {
         )
 
         expect(screen.getAllByText('Archived')).toHaveLength(2)
-        expect(
-            screen.queryByRole('button', { name: 'Archive section Food' }),
-        ).not.toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: 'Archive category Groceries' }),
-        ).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'More actions for section Food' }))
+        expect(screen.queryByRole('menuitem', { name: 'Archive section' })).not.toBeInTheDocument()
+        await user.keyboard('{Escape}')
+        await user.click(
+            screen.getByRole('button', { name: 'More actions for category Groceries' }),
+        )
+        expect(screen.queryByRole('menuitem', { name: 'Archive category' })).not.toBeInTheDocument()
     })
 
     it('keeps archive failures in the confirmation dialog', async () => {
@@ -77,7 +82,8 @@ describe('SectionCard', () => {
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive section Food' }))
+        await user.click(screen.getByRole('button', { name: 'More actions for section Food' }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Archive section' }))
         const dialog = screen.getByRole('alertdialog')
         expect(within(dialog).getByRole('heading', { name: 'Archive section?' })).toBeVisible()
         expect(dialog).toHaveTextContent(
@@ -110,8 +116,11 @@ describe('SectionCard', () => {
             />,
         )
 
-        const archiveTrigger = screen.getByRole('button', { name: 'Archive section Food' })
-        await user.click(archiveTrigger)
+        const menuTrigger = screen.getByRole('button', {
+            name: 'More actions for section Food',
+        })
+        await user.click(menuTrigger)
+        await user.click(await screen.findByRole('menuitem', { name: 'Archive section' }))
         const dialog = screen.getByRole('alertdialog')
         const confirmButton = within(dialog).getByRole('button', { name: 'Archive' })
         await user.click(confirmButton)
@@ -124,6 +133,6 @@ describe('SectionCard', () => {
 
         finishArchive?.()
         await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-        expect(archiveTrigger).toHaveFocus()
+        expect(menuTrigger).toHaveFocus()
     })
 })

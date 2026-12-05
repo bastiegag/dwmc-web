@@ -48,4 +48,20 @@ describe('SettingsPage', () => {
         expect(screen.getByRole('radio', { name: /light/i })).not.toBeChecked()
         expect(screen.getByRole('radio', { name: /dark/i })).not.toBeChecked()
     })
+
+    it('supports changing the theme with arrow keys', async () => {
+        const user = userEvent.setup()
+        render(
+            <ThemeProvider defaultTheme="system" storageKey="dwmc-theme">
+                <SettingsPage />
+            </ThemeProvider>,
+        )
+
+        const systemOption = screen.getByRole('radio', { name: /system/i })
+        systemOption.focus()
+        await user.keyboard('{ArrowLeft}')
+
+        expect(screen.getByRole('radio', { name: /dark/i })).toBeChecked()
+        expect(localStorage.getItem('dwmc-theme')).toBe('dark')
+    })
 })

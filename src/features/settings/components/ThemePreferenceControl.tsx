@@ -5,12 +5,6 @@ import { useTheme, type Theme } from '@/shared/theme'
 const themeOptions: Array<{ value: Theme; label: string; description: string; icon: typeof Sun }> =
     [
         {
-            value: 'system',
-            label: 'System',
-            description: 'Follow your device preference.',
-            icon: Monitor,
-        },
-        {
             value: 'light',
             label: 'Light',
             description: 'Use the light application theme.',
@@ -21,6 +15,12 @@ const themeOptions: Array<{ value: Theme; label: string; description: string; ic
             label: 'Dark',
             description: 'Use the dark application theme.',
             icon: Moon,
+        },
+        {
+            value: 'system',
+            label: 'System',
+            description: 'Follow your device preference.',
+            icon: Monitor,
         },
     ]
 
@@ -43,7 +43,7 @@ export const ThemePreferenceControl = () => {
                 <Label
                     key={value}
                     htmlFor={`theme-${value}`}
-                    className="flex cursor-pointer items-start gap-3 rounded-md border p-4 hover:bg-accent has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                    className="flex min-h-16 cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 motion-reduce:transition-none sm:p-4"
                 >
                     <RadioGroupItem id={`theme-${value}`} value={value} className="mt-0.5" />
                     <span className="space-y-1">

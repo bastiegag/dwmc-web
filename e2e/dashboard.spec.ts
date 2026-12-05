@@ -18,7 +18,7 @@ const dashboardSummary = {
             categoryId: 'category-groceries',
             name: 'Groceries',
             icon: 'shopping-bag',
-            section: { id: 'section-needs', name: 'Needs', color: '#3b82f6' },
+            section: { id: 'section-needs', name: 'Needs', color: 'primary' },
             total: 325.5,
             transactionCount: 3,
             percentage: 100,
@@ -42,35 +42,42 @@ const dashboardSummary = {
     ],
 }
 
-test('renders the selected month summary with financial totals and recent activity', async ({
+test('renders the current month summary with financial totals and recent activity', async ({
     page,
 }) => {
+    await page.clock.install({ time: new Date(2026, 5, 15, 12) })
     await mockAuthenticatedSession(page, dashboardSummary)
+    const requestedMonths: string[] = []
+    page.on('request', (request) => {
+        if (!request.url().includes('/api/v1/summary/monthly')) return
+        requestedMonths.push(new URL(request.url()).searchParams.get('month') ?? '')
+    })
 
     const loginPage = new LoginPage(page)
     await loginPage.goto()
     await loginPage.login('test@example.com', 'Password123')
 
-    await page.goto('/dashboard?month=2026-06')
-    await expect(page).toHaveURL('/dashboard?month=2026-06')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'juin 2026' })).toBeVisible()
+    await page.goto('/dashboard?month=2026-05')
+    await expect(page).toHaveURL('/dashboard')
+    await expect.poll(() => requestedMonths).toContain('2026-06')
+    await expect(page.getByLabel('Go to previous period')).toBeHidden()
+    await expect(page.getByLabel('Go to next period')).toBeHidden()
 
-    await expect(page.getByRole('heading', { name: 'Income', level: 2 })).toBeVisible()
+    await expect(page.getByText('Income')).toBeVisible()
     await expect(page.getByText(/1.*250,00/)).toBeVisible()
-    const expensesCard = page
-        .getByRole('heading', { name: 'Expenses', level: 2 })
-        .locator('..')
-        .locator('..')
-        .locator('..')
-    await expect(expensesCard).toBeVisible()
-    await expect(expensesCard.getByText(/325,50/)).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Net', level: 2 })).toBeVisible()
+    const expensesMetric = page.getByText('Expenses').locator('..')
+    await expect(expensesMetric).toBeVisible()
+    await expect(expensesMetric.getByText(/325,50/)).toBeVisible()
+    await expect(page.getByText('Net balance')).toBeVisible()
     await expect(page.getByText(/924,50/)).toBeVisible()
     await expect(page.getByText('Groceries')).toBeVisible()
     await expect(page.getByText('Market purchase')).toBeVisible()
 })
 
-test('preserves a deep-linked month across month-aware navigation', async ({ page }) => {
+test('canonicalizes Dashboard month state while preserving Transactions and Budgets selection', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 4, 15, 12) })
     await mockAuthenticatedSession(page)
     await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, (route) =>
         route.fulfill({
@@ -90,20 +97,23 @@ test('preserves a deep-linked month across month-aware navigation', async ({ pag
 
     await page.goto('/dashboard?month=2026-05')
 
-    await expect(page).toHaveURL('/dashboard?month=2026-05')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
+    await expect(page).toHaveURL('/dashboard')
+    await expect(page.getByLabel('Go to previous period')).toBeHidden()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Transactions' }).click()
-    await expect(page).toHaveURL('/transactions?month=2026-05')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
+    await expect(page).toHaveURL('/transactions')
+    await expect(page.getByRole('button', { name: 'Choose period: May 2026' })).toBeVisible()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Budgets' }).click()
     await expect(page).toHaveURL('/budgets?month=2026-05')
     await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
 
-    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Overview' }).click()
-    await expect(page).toHaveURL('/dashboard?month=2026-05')
-    await expect(page.locator('span[role="status"]').filter({ hasText: 'mai 2026' })).toBeVisible()
+    await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Dashboard' }).click()
+    await expect(page).toHaveURL('/dashboard')
+    await page.goBack()
+    await expect(page).toHaveURL('/budgets?month=2026-05')
+    await page.goForward()
+    await expect(page).toHaveURL('/dashboard')
 })
 
 test('keeps long financial labels and values within responsive dashboard layouts', async ({
@@ -129,7 +139,7 @@ test('keeps long financial labels and values within responsive dashboard layouts
                 accountId: 'account-long-name',
                 name: 'Primary household chequing account for everyday expenses',
                 type: 'CHECKING',
-                color: '#ed6a5a',
+                color: 'destructive',
                 icon: 'wallet',
                 incomeTotal: 0,
                 expenseTotal: 123456789.99,

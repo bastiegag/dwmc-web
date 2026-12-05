@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { useQueryClient } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { PrimaryActionButton } from '@/shared/primary-action'
-import { MonthNavigator } from '@/shared/month'
+import { useSelectedMonth } from '@/shared/month'
+import { PeriodNavigator } from '@/shared/period'
 import { screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react'
 import { render } from '@/test/utils/render'
 import { BudgetsPage } from '@/features/budgets/pages/BudgetsPage'
@@ -11,6 +12,11 @@ import { server } from '@/test/mocks/server'
 import { createBudget } from '@/test/fixtures/domain'
 import { formatCurrency } from '@/lib/format-currency'
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+
+const MonthlyPeriodNavigator = () => {
+    const { label, goToPreviousMonth, goToNextMonth } = useSelectedMonth()
+    return <PeriodNavigator label={label} onPrevious={goToPreviousMonth} onNext={goToNextMonth} />
+}
 
 const RefreshBudgets = () => {
     const queryClient = useQueryClient()
@@ -161,7 +167,7 @@ describe('BudgetsPage', () => {
 
         render(
             <>
-                <MonthNavigator />
+                <MonthlyPeriodNavigator />
                 <BudgetsPage />
             </>,
             { initialEntries: ['/budgets?month=2026-06'] },
@@ -173,7 +179,7 @@ describe('BudgetsPage', () => {
             formatCurrency(100).replace(/\u00a0/g, ' '),
         )
 
-        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+        await user.click(screen.getByRole('button', { name: 'Go to next period' }))
         await waitFor(() => expect(requests).toContain('2026-07'))
         expect(screen.getByText(/Loading budgets/i)).toBeInTheDocument()
         expect(screen.queryByText('Total planned')).not.toBeInTheDocument()

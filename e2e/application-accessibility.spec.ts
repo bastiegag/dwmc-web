@@ -23,7 +23,7 @@ const account = {
     startingBalance: 1000,
     currentBalance: 850,
     goal: null,
-    color: '#3b82f6',
+    color: 'primary',
     icon: 'wallet',
     isArchived: false,
     createdAt: timestamp,
@@ -41,7 +41,7 @@ const category = {
 const section = {
     id: 'section-needs',
     name: 'Household Needs',
-    color: '#3b82f6',
+    color: 'primary',
     isArchived: false,
     categories: [
         category,
@@ -49,7 +49,7 @@ const section = {
             ...category,
             id: 'category-utilities',
             name: 'Utilities',
-            icon: 'bolt',
+            icon: 'smartphone',
         },
     ],
     createdAt: timestamp,
@@ -248,7 +248,7 @@ test('authenticated application pages have no automated accessibility violations
 
     const pages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
-        { path: '/transactions?month=2026-01', heading: 'No transactions found' },
+        { path: '/transactions/list?month=2026-01', heading: 'No transactions found' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/accounts', heading: 'No accounts yet' },
         { path: '/categories', heading: 'No categories yet' },
@@ -269,7 +269,7 @@ test('populated financial pages have no automated accessibility violations', asy
     const populatedPages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
         { path: '/accounts', heading: 'Accounts' },
-        { path: '/transactions?month=2026-01', heading: 'Transactions' },
+        { path: '/transactions/list?month=2026-01', heading: 'Transactions' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/categories', heading: 'Categories' },
     ]
@@ -329,7 +329,8 @@ test('category archive confirmation has no automated accessibility violations', 
 }) => {
     await loginWithPopulatedData(page)
     await page.goto('/categories')
-    await page.getByRole('button', { name: `Archive category ${category.name}` }).click()
+    await page.getByRole('button', { name: `More actions for category ${category.name}` }).click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     const archiveDialog = page.getByRole('alertdialog')
     await expect(archiveDialog).toBeVisible()
     await expect(archiveDialog).toHaveCSS('opacity', '1')

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     getRememberedTransactionDate,
+    getRememberedTransactionDateInRange,
     isValidTransactionDate,
     rememberTransactionDate,
 } from './transaction-date-storage'
@@ -48,6 +49,22 @@ describe('transaction date storage', () => {
         expect(getRememberedTransactionDate('user-1', '2026-06', adapter)).toBeNull()
         expect(getRememberedTransactionDate('user-1', '2026-07', adapter)).toBeNull()
         expect(getRememberedTransactionDate(null, '2026-05', adapter)).toBeNull()
+    })
+
+    it('returns the latest remembered date inside a selected period range', () => {
+        const storage = new Map<string, string>()
+        const adapter = {
+            getItem: (key: string) => storage.get(key) ?? null,
+            setItem: (key: string, value: string) => storage.set(key, value),
+        }
+
+        rememberTransactionDate('user-1', '2026-05', '2026-05-17', adapter)
+        rememberTransactionDate('user-1', '2026-06', '2026-06-02', adapter)
+        rememberTransactionDate('user-1', '2026-07', '2026-07-04', adapter)
+
+        expect(
+            getRememberedTransactionDateInRange('user-1', '2026-05-20', '2026-06-30', adapter),
+        ).toBe('2026-06-02')
     })
 
     it('does not persist invalid dates', () => {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { chooseIconOption } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 const selectSection = async (page: import('@playwright/test').Page, name: string) => {
@@ -14,7 +15,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     let section = {
         id: 'section-1',
         name: 'Food',
-        color: '#22c55e',
+        color: 'success',
         isArchived: false,
         categories: [],
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -131,7 +132,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
 
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill('Groceries')
-    await page.getByLabel('Icon').fill('shopping-cart')
+    await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
     await expect(page.getByText('Groceries')).toBeVisible()
@@ -141,15 +142,19 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect(page.getByText('Weekly groceries')).toBeVisible()
 
-    const archiveCategory = page.getByRole('button', { name: 'Archive category Weekly groceries' })
-    await archiveCategory.click()
+    const categoryActions = page.getByRole('button', {
+        name: 'More actions for category Weekly groceries',
+    })
+    await categoryActions.click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation.locator(':focus')).toBeVisible()
     await confirmation.getByRole('button', { name: 'Cancel' }).click()
     await expect(confirmation).not.toBeVisible()
-    await expect(archiveCategory).toBeFocused()
+    await expect(categoryActions).toBeFocused()
 
-    await archiveCategory.click()
+    await categoryActions.click()
+    await page.getByRole('menuitem', { name: 'Archive category' }).click()
     await confirmation.getByRole('button', { name: 'Archive' }).click()
     await expect(
         page
@@ -157,9 +162,11 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
             .locator('span.text-sm.font-medium', { hasText: 'Weekly groceries' }),
     ).not.toBeVisible()
 
-    await page.getByRole('button', { name: 'Archive section Food' }).click()
+    const sectionActions = page.getByRole('button', { name: 'More actions for section Food' })
+    await sectionActions.click()
+    await page.getByRole('menuitem', { name: 'Archive section' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
-    await expect(page.getByRole('button', { name: 'Archive section Food' })).not.toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Food' })).not.toBeVisible()
 })
 
 test('a new user can create a section and then organize a category inside it', async ({ page }) => {
@@ -253,7 +260,7 @@ test('a new user can create a section and then organize a category inside it', a
 
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill('Groceries')
-    await page.getByLabel('Icon').fill('shopping-cart')
+    await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
 
@@ -272,7 +279,7 @@ test('category layout and dialogs adapt across responsive viewports', async ({ p
     const section = {
         id: 'section-responsive',
         name: sectionName,
-        color: '#22c55e',
+        color: 'success',
         isArchived: false,
         categories: [
             {

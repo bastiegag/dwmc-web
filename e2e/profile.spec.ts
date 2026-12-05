@@ -3,7 +3,7 @@ import { LoginPage } from './pages/login.page.js'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 
 test.describe('Profile', () => {
-    test('opens from Tools and persists an edited display name', async ({ page }) => {
+    test('opens from the hamburger menu and persists an edited display name', async ({ page }) => {
         let displayName = 'Ada'
 
         await mockAuthenticatedSession(page)
@@ -35,7 +35,7 @@ test.describe('Profile', () => {
         const loginPage = new LoginPage(page)
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
-        await page.getByRole('link', { name: 'Tools' }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
         await page.getByRole('link', { name: /Profile/ }).click()
 
         await expect(page).toHaveURL(/\/tools\/profile/)

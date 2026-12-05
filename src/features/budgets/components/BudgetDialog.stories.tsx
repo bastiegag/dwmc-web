@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { BudgetDialog } from './BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import type { SectionWithCategories } from '@/features/categories/types'
@@ -9,7 +9,7 @@ const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#7cb2ac',
+        color: 'secondary',
         isArchived: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
@@ -49,7 +49,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Controlled create/edit dialog. Failed saves remain open, while pending saves prevent duplicate submissions and dismissal.',
+                    'Responsive budget form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Failed saves remain open; pending saves prevent dismissal.',
             },
         },
     },
@@ -58,10 +58,19 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Create: Story = { args: {} }
+export const Create: Story = {
+    args: {},
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 
 export const Edit: Story = {
     args: { mode: 'edit', initialValues: editValues },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const MobileEdit: Story = {
+    args: { mode: 'edit', initialValues: editValues },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
 export const Controlled: Story = {
@@ -86,8 +95,26 @@ export const Controlled: Story = {
     },
 }
 
-export const Pending: Story = { args: { isPending: true } }
+export const Pending: Story = {
+    args: { isPending: true },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.keyboard('{Escape}')
+        await expect(canvas.getByRole('dialog', { name: 'New Budget' })).toBeVisible()
+        await expect(canvas.getByRole('button', { name: 'Close budget dialog' })).toBeDisabled()
+    },
+}
 
 export const Error: Story = {
     args: { errorMessage: 'A budget already exists for this category and month.' },
+}
+
+export const ValidationErrors: Story = {
+    args: {},
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Create budget' }))
+        await canvas.findAllByRole('alert')
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
+import { expect, fn } from 'storybook/test'
 import { CategoryItem } from './CategoryItem'
 import type { Category } from '@/features/categories/types'
+import { ThemeProvider } from '@/shared/theme'
 
 const category: Category = {
     id: 'category-groceries',
@@ -17,7 +18,7 @@ const meta = {
     title: 'Design System/Product/Categories/Category Item',
     component: CategoryItem,
     tags: ['autodocs'],
-    args: { category, onEdit: fn(), onArchive: fn() },
+    args: { category, sectionColor: 'success', onEdit: fn(), onArchive: fn() },
 } satisfies Meta<typeof CategoryItem>
 
 export default meta
@@ -34,8 +35,8 @@ export const LongName: Story = {
     },
 }
 
-export const UnknownIcon: Story = {
-    args: { category: { ...category, icon: 'unknown-category-icon' } },
+export const HomeIcon: Story = {
+    args: { category: { ...category, icon: 'house' } },
 }
 
 export const Archived: Story = {
@@ -43,3 +44,29 @@ export const Archived: Story = {
 }
 
 export const Actions: Story = { args: { onEdit: fn(), onArchive: fn() } }
+
+export const Mobile: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Desktop: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    render: (args) => (
+        <ThemeProvider defaultTheme="dark">
+            <CategoryItem {...args} />
+        </ThemeProvider>
+    ),
+}
+
+export const KeyboardEdit: Story = {
+    args: { onEdit: fn() },
+    play: async ({ canvas, userEvent, args }) => {
+        const row = canvas.getByRole('button', { name: 'Edit category Groceries' })
+        row.focus()
+        await userEvent.keyboard('{Enter}')
+        await expect(args.onEdit).toHaveBeenCalledWith(category)
+    },
+}

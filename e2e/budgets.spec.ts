@@ -1,5 +1,11 @@
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test, type Route } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import {
+    chooseIconOption,
+    chooseOption,
+    selectDate,
+    waitForDrawerAnimation,
+} from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 type Category = {
@@ -88,7 +94,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
     const section: Section = {
         id: 'section-food',
         name: 'Food',
-        color: '#22c55e',
+        color: 'success',
         isArchived: false,
         categories: [],
         createdAt: timestamp,
@@ -154,7 +160,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
                 startingBalance: 1000,
                 currentBalance: 1000,
                 goal: null,
-                color: '#3b82f6',
+                color: 'primary',
                 icon: 'wallet',
                 isArchived: false,
                 createdAt: timestamp,
@@ -307,11 +313,6 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
     await page.waitForURL(/\/dashboard/)
 }
 
-const chooseOption = async (page: Page, label: string, option: string) => {
-    await page.getByRole('combobox', { name: label }).click()
-    await page.getByRole('option', { name: option }).click()
-}
-
 const budgetCard = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
     page.locator('div.rounded-xl').filter({ hasText: 'Groceries' }).last()
 
@@ -338,7 +339,6 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('heading', { name: 'Categories' }).waitFor()
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill('Groceries')
-    await page.getByLabel('Icon').fill('shopping-cart')
     await chooseOption(page, 'Section', 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
     await expect(page.getByText('Groceries')).toBeVisible()
@@ -352,12 +352,12 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('button', { name: 'Create budget' }).click()
     await expectBudgetValues(page, 0, 100)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await page.getByRole('heading', { name: 'Transactions', exact: true }).waitFor()
     await page.getByTestId('primary-action-button').click()
     const firstTransactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
     await firstTransactionDialog.getByLabel('Amount').fill('25')
-    await firstTransactionDialog.getByLabel('Date').fill('2026-06-15')
+    await selectDate(page, firstTransactionDialog, '2026-06-15')
     await chooseOption(page, 'Account', 'Checking')
     await chooseOption(page, 'Category (optional)', 'Groceries')
     await firstTransactionDialog.getByLabel('Merchant (optional)').fill('June groceries')
@@ -367,26 +367,23 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 25, 75)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await expect(page.getByText('June groceries')).toBeVisible()
-    await page
-        .getByText('June groceries')
-        .locator('xpath=ancestor::div[contains(@class,"rounded")]')
-        .getByRole('button', { name: 'Edit' })
-        .click()
+    const juneTransaction = page.getByText('June groceries').locator('xpath=ancestor::li[1]')
+    await juneTransaction.getByRole('button', { name: /June groceries/ }).click()
     const editDialog = page.getByRole('dialog', { name: 'Edit transaction' })
-    await editDialog.getByLabel('Date').fill('2026-07-01')
+    await selectDate(page, editDialog, '2026-07-01')
     await editDialog.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByText('June groceries')).not.toBeVisible()
 
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
 
-    await page.goto('/transactions?month=2026-06')
+    await page.goto('/transactions/list?month=2026-06')
     await page.getByTestId('primary-action-button').click()
     const secondTransactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
     await secondTransactionDialog.getByLabel('Amount').fill('10')
-    await secondTransactionDialog.getByLabel('Date').fill('2026-06-20')
+    await selectDate(page, secondTransactionDialog, '2026-06-20')
     await chooseOption(page, 'Account', 'Checking')
     await chooseOption(page, 'Category (optional)', 'Groceries')
     await secondTransactionDialog.getByLabel('Merchant (optional)').fill('Archived groceries')
@@ -396,11 +393,14 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 10, 90)
 
-    await page.goto('/transactions?month=2026-06')
-    await page
+    await page.goto('/transactions/list?month=2026-06')
+    const archivedTransaction = page
         .getByText('Archived groceries')
-        .locator('xpath=ancestor::div[contains(@class,"rounded")]')
-        .getByRole('button', { name: /Archive transaction/ })
+        .locator('xpath=ancestor::li[1]')
+    await archivedTransaction.getByRole('button', { name: /Archived groceries/ }).click()
+    await page
+        .getByRole('dialog', { name: 'Edit transaction' })
+        .getByRole('button', { name: 'Archive transaction' })
         .click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
     await expect(page.getByText('Archived groceries')).not.toBeVisible()
@@ -435,7 +435,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await page.getByRole('heading', { name: 'Categories' }).waitFor()
     await page.getByTestId('primary-action-button').click()
     await page.getByLabel('Category name').fill(categoryName)
-    await page.getByLabel('Icon').fill('tag')
+    await chooseIconOption(page, 'Icon', 'Shopping bag')
     await chooseOption(page, 'Section', 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
     await expect(page.getByText(categoryName)).toBeVisible()
@@ -447,6 +447,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
 
     const createDialog = page.getByRole('dialog', { name: 'New Budget' })
     await expect(createDialog).toBeVisible()
+    await waitForDrawerAnimation(createDialog)
     await chooseOption(page, 'Category', categoryName)
     await page.locator('#budget-month').fill('2026-06')
     await page.locator('#budget-amount').fill(String(amount))
@@ -511,6 +512,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
 
     const editDialog = page.getByRole('dialog', { name: 'Edit budget' })
     await expect(editDialog).toBeVisible()
+    await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
     await expect(editDialog.getByLabel('Month')).toBeVisible()
 
