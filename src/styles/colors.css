@@ -208,12 +208,12 @@
     --semantic-info-border: var(--color-blue-700);
 
     --muted: var(--color-neutral-100);
-    --muted-foreground: var(--color-neutral-400);
+    --muted-foreground: var(--color-neutral-600);
     --muted-border: var(--color-neutral-200);
     --accent: var(--color-neutral-100);
     --accent-foreground: var(--color-neutral-900);
-    --link: var(--primary);
-    --link-hover: var(--primary-border);
+    --link: var(--color-lavender-700);
+    --link-hover: var(--color-lavender-500);
 
     --card: var(--color-white);
     --card-foreground: var(--color-neutral-900);
@@ -280,8 +280,8 @@
     --muted-border: var(--color-neutral-200);
     --accent: var(--color-neutral-800);
     --accent-foreground: var(--color-neutral-50);
-    --link: var(--color-lavender-300);
-    --link-hover: var(--color-lavender-200);
+    --link: var(--color-lavender-400);
+    --link-hover: var(--color-lavender-500);
 
     --card: var(--color-neutral-950);
     --card-foreground: var(--color-neutral-50);

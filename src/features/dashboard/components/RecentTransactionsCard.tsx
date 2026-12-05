@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import { Card, AppLink } from '@/components/ui'
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
 import { TransactionRow } from '@/features/transactions/components/TransactionRow'
@@ -31,7 +30,7 @@ type RecentTransactionItemProps = {
     onEdit: (transactionId: string) => void
 }
 
-const RecentTransactionItem = memo(function RecentTransactionItem({
+const RecentTransactionItem = function RecentTransactionItem({
     transaction,
     sectionColorsById,
     onEdit,
@@ -64,7 +63,7 @@ const RecentTransactionItem = memo(function RecentTransactionItem({
             />
         </li>
     )
-})
+}
 
 export const RecentTransactionsCard = ({
     transactions,

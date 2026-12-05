@@ -28,20 +28,6 @@ export const PeriodNavigator = ({
         <span role="status">{subtitle}</span>
     ) : null
 
-    const periodContent = (
-        <>
-            <span className="block max-w-full truncate text-sm font-medium leading-5 sm:text-base">
-                {label}
-            </span>
-            <span
-                className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
-                aria-live="polite"
-            >
-                {subtitleContent}
-            </span>
-        </>
-    )
-
     return (
         <div className="flex w-full items-center justify-between gap-2 rounded-full bg-card p-1 shadow-lg">
             <Button
@@ -57,14 +43,24 @@ export const PeriodNavigator = ({
 
             <div className="min-w-0 flex-1 text-center">
                 {onPeriodClick ? (
-                    <Button
-                        variant="link"
-                        className="h-auto min-h-10 max-w-full flex-col gap-0 rounded-full px-2 py-1 text-foreground no-underline hover:bg-foreground/5 active:bg-foreground/10 whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                        aria-label={`Choose period: ${label}`}
-                        onClick={onPeriodClick}
-                    >
-                        {periodContent}
-                    </Button>
+                    <div className="flex min-h-10 flex-col items-center justify-center">
+                        <Button
+                            variant="link"
+                            className="h-auto max-w-full rounded-full px-2 py-1 text-foreground no-underline hover:bg-foreground/5 active:bg-foreground/10 whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            aria-label={`Choose period: ${label}`}
+                            onClick={onPeriodClick}
+                        >
+                            <span className="block max-w-full truncate text-sm font-medium leading-5 sm:text-base">
+                                {label}
+                            </span>
+                        </Button>
+                        <span
+                            className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
+                            aria-live="polite"
+                        >
+                            {subtitleContent}
+                        </span>
+                    </div>
                 ) : (
                     <div className="flex min-h-10 min-w-0 flex-col justify-center">
                         <span

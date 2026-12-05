@@ -48,12 +48,12 @@ export const TransactionList = ({
                     return (
                         <li key={group.dateKey}>
                             <section aria-labelledby={headingId} className="space-y-2">
-                                <h3
+                                <h2
                                     id={headingId}
                                     className="text-sm font-semibold text-foreground"
                                 >
                                     {group.label}
-                                </h3>
+                                </h2>
                                 <ul
                                     aria-label={`Transactions on ${group.label}`}
                                     className="divide-y divide-border/60"

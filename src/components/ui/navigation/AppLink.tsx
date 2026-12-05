@@ -13,7 +13,7 @@ export const AppLink = ({ className, ...props }: AppLinkProps) => (
 
             // Interaction
             'cursor-pointer transition-colors',
-            'hover:text-link-hover',
+            'hover:text-link-hover hover:no-underline',
 
             // Motion
             'motion-reduce:transition-none',
