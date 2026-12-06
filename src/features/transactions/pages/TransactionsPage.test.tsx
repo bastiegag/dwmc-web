@@ -81,10 +81,11 @@ describe('TransactionsPage', () => {
         expect(screen.getByLabelText(/Date/)).toHaveTextContent(visibleDate)
     })
 
-    it('shows an initial loading status before transactions are available', () => {
+    it('shows an initial loading status before transactions are available', async () => {
         renderTransactionsPage()
 
         expect(screen.getByText('Loading transactions')).toBeInTheDocument()
+        expect(await screen.findByText('No transactions found')).toBeInTheDocument()
     })
 
     it('retries a failed transactions request', async () => {

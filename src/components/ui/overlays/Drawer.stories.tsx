@@ -200,17 +200,17 @@ export const ShortContent: Story = {
 
 export const LongScrollableContent: Story = {
     render: () => <DrawerExample longContent />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 }
 
 export const NearlyFullScreen: Story = {
     render: () => <DrawerExample fullScreen longContent title="Select a category" />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 }
 
 export const PersistentFooter: Story = {
     render: () => <DrawerExample longContent title="Actions remain visible" />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 }
 
 export const FormControls: Story = {
@@ -219,7 +219,7 @@ export const FormControls: Story = {
 
 export const SwipeFollowsFinger: Story = {
     render: () => <DrawerExample title="Swipe panel" />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
@@ -258,7 +258,7 @@ export const SwipeFollowsFinger: Story = {
 
 export const BelowThresholdReturnsToRest: Story = {
     render: () => <DrawerExample title="Short swipe" />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
@@ -294,7 +294,7 @@ export const BelowThresholdReturnsToRest: Story = {
 
 export const DismissalPrevented: Story = {
     render: () => <DrawerExample title="Protected form" preventClose />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
@@ -329,7 +329,7 @@ export const DismissalPrevented: Story = {
 
 export const NestedDrawers: Story = {
     render: () => <NestedDrawerExample />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
         const parentField = canvas.getByRole('textbox', { name: 'Note' })
@@ -417,12 +417,12 @@ export const KeyboardInteraction: Story = {
 
 export const DesktopPresentation: Story = {
     render: () => <DrawerExample title="Centered desktop presentation" />,
-    parameters: { viewport: { defaultViewport: 'desktop' } },
+    globals: { viewport: { value: 'desktop', isRotated: false } },
 }
 
 export const MobileViewport: Story = {
     render: () => <DrawerExample />,
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 }
 
 export const DarkTheme: Story = {

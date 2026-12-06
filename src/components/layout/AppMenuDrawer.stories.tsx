@@ -96,8 +96,9 @@ export const KeyboardNavigation: Story = {
         const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog', {
             name: 'Menu',
         })
-        await userEvent.keyboard('{Tab}')
-        expect(dialog.contains(document.activeElement)).toBe(true)
+        await within(dialog).getByRole('button', { name: 'Close menu' }).focus()
+        await userEvent.tab()
+        expect(dialog.contains(canvasElement.ownerDocument.activeElement)).toBe(true)
     },
 }
 

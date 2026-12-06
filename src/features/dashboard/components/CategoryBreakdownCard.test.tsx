@@ -48,7 +48,10 @@ describe('CategoryBreakdownCard', () => {
         const progress = screen.getByRole('progressbar', { name: 'Groceries share of expenses' })
         expect(progress).toHaveAttribute('aria-valuenow', '37.5')
         expect(progress).toHaveAttribute('aria-valuetext', '37.5% of monthly expenses')
-        expect(progress).toHaveStyle({ '--progress-color': 'var(--secondary)' })
+        expect(progress).toHaveAttribute(
+            'style',
+            expect.stringContaining('--progress-color: var(--secondary)'),
+        )
     })
 
     it('clamps only the visual ring and uses neutral styling for invalid icon or color data', () => {
@@ -64,7 +67,10 @@ describe('CategoryBreakdownCard', () => {
         const progress = screen.getByRole('progressbar', { name: 'Groceries share of expenses' })
         expect(progress).toHaveAttribute('aria-valuenow', '100')
         expect(progress).toHaveAttribute('aria-valuetext', '140% of monthly expenses')
-        expect(progress).toHaveStyle({ '--progress-color': 'var(--muted-foreground)' })
+        expect(progress).toHaveAttribute(
+            'style',
+            expect.stringContaining('--progress-color: var(--muted-foreground)'),
+        )
         expect(progress.querySelector('svg')).toHaveClass('lucide-wallet')
     })
 
