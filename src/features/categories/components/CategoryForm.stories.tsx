@@ -35,6 +35,7 @@ export const Edit: Story = {
             sectionId: 'section-needs',
         },
         submitLabel: 'Save changes',
+        onArchive: fn(),
     },
 }
 
@@ -45,6 +46,14 @@ export const ValidationErrors: Story = {
 }
 
 export const Pending: Story = { args: { isPending: true } }
+
+export const Archiving: Story = {
+    args: {
+        ...Edit.args,
+        isArchivePending: true,
+        onArchive: fn(),
+    },
+}
 
 export const ServerError: Story = {
     args: { errorMessage: 'The category could not be saved. Please try again.' },

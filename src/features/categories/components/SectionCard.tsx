@@ -1,37 +1,16 @@
-import { useState } from 'react'
-import { Archive, MoreVertical, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import type { SectionWithCategories } from '@/features/categories/types'
-import {
-    Badge,
-    Card,
-    ConfirmDialog,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui'
+import { Badge, Button, Card } from '@/components/ui'
 import { CategoryList } from './CategoryList'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
 type SectionCardProps = {
     section: SectionWithCategories
     onEditSection: (section: SectionWithCategories) => void
-    onArchiveSection: (section: SectionWithCategories) => Promise<void> | void
     onEditCategory: (category: SectionWithCategories['categories'][number]) => void
-    onArchiveCategory: (
-        category: SectionWithCategories['categories'][number],
-    ) => Promise<void> | void
 }
 
-export const SectionCard = ({
-    section,
-    onEditSection,
-    onArchiveSection,
-    onEditCategory,
-    onArchiveCategory,
-}: SectionCardProps) => {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+export const SectionCard = ({ section, onEditSection, onEditCategory }: SectionCardProps) => {
     const colorClassName = isSemanticColor(section.color)
         ? getSemanticColorClassName(section.color)
         : undefined
@@ -62,58 +41,23 @@ export const SectionCard = ({
                         </div>
                     </div>
 
-                    <DropdownMenu>
-                        <DropdownMenuTrigger
-                            aria-label={`More actions for section ${section.name}`}
-                            className="inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent active:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
-                        >
-                            <MoreVertical aria-hidden="true" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent positionerProps={{ align: 'end' }}>
-                            <DropdownMenuItem onClick={() => onEditSection(section)}>
-                                <Pencil aria-hidden="true" />
-                                Edit section
-                            </DropdownMenuItem>
-                            {!section.isArchived ? (
-                                <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                        onClick={() => setIsConfirmOpen(true)}
-                                        className="text-destructive focus:text-destructive"
-                                    >
-                                        <Archive aria-hidden="true" />
-                                        Archive section
-                                    </DropdownMenuItem>
-                                </>
-                            ) : null}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button
+                        type="button"
+                        variant="link"
+                        icon
+                        className="min-h-11 min-w-11 shrink-0"
+                        aria-label={`Edit section ${section.name}`}
+                        onClick={() => onEditSection(section)}
+                    >
+                        <Pencil aria-hidden="true" />
+                    </Button>
                 </header>
                 <CategoryList
                     categories={section.categories}
                     sectionColor={section.color}
                     onEditCategory={onEditCategory}
-                    onArchiveCategory={onArchiveCategory}
                 />
             </section>
-
-            <ConfirmDialog
-                open={isConfirmOpen}
-                onOpenChange={setIsConfirmOpen}
-                title="Archive section?"
-                description={
-                    <>
-                        This will archive <strong>{section.name}</strong> and all categories in it.
-                        Existing transactions and budgets will remain associated with those
-                        categories.
-                    </>
-                }
-                confirmLabel="Archive"
-                pendingLabel="Archiving..."
-                errorFallback="Unable to archive section. Please try again."
-                variant="destructive"
-                onConfirm={() => onArchiveSection(section)}
-            />
         </Card>
     )
 }

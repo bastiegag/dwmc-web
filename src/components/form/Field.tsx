@@ -7,6 +7,12 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
     disabled?: boolean
 }
 
+const fieldLabelClassName = [
+    'block text-sm font-medium leading-normal',
+    'group-data-[disabled=true]/field:cursor-not-allowed',
+    'group-data-[disabled=true]/field:opacity-50',
+]
+
 export const Field = forwardRef<HTMLDivElement, FieldProps>(
     ({ className, invalid, disabled, ...props }, ref) => (
         <div
@@ -26,12 +32,7 @@ export const FieldLabel = forwardRef<HTMLLabelElement, LabelHTMLAttributes<HTMLL
         <label
             ref={ref}
             htmlFor={props.htmlFor}
-            className={cn(
-                'block text-sm font-medium leading-normal',
-                'group-data-[disabled=true]/field:cursor-not-allowed',
-                'group-data-[disabled=true]/field:opacity-50',
-                className,
-            )}
+            className={cn(fieldLabelClassName, className)}
             {...props}
         />
     ),
@@ -82,11 +83,20 @@ export const Fieldset = forwardRef<
 
 Fieldset.displayName = 'Fieldset'
 
-export const FieldLegend = forwardRef<HTMLLegendElement, HTMLAttributes<HTMLLegendElement>>(
-    ({ className, ...props }, ref) => (
+export interface FieldLegendProps extends HTMLAttributes<HTMLLegendElement> {
+    variant?: 'default' | 'label'
+}
+
+export const FieldLegend = forwardRef<HTMLLegendElement, FieldLegendProps>(
+    ({ className, variant = 'default', ...props }, ref) => (
         <legend
             ref={ref}
-            className={cn('text-base font-semibold leading-normal', className)}
+            className={cn(
+                variant === 'label'
+                    ? fieldLabelClassName
+                    : 'text-base font-semibold leading-normal',
+                className,
+            )}
             {...props}
         />
     ),

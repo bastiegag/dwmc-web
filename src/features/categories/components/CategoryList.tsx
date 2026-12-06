@@ -6,15 +6,9 @@ type CategoryListProps = {
     categories: Category[]
     sectionColor: SemanticColor
     onEditCategory: (category: Category) => void
-    onArchiveCategory: (category: Category) => Promise<void> | void
 }
 
-export const CategoryList = ({
-    categories,
-    sectionColor,
-    onEditCategory,
-    onArchiveCategory,
-}: CategoryListProps) => {
+export const CategoryList = ({ categories, sectionColor, onEditCategory }: CategoryListProps) => {
     if (categories.length === 0) {
         return (
             <p className="py-3 text-sm text-muted-foreground">No categories in this section yet.</p>
@@ -29,7 +23,6 @@ export const CategoryList = ({
                     category={category}
                     sectionColor={sectionColor}
                     onEdit={onEditCategory}
-                    onArchive={onArchiveCategory}
                 />
             ))}
         </ul>

@@ -21,6 +21,9 @@ describe('IconPickerField', () => {
         )
 
         const group = screen.getByRole('radiogroup', { name: 'Account icon' })
+        expect(screen.getByText('Account icon').tagName).toBe('LEGEND')
+        expect(screen.getByText('Account icon')).toHaveClass('text-sm', 'font-medium')
+        expect(group.parentElement).toHaveClass('space-y-1.5')
         expect(group).toHaveAttribute('aria-required', 'true')
         expect(group).toHaveAttribute('aria-invalid', 'true')
         expect(group).toHaveAttribute(

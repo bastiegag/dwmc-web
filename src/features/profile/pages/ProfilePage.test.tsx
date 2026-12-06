@@ -51,6 +51,10 @@ describe('ProfilePage', () => {
         expect(screen.getByText('Email address')).toBeVisible()
         expect(screen.getByText('ada@example.com')).toBeVisible()
         expect(screen.getByText('Read-only')).toBeVisible()
+        expect(screen.getByRole('heading', { name: 'Personal information' })).toBeVisible()
+        expect(
+            screen.getByRole('heading', { name: 'Personal information' }).closest('.rounded-xl'),
+        ).not.toBeNull()
 
         let shouldFailRefresh = true
         server.use(

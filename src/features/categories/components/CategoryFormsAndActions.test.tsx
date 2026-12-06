@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { render, screen, waitFor } from '@/test/utils/render'
 import { CategoryForm, SectionForm } from '@/features/categories/components'
-import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
 import type { SectionWithCategories } from '@/features/categories/types'
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 
@@ -232,15 +231,39 @@ describe('categories forms and actions', () => {
         )
     })
 
-    it('archive actions show confirmation dialog', async () => {
+    it('renders archive actions without submitting or validating forms', async () => {
         const user = userEvent.setup()
+        const onArchiveCategory = vi.fn()
+        const onArchiveSection = vi.fn()
 
-        render(<CategoriesPage />)
+        render(
+            <>
+                <SectionForm
+                    initialValues={{ name: 'Food', color: 'success' }}
+                    submitLabel="Save changes"
+                    onSubmit={vi.fn()}
+                    onArchive={onArchiveSection}
+                />
+                <CategoryForm
+                    sections={sectionsData}
+                    initialValues={{
+                        name: 'Groceries',
+                        icon: 'shopping-cart',
+                        sectionId: 'section-1',
+                    }}
+                    submitLabel="Save changes"
+                    onSubmit={vi.fn()}
+                    onArchive={onArchiveCategory}
+                />
+            </>,
+        )
 
-        await user.click(screen.getByRole('button', { name: 'More actions for section Food' }))
-        await user.click(await screen.findByRole('menuitem', { name: 'Archive section' }))
+        await user.click(screen.getByRole('button', { name: 'Archive section' }))
+        await user.click(screen.getByRole('button', { name: 'Archive category' }))
 
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(screen.getByText(/archive section\?/i)).toBeInTheDocument()
+        expect(onArchiveSection).toHaveBeenCalledTimes(1)
+        expect(onArchiveCategory).toHaveBeenCalledTimes(1)
+        expect(screen.queryByText(/section name is required/i)).not.toBeInTheDocument()
+        expect(screen.queryByText(/category name is required/i)).not.toBeInTheDocument()
     })
 })

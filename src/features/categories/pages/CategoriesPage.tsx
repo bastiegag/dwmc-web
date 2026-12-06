@@ -144,11 +144,17 @@ export const CategoriesPage = () => {
         }
     }
 
-    const handleArchiveSection = async (section: SectionWithCategories) =>
-        deleteSectionMutation.mutateAsync(section.id)
+    const handleArchiveSection = async () => {
+        if (!activeSection) throw new Error('No section selected for archiving.')
+        await deleteSectionMutation.mutateAsync(activeSection.id)
+        closeSectionDialog()
+    }
 
-    const handleArchiveCategory = async (category: Category) =>
-        deleteCategoryMutation.mutateAsync(category.id)
+    const handleArchiveCategory = async () => {
+        if (!activeCategory) throw new Error('No category selected for archiving.')
+        await deleteCategoryMutation.mutateAsync(activeCategory.id)
+        closeCategoryDialog()
+    }
 
     return (
         <section className="space-y-6" aria-labelledby="categories-heading">
@@ -208,13 +214,11 @@ export const CategoriesPage = () => {
                             setSectionFormError(null)
                             setSectionDialogOpen(true)
                         }}
-                        onArchiveSection={handleArchiveSection}
                         onEditCategory={(category) => {
                             setActiveCategory(category)
                             setCategoryFormError(null)
                             setCategoryDialogOpen(true)
                         }}
-                        onArchiveCategory={handleArchiveCategory}
                     />
                 </div>
             ) : null}
@@ -222,7 +226,9 @@ export const CategoriesPage = () => {
                 open={isSectionDialogOpen}
                 mode={activeSection ? 'edit' : 'create'}
                 initialValues={sectionInitialValues}
+                archiveEntity={activeSection ?? undefined}
                 isPending={createSectionMutation.isPending || updateSectionMutation.isPending}
+                isArchivePending={deleteSectionMutation.isPending}
                 errorMessage={sectionFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -230,6 +236,7 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleSectionSubmit}
+                onArchive={handleArchiveSection}
             />
 
             <CategoryDialog
@@ -237,7 +244,9 @@ export const CategoriesPage = () => {
                 mode={activeCategory ? 'edit' : 'create'}
                 sections={sections}
                 initialValues={categoryInitialValues}
+                archiveEntity={activeCategory ?? undefined}
                 isPending={createCategoryMutation.isPending || updateCategoryMutation.isPending}
+                isArchivePending={deleteCategoryMutation.isPending}
                 errorMessage={categoryFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -245,6 +254,7 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleCategorySubmit}
+                onArchive={handleArchiveCategory}
             />
         </section>
     )

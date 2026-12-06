@@ -64,10 +64,12 @@ export const ProfilePage = () => {
                             </dl>
                         </section>
                     </Card>
-                    <ProfileForm
-                        key={`${profile.data.authUserId}:${profile.data.id}`}
-                        profile={profile.data}
-                    />
+                    <Card>
+                        <ProfileForm
+                            key={`${profile.data.authUserId}:${profile.data.id}`}
+                            profile={profile.data}
+                        />
+                    </Card>
                 </div>
             ) : null}
         </section>

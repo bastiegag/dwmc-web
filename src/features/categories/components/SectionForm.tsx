@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { Archive } from 'lucide-react'
 import { ColorPickerField, FormError, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { sectionFormSchema, type SectionFormValues } from '@/features/categories/schemas'
@@ -9,8 +10,10 @@ type SectionFormProps = {
     initialValues?: SectionFormValues
     submitLabel: string
     isPending?: boolean
+    isArchivePending?: boolean
     errorMessage?: string | null
     onSubmit: (values: SectionFormValues) => Promise<void> | void
+    onArchive?: () => Promise<void> | void
 }
 
 const defaultValues: SectionFormValues = {
@@ -22,8 +25,10 @@ export const SectionForm = ({
     initialValues,
     submitLabel,
     isPending = false,
+    isArchivePending = false,
     errorMessage,
     onSubmit,
+    onArchive,
 }: SectionFormProps) => {
     const {
         register,
@@ -41,7 +46,7 @@ export const SectionForm = ({
         reset(initialValues ?? defaultValues)
     }, [initialValues, reset])
 
-    const isBusy = isPending || isSubmitting
+    const isBusy = isPending || isSubmitting || isArchivePending
 
     return (
         <form
@@ -86,6 +91,20 @@ export const SectionForm = ({
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
                     <FormError message={errorMessage} />
+                    {onArchive ? (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            color="destructive"
+                            className="w-full"
+                            isLoading={isArchivePending}
+                            loadingText="Archiving..."
+                            onClick={onArchive}
+                        >
+                            <Archive aria-hidden="true" />
+                            Archive section
+                        </Button>
+                    ) : null}
                     <Button
                         type="submit"
                         className="w-full"

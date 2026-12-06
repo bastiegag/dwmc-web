@@ -1,15 +1,6 @@
-import { useState } from 'react'
-import { Archive, ChevronRight, MoreVertical, Pencil, Tag } from 'lucide-react'
+import { ChevronRight, Tag } from 'lucide-react'
 import type { Category } from '@/features/categories/types'
-import {
-    Badge,
-    ConfirmDialog,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui'
+import { Badge } from '@/components/ui'
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import {
     getSemanticColorClassName,
@@ -21,11 +12,9 @@ type CategoryItemProps = {
     category: Category
     sectionColor: SemanticColor
     onEdit: (category: Category) => void
-    onArchive: (category: Category) => Promise<void> | void
 }
 
-export const CategoryItem = ({ category, sectionColor, onEdit, onArchive }: CategoryItemProps) => {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+export const CategoryItem = ({ category, sectionColor, onEdit }: CategoryItemProps) => {
     const Icon = getFinanceIconOption(category.icon)?.Component ?? Tag
     const colorClassName = isSemanticColor(sectionColor)
         ? getSemanticColorClassName(sectionColor)
@@ -59,50 +48,6 @@ export const CategoryItem = ({ category, sectionColor, onEdit, onArchive }: Cate
                     aria-hidden="true"
                 />
             </button>
-
-            <DropdownMenu>
-                <DropdownMenuTrigger
-                    aria-label={`More actions for category ${category.name}`}
-                    className="inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent active:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
-                >
-                    <MoreVertical aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent positionerProps={{ align: 'end' }}>
-                    <DropdownMenuItem onClick={() => onEdit(category)}>
-                        <Pencil aria-hidden="true" />
-                        Edit category
-                    </DropdownMenuItem>
-                    {!category.isArchived ? (
-                        <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                                onClick={() => setIsConfirmOpen(true)}
-                                className="text-destructive focus:text-destructive"
-                            >
-                                <Archive aria-hidden="true" />
-                                Archive category
-                            </DropdownMenuItem>
-                        </>
-                    ) : null}
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <ConfirmDialog
-                open={isConfirmOpen}
-                onOpenChange={setIsConfirmOpen}
-                title="Archive category?"
-                description={
-                    <>
-                        This will archive <strong>{category.name}</strong>. Existing transactions
-                        and budgets will remain associated with it.
-                    </>
-                }
-                confirmLabel="Archive"
-                pendingLabel="Archiving..."
-                errorFallback="Unable to archive category. Please try again."
-                variant="destructive"
-                onConfirm={() => onArchive(category)}
-            />
         </li>
     )
 }

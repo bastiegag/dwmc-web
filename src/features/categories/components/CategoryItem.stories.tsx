@@ -18,7 +18,7 @@ const meta = {
     title: 'Design System/Product/Categories/Category Item',
     component: CategoryItem,
     tags: ['autodocs'],
-    args: { category, sectionColor: 'success', onEdit: fn(), onArchive: fn() },
+    args: { category, sectionColor: 'success', onEdit: fn() },
 } satisfies Meta<typeof CategoryItem>
 
 export default meta
@@ -43,7 +43,7 @@ export const Archived: Story = {
     args: { category: { ...category, isArchived: true } },
 }
 
-export const Actions: Story = { args: { onEdit: fn(), onArchive: fn() } }
+export const Actions: Story = { args: { onEdit: fn() } }
 
 export const Mobile: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },

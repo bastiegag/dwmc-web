@@ -92,3 +92,18 @@ export const GroupedFieldset: Story = {
         </Fieldset>
     ),
 }
+
+export const PickerFieldset: Story = {
+    name: 'Picker fieldset',
+    render: () => (
+        <Field disabled className="w-72">
+            <Fieldset className="space-y-1.5">
+                <FieldLegend variant="label">Section color</FieldLegend>
+                <Input disabled value="Primary" readOnly />
+                <FieldDescription>
+                    Uses the same label treatment as standard fields.
+                </FieldDescription>
+            </Fieldset>
+        </Field>
+    ),
+}

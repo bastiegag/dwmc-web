@@ -29,10 +29,12 @@ describe('SettingsPage', () => {
             </ThemeProvider>,
         )
 
-        expect(screen.getByRole('radio', { name: /system/i })).toBeChecked()
-        await user.click(screen.getByRole('radio', { name: /dark/i }))
+        const themeSelect = screen.getByRole('combobox', { name: 'Theme' })
+        expect(themeSelect).toHaveTextContent('System')
+        await user.click(themeSelect)
+        await user.click(await screen.findByRole('option', { name: /dark/i }))
 
-        expect(screen.getByRole('radio', { name: /dark/i })).toBeChecked()
+        expect(themeSelect).toHaveTextContent('Dark')
         expect(localStorage.getItem('dwmc-theme')).toBe('dark')
     })
 
@@ -43,13 +45,10 @@ describe('SettingsPage', () => {
             </ThemeProvider>,
         )
 
-        expect(screen.getAllByRole('radio')).toHaveLength(3)
-        expect(screen.getByRole('radio', { name: /system/i })).toBeChecked()
-        expect(screen.getByRole('radio', { name: /light/i })).not.toBeChecked()
-        expect(screen.getByRole('radio', { name: /dark/i })).not.toBeChecked()
+        expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveTextContent('System')
     })
 
-    it('supports changing the theme with arrow keys', async () => {
+    it('supports changing the theme with keyboard navigation', async () => {
         const user = userEvent.setup()
         render(
             <ThemeProvider defaultTheme="system" storageKey="dwmc-theme">
@@ -57,11 +56,11 @@ describe('SettingsPage', () => {
             </ThemeProvider>,
         )
 
-        const systemOption = screen.getByRole('radio', { name: /system/i })
-        systemOption.focus()
-        await user.keyboard('{ArrowLeft}')
+        const themeSelect = screen.getByRole('combobox', { name: 'Theme' })
+        await user.click(themeSelect)
+        await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
 
-        expect(screen.getByRole('radio', { name: /dark/i })).toBeChecked()
+        expect(themeSelect).toHaveTextContent('Dark')
         expect(localStorage.getItem('dwmc-theme')).toBe('dark')
     })
 })

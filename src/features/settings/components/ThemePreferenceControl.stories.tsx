@@ -27,9 +27,9 @@ export const SystemPreference: Story = { render: renderThemePreference('system')
 export const KeyboardNavigation: Story = {
     render: renderThemePreference('system'),
     play: async ({ canvas, userEvent }) => {
-        const systemOption = canvas.getByRole('radio', { name: /system/i })
-        systemOption.focus()
-        await userEvent.keyboard('{ArrowLeft}')
-        await expect(canvas.getByRole('radio', { name: /dark/i })).toBeChecked()
+        const themeSelect = canvas.getByRole('combobox', { name: 'Theme' })
+        await userEvent.click(themeSelect)
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
+        await expect(themeSelect).toHaveTextContent('Dark')
     },
 }

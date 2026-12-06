@@ -76,6 +76,24 @@ describe('Field', () => {
         expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument()
     })
 
+    it('supports label styling for picker legends and disabled fields', () => {
+        render(
+            <Field disabled>
+                <Fieldset>
+                    <FieldLegend variant="label">Color</FieldLegend>
+                    <Input disabled />
+                </Fieldset>
+            </Field>,
+        )
+
+        const legend = screen.getByText('Color')
+        expect(legend).toHaveClass('text-sm', 'font-medium', 'leading-normal')
+        expect(legend).toHaveClass(
+            'group-data-[disabled=true]/field:cursor-not-allowed',
+            'group-data-[disabled=true]/field:opacity-50',
+        )
+    })
+
     it('has no detectable accessibility violations', async () => {
         const { container } = render(
             <Fieldset>

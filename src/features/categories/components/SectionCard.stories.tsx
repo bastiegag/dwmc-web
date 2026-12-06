@@ -42,9 +42,7 @@ const meta = {
     args: {
         section,
         onEditSection: fn(),
-        onArchiveSection: fn(),
         onEditCategory: fn(),
-        onArchiveCategory: fn(),
     },
 } satisfies Meta<typeof SectionCard>
 
@@ -92,9 +90,7 @@ export const Archived: Story = {
 export const Actions: Story = {
     args: {
         onEditSection: fn(),
-        onArchiveSection: fn(),
         onEditCategory: fn(),
-        onArchiveCategory: fn(),
     },
 }
 
@@ -117,11 +113,8 @@ export const DarkTheme: Story = {
 export const KeyboardSectionEdit: Story = {
     args: { onEditSection: fn() },
     play: async ({ canvas, userEvent, args }) => {
-        const actions = canvas.getByRole('button', {
-            name: 'More actions for section Needs',
-        })
-        actions.focus()
-        await userEvent.keyboard('{Enter}')
+        const editButton = canvas.getByRole('button', { name: 'Edit section Needs' })
+        editButton.focus()
         await userEvent.keyboard('{Enter}')
         await expect(args.onEditSection).toHaveBeenCalledWith(section)
     },

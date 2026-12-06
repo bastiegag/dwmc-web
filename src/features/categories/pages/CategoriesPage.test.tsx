@@ -171,10 +171,8 @@ describe('CategoriesPage', () => {
         sectionsData = [createSectionWithCategories()]
         render(<CategoriesPage />)
 
-        await user.click(
-            screen.getByRole('button', { name: 'More actions for category Groceries' }),
-        )
-        await user.click(await screen.findByRole('menuitem', { name: 'Archive category' }))
+        await user.click(screen.getByRole('button', { name: 'Edit category Groceries' }))
+        await user.click(screen.getByRole('button', { name: 'Archive category' }))
         const dialog = await screen.findByRole('alertdialog')
         await user.click(within(dialog).getByRole('button', { name: /Archive/i }))
 

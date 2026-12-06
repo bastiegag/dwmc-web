@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { Archive } from 'lucide-react'
 import { IconPickerField, FormError, SelectField, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter, SelectItem } from '@/components/ui'
 import {
@@ -15,8 +16,10 @@ type CategoryFormProps = {
     initialValues?: CategoryFormValues
     submitLabel: string
     isPending?: boolean
+    isArchivePending?: boolean
     errorMessage?: string | null
     onSubmit: (values: CategoryFormSubmitValues) => Promise<void> | void
+    onArchive?: () => Promise<void> | void
 }
 
 const defaultValues: CategoryFormValues = {
@@ -30,8 +33,10 @@ export const CategoryForm = ({
     initialValues,
     submitLabel,
     isPending = false,
+    isArchivePending = false,
     errorMessage,
     onSubmit,
+    onArchive,
 }: CategoryFormProps) => {
     const {
         register,
@@ -49,7 +54,7 @@ export const CategoryForm = ({
         reset(initialValues ?? defaultValues)
     }, [initialValues, reset])
 
-    const isBusy = isPending || isSubmitting
+    const isBusy = isPending || isSubmitting || isArchivePending
     const selectableSections = sections.filter(
         (section) => !section.isArchived || section.id === initialValues?.sectionId,
     )
@@ -151,6 +156,20 @@ export const CategoryForm = ({
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
                     <FormError message={errorMessage} />
+                    {onArchive ? (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            color="destructive"
+                            className="w-full"
+                            isLoading={isArchivePending}
+                            loadingText="Archiving..."
+                            onClick={onArchive}
+                        >
+                            <Archive aria-hidden="true" />
+                            Archive category
+                        </Button>
+                    ) : null}
                     <Button
                         type="submit"
                         className="w-full"

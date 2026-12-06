@@ -18,6 +18,7 @@ export const Edit: Story = {
     args: {
         initialValues: { name: 'Needs', color: 'secondary' },
         submitLabel: 'Save changes',
+        onArchive: fn(),
     },
 }
 
@@ -28,6 +29,14 @@ export const ValidationErrors: Story = {
 }
 
 export const Pending: Story = { args: { isPending: true } }
+
+export const Archiving: Story = {
+    args: {
+        ...Edit.args,
+        isArchivePending: true,
+        onArchive: fn(),
+    },
+}
 
 export const ServerError: Story = {
     args: { errorMessage: 'The section could not be saved. Please try again.' },

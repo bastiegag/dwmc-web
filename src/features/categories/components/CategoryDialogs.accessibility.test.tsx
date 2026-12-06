@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@/test/utils/render'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 import { CategoryDialog, SectionDialog } from '@/features/categories/components'
-import { createSectionWithCategories } from '@/test/fixtures/domain'
+import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 
 const sections = [createSectionWithCategories()]
 
@@ -124,5 +124,75 @@ describe('category dialogs accessibility', () => {
 
         expect(onOpenChange).not.toHaveBeenCalled()
         expect(screen.getByRole('dialog', { name: 'Create category' })).toBeInTheDocument()
+    })
+
+    it('keeps unsaved category values when archive confirmation is cancelled', async () => {
+        const user = userEvent.setup()
+        const category = createCategory()
+        const onArchive = vi.fn().mockResolvedValue(undefined)
+
+        render(
+            <CategoryDialog
+                open
+                mode="edit"
+                sections={sections}
+                initialValues={{
+                    name: category.name,
+                    icon: category.icon,
+                    sectionId: category.sectionId,
+                }}
+                archiveEntity={category}
+                onArchive={onArchive}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const nameInput = screen.getByLabelText(/category name/i)
+        await user.clear(nameInput)
+        await user.type(nameInput, 'Renamed locally')
+        await user.click(screen.getByRole('button', { name: 'Archive category' }))
+
+        const confirmation = await screen.findByRole('alertdialog')
+        expect(confirmation).toHaveTextContent('Existing transactions and budgets')
+        await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
+
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+        expect(nameInput).toHaveValue('Renamed locally')
+        expect(onArchive).not.toHaveBeenCalled()
+    })
+
+    it('does not expose archive for create mode or archived entities', () => {
+        const archivedCategory = createCategory({ isArchived: true })
+
+        const { rerender } = render(
+            <CategoryDialog
+                open
+                mode="create"
+                sections={sections}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+                onArchive={vi.fn()}
+            />,
+        )
+        expect(screen.queryByRole('button', { name: 'Archive category' })).not.toBeInTheDocument()
+
+        rerender(
+            <CategoryDialog
+                open
+                mode="edit"
+                sections={sections}
+                archiveEntity={archivedCategory}
+                initialValues={{
+                    name: archivedCategory.name,
+                    icon: archivedCategory.icon,
+                    sectionId: archivedCategory.sectionId,
+                }}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+                onArchive={vi.fn()}
+            />,
+        )
+        expect(screen.queryByRole('button', { name: 'Archive category' })).not.toBeInTheDocument()
     })
 })

@@ -21,6 +21,9 @@ describe('ColorPickerField', () => {
         )
 
         const group = screen.getByRole('radiogroup', { name: 'Section color' })
+        expect(screen.getByText('Section color').tagName).toBe('LEGEND')
+        expect(screen.getByText('Section color')).toHaveClass('text-sm', 'font-medium')
+        expect(group.parentElement).toHaveClass('space-y-1.5')
         expect(group).toHaveAttribute('aria-required', 'true')
         expect(group).toHaveAttribute('aria-invalid', 'true')
         expect(group).toHaveAttribute(
@@ -109,7 +112,7 @@ describe('ColorPickerField', () => {
         )
 
         const trigger = screen.getByRole('button', { name: 'Color: Primary' })
-        expect(trigger.querySelector('.rounded-xl')).toHaveClass('bg-primary')
+        expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-primary')
         await user.click(trigger)
         const dialog = await screen.findByRole('dialog', { name: 'Choose color' })
         await user.click(screen.getByRole('radio', { name: 'Warning color' }))

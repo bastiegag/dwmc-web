@@ -6,6 +6,7 @@ import type { IconPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
 import { FINANCE_ICON_REGISTRY } from '@/shared/finance-icons'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
+import { cn } from '@/lib/utils'
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
 import { SelectionFieldRow } from './SelectionFieldRow'
 
@@ -61,8 +62,8 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
 
         return (
             <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
-                <Fieldset disabled={disabled} className={className}>
-                    <FieldLegend id={`${id}-legend`}>
+                <Fieldset disabled={disabled} className={cn('space-y-1.5', className)}>
+                    <FieldLegend id={`${id}-legend`} variant="label">
                         {label}
                         {required && (
                             <span className="ml-1 text-destructive-border" aria-hidden="true">

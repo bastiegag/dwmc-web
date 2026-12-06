@@ -2,6 +2,9 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { SectionDialog } from './SectionDialog'
+import { createSectionWithCategories } from '@/test/fixtures/domain'
+
+const section = createSectionWithCategories([], { name: 'Needs', color: 'secondary' })
 
 const meta = {
     title: 'Design System/Product/Categories/Section Dialog',
@@ -32,7 +35,12 @@ export const Create: Story = {
 }
 
 export const Edit: Story = {
-    args: { mode: 'edit', initialValues: { name: 'Needs', color: 'secondary' } },
+    args: {
+        mode: 'edit',
+        initialValues: { name: 'Needs', color: 'secondary' },
+        archiveEntity: section,
+        onArchive: fn(),
+    },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
@@ -63,6 +71,14 @@ export const Pending: Story = {
         await userEvent.keyboard('{Escape}')
         await expect(canvas.getByRole('dialog', { name: 'Create section' })).toBeVisible()
         await expect(canvas.getByRole('button', { name: 'Close section dialog' })).toBeDisabled()
+    },
+}
+
+export const Archiving: Story = {
+    args: {
+        ...Edit.args,
+        isArchivePending: true,
+        onArchive: fn(),
     },
 }
 

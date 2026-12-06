@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { CategoryDialog } from './CategoryDialog'
-import type { SectionWithCategories } from '@/features/categories/types'
+import type { Category, SectionWithCategories } from '@/features/categories/types'
 
 const sections: SectionWithCategories[] = [
     {
@@ -15,6 +15,16 @@ const sections: SectionWithCategories[] = [
         categories: [],
     },
 ]
+
+const category: Category = {
+    id: 'category-groceries',
+    name: 'Groceries',
+    icon: 'shopping-cart',
+    sectionId: 'section-needs',
+    isArchived: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+}
 
 const meta = {
     title: 'Design System/Product/Categories/Category Dialog',
@@ -53,6 +63,8 @@ export const Edit: Story = {
             icon: 'shopping-cart',
             sectionId: 'section-needs',
         },
+        archiveEntity: category,
+        onArchive: fn(),
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
@@ -97,6 +109,14 @@ export const Pending: Story = {
         await userEvent.keyboard('{Escape}')
         await expect(canvas.getByRole('dialog', { name: 'Create category' })).toBeVisible()
         await expect(canvas.getByRole('button', { name: 'Close category dialog' })).toBeDisabled()
+    },
+}
+
+export const Archiving: Story = {
+    args: {
+        ...Edit.args,
+        isArchivePending: true,
+        onArchive: fn(),
     },
 }
 

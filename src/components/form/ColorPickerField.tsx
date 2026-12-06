@@ -59,8 +59,8 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
 
         return (
             <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
-                <Fieldset disabled={disabled} className={className}>
-                    <FieldLegend id={`${id}-legend`}>
+                <Fieldset disabled={disabled} className={cn('space-y-1.5', className)}>
+                    <FieldLegend id={`${id}-legend`} variant="label">
                         {label}
                         {required && (
                             <span className="ml-1 text-destructive-border" aria-hidden="true">
@@ -87,7 +87,7 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
                                         <span
                                             aria-hidden="true"
                                             className={cn(
-                                                'size-8 shrink-0 rounded-xl border border-border',
+                                                'block size-8 shrink-0 rounded-full border-0',
                                                 selectedColor?.swatchClassName ?? 'bg-muted',
                                             )}
                                         />
