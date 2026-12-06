@@ -135,9 +135,13 @@ test.describe('App Layout', () => {
         test.use({ viewport: { width: 1280, height: 720 } })
 
         test('skip link targets the focusable main content', async ({ page }) => {
+            const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+            await expect(page.getByTestId('desktop-sidebar')).toBeAttached()
+            await page.evaluate(() => {
+                ;(document.activeElement as HTMLElement | null)?.blur()
+            })
             await page.keyboard.press('Tab')
 
-            const skipLink = page.getByRole('link', { name: 'Skip to main content' })
             await expect(skipLink).toBeFocused()
             await expect(skipLink).toHaveAttribute('href', '#main-content')
             const hasVisibleFocus = await skipLink.evaluate((element) => {
