@@ -36,7 +36,7 @@ export const Zero: Story = {
 
 export const NegativeAllowed: Story = {
     args: {
-        label: 'Adjustment',
+        label: 'Amount',
         currency: 'CAD',
         locale: 'en-CA',
         allowNegative: true,

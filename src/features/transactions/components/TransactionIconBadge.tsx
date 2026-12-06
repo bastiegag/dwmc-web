@@ -1,4 +1,4 @@
-import { ArrowLeftRight, SlidersHorizontal, Wallet } from 'lucide-react'
+import { ArrowLeftRight, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
@@ -17,20 +17,13 @@ export const TransactionIconBadge = ({ type, categoryIcon, sectionColor, size = 
             ? getFinanceIconOption(categoryIcon)
             : undefined
 
-    const Icon =
-        type === 'TRANSFER'
-            ? ArrowLeftRight
-            : type === 'ADJUSTMENT'
-              ? SlidersHorizontal
-              : (categoryIconOption?.Component ?? Wallet)
+    const Icon = type === 'TRANSFER' ? ArrowLeftRight : (categoryIconOption?.Component ?? Wallet)
     const color =
         type === 'TRANSFER'
             ? 'info'
-            : type === 'ADJUSTMENT'
-              ? 'warning'
-              : categoryIconOption && isSemanticColor(sectionColor)
-                ? sectionColor
-                : null
+            : categoryIconOption && isSemanticColor(sectionColor)
+              ? sectionColor
+              : null
     const colorClassName = color ? getSemanticColorClassName(color) : undefined
 
     return (

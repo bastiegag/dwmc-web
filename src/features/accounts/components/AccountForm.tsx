@@ -162,11 +162,6 @@ export const AccountForm = ({
                     />
                 ) : null}
 
-                <p className="text-sm text-muted-foreground">
-                    Use a balance adjustment transaction later when you need to reconcile this
-                    account with reality.
-                </p>
-
                 <Controller
                     name="color"
                     control={control}

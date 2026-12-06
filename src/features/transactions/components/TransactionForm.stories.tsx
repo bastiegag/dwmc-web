@@ -97,9 +97,6 @@ export const CreateTransfer: Story = {
         }),
     },
 }
-export const CreateAdjustment: Story = {
-    args: { initialValues: values({ type: 'ADJUSTMENT', amount: -120 }) },
-}
 export const Edit: Story = {
     args: {
         initialValues: values({

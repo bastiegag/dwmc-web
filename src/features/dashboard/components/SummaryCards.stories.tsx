@@ -22,7 +22,6 @@ type Story = StoryObj<typeof meta>
 const baseTotals = {
     incomeTotal: 3200,
     expenseTotal: 1280,
-    adjustmentTotal: 0,
     transferTotal: 0,
     netTotal: 1920,
     transactionCount: 18,
@@ -35,7 +34,6 @@ export const ZeroValues: Story = {
         totals: {
             incomeTotal: 0,
             expenseTotal: 0,
-            adjustmentTotal: 0,
             transferTotal: 0,
             netTotal: 0,
             transactionCount: 0,

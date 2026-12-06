@@ -27,7 +27,6 @@ export const dashboardHandlers = [
                     totals: {
                         incomeTotal: 0,
                         expenseTotal: 0,
-                        adjustmentTotal: 0,
                         transferTotal: 0,
                         netTotal: 0,
                         transactionCount: 0,
@@ -47,7 +46,6 @@ export const dashboardHandlers = [
                 totals: {
                     incomeTotal: 5000,
                     expenseTotal: 3200,
-                    adjustmentTotal: 0,
                     transferTotal: 0,
                     netTotal: 1800,
                     transactionCount: 23,
@@ -92,7 +90,6 @@ export const dashboardHandlers = [
                         icon: createAccount().icon,
                         incomeTotal: 5000,
                         expenseTotal: 2500,
-                        adjustmentTotal: 0,
                         transferInTotal: 0,
                         transferOutTotal: 0,
                         netTotal: 2500,

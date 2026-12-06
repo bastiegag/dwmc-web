@@ -37,12 +37,12 @@ describe('TransactionIconBadge', () => {
         expect(badge.querySelector('svg')).toHaveClass('lucide-wallet')
     })
 
-    it.each([
-        ['TRANSFER', 'info', 'transfer transaction'],
-        ['ADJUSTMENT', 'warning', 'adjustment transaction'],
-    ] as const)('uses the %s semantic badge treatment', (type, color, label) => {
-        render(<TransactionIconBadge type={type} />)
+    it.each([['TRANSFER', 'info', 'transfer transaction']] as const)(
+        'uses the %s semantic badge treatment',
+        (type, color, label) => {
+            render(<TransactionIconBadge type={type} />)
 
-        expect(screen.getByRole('img', { name: label })).toHaveClass(`bg-${color}`)
-    })
+            expect(screen.getByRole('img', { name: label })).toHaveClass(`bg-${color}`)
+        },
+    )
 })

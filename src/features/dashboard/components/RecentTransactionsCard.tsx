@@ -11,12 +11,6 @@ type Props = {
 
 const getSecondaryText = (transaction: SummaryRecentTransaction): string => {
     if (transaction.type === 'TRANSFER') return 'Transfer'
-    if (transaction.type === 'ADJUSTMENT') {
-        return (
-            transaction.account?.name ??
-            (transaction.accountId ? 'Account unavailable' : 'Adjustment')
-        )
-    }
 
     const category =
         transaction.category?.name ??
@@ -38,11 +32,7 @@ const RecentTransactionItem = function RecentTransactionItem({
     const description =
         transaction.merchant ??
         transaction.note ??
-        (transaction.type === 'TRANSFER'
-            ? 'Transfer'
-            : transaction.type === 'ADJUSTMENT'
-              ? 'Adjustment'
-              : 'No description')
+        (transaction.type === 'TRANSFER' ? 'Transfer' : 'No description')
 
     return (
         <li>

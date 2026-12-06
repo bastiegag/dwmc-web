@@ -159,88 +159,6 @@ describe('TransactionForm', () => {
         )
     })
 
-    it('clears category and merchant when changing income to an adjustment', async () => {
-        const user = userEvent.setup()
-        const onSubmit = vi.fn()
-        const category = createCategory()
-
-        render(
-            <TransactionForm
-                accounts={[createAccount()]}
-                sections={[createSectionWithCategories([category])]}
-                initialValues={{
-                    type: 'INCOME',
-                    amount: 20,
-                    date: '2026-06-01',
-                    accountId: 'a1',
-                    fromAccountId: null,
-                    toAccountId: null,
-                    categoryId: category.id,
-                    merchant: 'Employer',
-                    note: null,
-                }}
-                onSubmit={onSubmit}
-            />,
-        )
-
-        await chooseOption(user, 'Type', 'Adjustment')
-        await user.click(screen.getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
-        expect(onSubmit).toHaveBeenCalledWith(
-            expect.objectContaining({
-                type: 'ADJUSTMENT',
-                accountId: 'a1',
-                categoryId: null,
-                merchant: null,
-                fromAccountId: null,
-                toAccountId: null,
-            }),
-        )
-    })
-
-    it('keeps adjustment fields valid when changing to income', async () => {
-        const user = userEvent.setup()
-        const onSubmit = vi.fn()
-        const category = createCategory()
-
-        render(
-            <TransactionForm
-                accounts={[createAccount()]}
-                sections={[createSectionWithCategories([category])]}
-                initialValues={{
-                    type: 'ADJUSTMENT',
-                    amount: 20,
-                    date: '2026-06-01',
-                    accountId: 'a1',
-                    fromAccountId: null,
-                    toAccountId: null,
-                    categoryId: null,
-                    merchant: null,
-                    note: 'Opening correction',
-                }}
-                onSubmit={onSubmit}
-            />,
-        )
-
-        await chooseOption(user, 'Type', 'Income')
-        await chooseOption(user, 'Category (optional)', category.name)
-        await user.type(screen.getByLabelText('Merchant (optional)'), 'Refund')
-        await user.click(screen.getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
-        expect(onSubmit).toHaveBeenCalledWith(
-            expect.objectContaining({
-                type: 'INCOME',
-                accountId: 'a1',
-                categoryId: category.id,
-                merchant: 'Refund',
-                fromAccountId: null,
-                toAccountId: null,
-            }),
-        )
-    })
-
     it('parses decimal currency input as a numeric transaction amount', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
@@ -296,7 +214,7 @@ describe('TransactionForm', () => {
         )
 
         const group = screen.getByRole('radiogroup', { name: 'Type' })
-        expect(within(group).getAllByRole('radio')).toHaveLength(4)
+        expect(within(group).getAllByRole('radio')).toHaveLength(3)
         expect(within(group).getByRole('radio', { name: 'Expense' })).toHaveAttribute(
             'aria-checked',
             'true',

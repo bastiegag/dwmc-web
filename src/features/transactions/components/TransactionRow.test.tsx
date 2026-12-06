@@ -52,11 +52,11 @@ describe('TransactionRow', () => {
         expect(screen.getByText('Nov 6, 2026')).toHaveAttribute('datetime', '2026-11-06')
     })
 
-    it('preserves signed adjustments and can omit the row date when grouped by date', () => {
+    it('can omit the row date when grouped by date', () => {
         render(
             <TransactionRow
-                type="ADJUSTMENT"
-                amount={-125.75}
+                type="EXPENSE"
+                amount={125.75}
                 date="2026-11-06"
                 description="Reconciliation"
                 secondaryText="Chequing"
@@ -68,10 +68,10 @@ describe('TransactionRow', () => {
             screen.getByText(
                 (_, element) =>
                     element?.children.length === 0 &&
-                    element.textContent === formatCurrency(-125.75),
+                    element.textContent === formatCurrency(125.75),
             ),
         ).toBeInTheDocument()
         expect(screen.queryByText('Nov 6, 2026')).not.toBeInTheDocument()
-        expect(screen.getByRole('img', { name: 'adjustment transaction' })).toBeInTheDocument()
+        expect(screen.getByRole('img', { name: 'expense transaction' })).toBeInTheDocument()
     })
 })

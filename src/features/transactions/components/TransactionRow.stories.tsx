@@ -67,16 +67,6 @@ export const Transfer: Story = {
     },
 }
 
-export const Adjustment: Story = {
-    args: {
-        type: 'ADJUSTMENT',
-        amount: -125.75,
-        date: '2026-11-06',
-        description: 'Reconciliation',
-        secondaryText: 'Chequing',
-    },
-}
-
 export const LongDescriptionAndLargeAmount: Story = {
     args: {
         ...Expense.args,

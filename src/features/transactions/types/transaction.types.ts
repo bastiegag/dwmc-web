@@ -1,4 +1,4 @@
-export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT'
+export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER'
 
 export type TransactionFilterValues = {
     search: string
@@ -88,13 +88,6 @@ export type CreateTransactionPayload =
           date: string
           fromAccountId: string
           toAccountId: string
-          note?: string | null
-      }
-    | {
-          type: 'ADJUSTMENT'
-          amount: number
-          date: string
-          accountId: string
           note?: string | null
       }
 

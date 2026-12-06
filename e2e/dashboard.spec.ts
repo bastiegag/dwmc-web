@@ -8,7 +8,6 @@ const dashboardSummary = {
     totals: {
         incomeTotal: 1250,
         expenseTotal: 325.5,
-        adjustmentTotal: 0,
         transferTotal: 100,
         netTotal: 924.5,
         transactionCount: 4,
@@ -143,7 +142,6 @@ test('keeps long financial labels and values within responsive dashboard layouts
                 icon: 'wallet',
                 incomeTotal: 0,
                 expenseTotal: 123456789.99,
-                adjustmentTotal: 0,
                 transferInTotal: 0,
                 transferOutTotal: 0,
                 netTotal: -123456789.99,

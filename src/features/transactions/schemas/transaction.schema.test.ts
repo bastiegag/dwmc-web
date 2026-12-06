@@ -12,16 +12,6 @@ const validExpense = {
 }
 
 describe('transactionFormSchema', () => {
-    it('allows an adjustment with a zero amount', () => {
-        const result = transactionFormSchema.safeParse({
-            ...validExpense,
-            type: 'ADJUSTMENT',
-            amount: 0,
-        })
-
-        expect(result.success).toBe(true)
-    })
-
     it('requires positive amounts for ordinary transactions', () => {
         const result = transactionFormSchema.safeParse({ ...validExpense, amount: 0 })
 
@@ -101,18 +91,14 @@ describe('transactionFormSchema', () => {
         ).toBe(false)
     })
 
-    it.each([9999999999.99, -9999999999.99])(
-        'accepts the backend monetary boundary %s',
-        (amount) => {
-            expect(
-                transactionFormSchema.safeParse({
-                    ...validExpense,
-                    type: 'ADJUSTMENT',
-                    amount,
-                }).success,
-            ).toBe(true)
-        },
-    )
+    it('accepts the backend positive monetary boundary', () => {
+        expect(
+            transactionFormSchema.safeParse({
+                ...validExpense,
+                amount: 9999999999.99,
+            }).success,
+        ).toBe(true)
+    })
 
     it.each(['INCOME', 'EXPENSE', 'TRANSFER'] as const)(
         'accepts the maximum positive amount for %s transactions',
@@ -151,33 +137,17 @@ describe('transactionFormSchema', () => {
         expect(
             transactionFormSchema.safeParse({
                 ...validExpense,
-                type: 'ADJUSTMENT',
                 amount,
             }).success,
         ).toBe(false)
     })
 
-    it.each(['', null, undefined])(
-        'preserves existing zero-value adjustment behavior for empty amount %s',
-        (amount) => {
-            const result = transactionFormSchema.safeParse({
-                ...validExpense,
-                type: 'ADJUSTMENT',
-                amount,
-            })
-
-            expect(result.success).toBe(true)
-            if (result.success) expect(result.data.amount).toBe(0)
-        },
-    )
-
-    it('accepts negative adjustment amounts', () => {
+    it.each(['', null, undefined, -10])('rejects non-positive amounts %s', (amount) => {
         expect(
             transactionFormSchema.safeParse({
                 ...validExpense,
-                type: 'ADJUSTMENT',
-                amount: -10,
+                amount,
             }).success,
-        ).toBe(true)
+        ).toBe(false)
     })
 })

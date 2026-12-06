@@ -29,7 +29,7 @@ const controlledSearchParams = [
 ]
 
 const isTransactionType = (value: string | null): value is TransactionType =>
-    value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER' || value === 'ADJUSTMENT'
+    value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER'
 
 export const normalizeTransactionFilterValues = (
     filters: TransactionFilterValues,
@@ -37,10 +37,11 @@ export const normalizeTransactionFilterValues = (
     const search = filters.search.trim()
     const accountId = filters.accountId?.trim()
     const categoryId = filters.categoryId?.trim()
+    const type = filters.type && isTransactionType(filters.type) ? filters.type : undefined
 
     return {
         search,
-        ...(filters.type ? { type: filters.type } : {}),
+        ...(type ? { type } : {}),
         ...(accountId ? { accountId } : {}),
         ...(categoryId ? { categoryId } : {}),
     }

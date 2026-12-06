@@ -4,7 +4,7 @@ import { formatLocalDate, isValidDateOnly } from '@/shared/date'
 import { isSupportedMoneyAmount } from '@/shared/money'
 
 const baseSchema = z.object({
-    type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER', 'ADJUSTMENT'] as const),
+    type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER'] as const),
     amount: z
         .union([z.number(), z.string(), z.null(), z.undefined()])
         .refine(
@@ -33,21 +33,12 @@ export const transactionFormSchema = baseSchema.superRefine((data, ctx) => {
     const type = data.type as TransactionType
 
     // Amount rules
-    if (type === 'ADJUSTMENT') {
-        if (typeof data.amount !== 'number')
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Amount is required',
-                path: ['amount'],
-            })
-    } else {
-        if (typeof data.amount !== 'number' || !(data.amount > 0)) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Amount must be greater than 0',
-                path: ['amount'],
-            })
-        }
+    if (typeof data.amount !== 'number' || !(data.amount > 0)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Amount must be greater than 0',
+            path: ['amount'],
+        })
     }
 
     // Account requirements
@@ -78,7 +69,7 @@ export const transactionFormSchema = baseSchema.superRefine((data, ctx) => {
                 message: 'Category is not allowed for transfers',
                 path: ['categoryId'],
             })
-    } else if (type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') {
+    } else {
         if (!data.accountId)
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,

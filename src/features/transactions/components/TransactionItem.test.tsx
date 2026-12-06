@@ -61,7 +61,6 @@ describe('TransactionItem', () => {
         ['INCOME', 'INCOME', 1250.5],
         ['EXPENSE', 'EXPENSE', 87.25],
         ['TRANSFER', 'TRANSFER', 500],
-        ['ADJUSTMENT', 'ADJUSTMENT', -125.75],
     ] as const)('renders %s with a formatted amount and text label', (type, label, amount) => {
         render(
             <TransactionItem transaction={createTransaction({ type, amount })} onEdit={vi.fn()} />,

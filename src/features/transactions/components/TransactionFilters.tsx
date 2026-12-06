@@ -10,7 +10,7 @@ import type { SectionWithCategories } from '@/features/categories/types'
 const ALL_FILTERS_VALUE = '__all__'
 
 const isTransactionType = (value: string): value is TransactionType =>
-    value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER' || value === 'ADJUSTMENT'
+    value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER'
 
 type TransactionFiltersProps = {
     accounts: Account[]
@@ -25,6 +25,7 @@ export const TransactionFilters = ({
     values,
     onChange,
 }: TransactionFiltersProps) => {
+    const selectedType = values.type && isTransactionType(values.type) ? values.type : undefined
     const removeFilter = (key: 'type' | 'accountId' | 'categoryId') => {
         const nextValues = { ...values }
         delete nextValues[key]
@@ -37,7 +38,7 @@ export const TransactionFilters = ({
                 id="filter-type"
                 label="Type"
                 placeholder="All"
-                value={values.type ?? ALL_FILTERS_VALUE}
+                value={selectedType ?? ALL_FILTERS_VALUE}
                 onValueChange={(value) => {
                     if (value === ALL_FILTERS_VALUE) return removeFilter('type')
                     if (typeof value === 'string' && isTransactionType(value))
@@ -48,7 +49,6 @@ export const TransactionFilters = ({
                     { value: 'INCOME', label: 'Income' },
                     { value: 'EXPENSE', label: 'Expense' },
                     { value: 'TRANSFER', label: 'Transfer' },
-                    { value: 'ADJUSTMENT', label: 'Adjustment' },
                 ]}
             />
 

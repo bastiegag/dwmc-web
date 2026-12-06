@@ -218,7 +218,6 @@ describe('DashboardPage', () => {
                         totals: {
                             incomeTotal: 0,
                             expenseTotal: 0,
-                            adjustmentTotal: 0,
                             transferTotal: 0,
                             netTotal: 0,
                             transactionCount: 0,
@@ -268,7 +267,6 @@ describe('DashboardPage', () => {
                         totals: {
                             incomeTotal: 0,
                             expenseTotal: 0,
-                            adjustmentTotal: 0,
                             transferTotal: 0,
                             netTotal: 0,
                             transactionCount: 0,

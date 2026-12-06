@@ -5,7 +5,7 @@ import { LoginPage } from './pages/login.page.js'
 
 type Transaction = {
     id: string
-    type: 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT'
+    type: 'INCOME' | 'EXPENSE' | 'TRANSFER'
     amount: number
     date: string
     merchant: string | null
@@ -100,8 +100,6 @@ const setupTransactionApi = async (
                 balance += transaction.amount
             if (transaction.type === 'EXPENSE' && transaction.accountId === account.id)
                 balance -= transaction.amount
-            if (transaction.type === 'ADJUSTMENT' && transaction.accountId === account.id)
-                balance += transaction.amount
             if (transaction.type === 'TRANSFER' && transaction.fromAccountId === account.id)
                 balance -= transaction.amount
             if (transaction.type === 'TRANSFER' && transaction.toAccountId === account.id)
@@ -178,9 +176,8 @@ const setupTransactionApi = async (
                     totals: {
                         incomeTotal: total('INCOME'),
                         expenseTotal: total('EXPENSE'),
-                        adjustmentTotal: total('ADJUSTMENT'),
                         transferTotal: total('TRANSFER'),
-                        netTotal: total('INCOME') - total('EXPENSE') + total('ADJUSTMENT'),
+                        netTotal: total('INCOME') - total('EXPENSE'),
                         transactionCount: monthTransactions.length,
                     },
                     topExpenseCategories: [],

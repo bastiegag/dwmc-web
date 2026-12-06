@@ -31,8 +31,6 @@ export const MissingCategory: Story = {
 }
 
 export const Transfer: Story = { args: { type: 'TRANSFER' } }
-export const Adjustment: Story = { args: { type: 'ADJUSTMENT' } }
-
 export const DarkTheme: Story = {
     args: Expense.args,
     render: (args) => (

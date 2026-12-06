@@ -71,11 +71,6 @@ export const TransactionForm = ({
             setValue('accountId', null)
             setValue('categoryId', null)
             setValue('merchant', null)
-        } else if (type === 'ADJUSTMENT') {
-            setValue('categoryId', null)
-            setValue('merchant', null)
-            setValue('fromAccountId', null)
-            setValue('toAccountId', null)
         } else {
             setValue('fromAccountId', null)
             setValue('toAccountId', null)
@@ -121,7 +116,6 @@ export const TransactionForm = ({
                                     { value: 'INCOME', label: 'Income' },
                                     { value: 'EXPENSE', label: 'Expense' },
                                     { value: 'TRANSFER', label: 'Transfer' },
-                                    { value: 'ADJUSTMENT', label: 'Adjustment' },
                                 ].map((option) => (
                                     <RadioGroupItem
                                         key={option.value}
@@ -162,12 +156,11 @@ export const TransactionForm = ({
                                 }
                                 onValueChange={field.onChange}
                                 onBlur={field.onBlur}
-                                label={type === 'ADJUSTMENT' ? 'Balance adjustment' : 'Amount'}
+                                label="Amount"
                                 required
                                 currency="CAD"
                                 locale="fr-CA"
-                                allowNegative={type === 'ADJUSTMENT'}
-                                min={type === 'ADJUSTMENT' ? `-${MAX_MONEY_AMOUNT}` : undefined}
+                                min="0.01"
                                 max={MAX_MONEY_AMOUNT}
                                 error={fieldState.error?.message}
                                 className="h-16 border-0 bg-transparent px-1 text-center text-4xl font-semibold tracking-tight shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-5xl"
@@ -199,7 +192,7 @@ export const TransactionForm = ({
                     )}
                 />
 
-                {(type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') && (
+                {type !== 'TRANSFER' && (
                     <Controller
                         name="accountId"
                         control={control}
@@ -221,7 +214,7 @@ export const TransactionForm = ({
                     />
                 )}
 
-                {type !== 'TRANSFER' && type !== 'ADJUSTMENT' && (
+                {type !== 'TRANSFER' && (
                     <Controller
                         name="categoryId"
                         control={control}

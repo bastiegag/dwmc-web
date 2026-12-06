@@ -25,7 +25,6 @@ export type SummaryAccountBreakdown = {
     icon: string
     incomeTotal: number
     expenseTotal: number
-    adjustmentTotal: number
     transferInTotal: number
     transferOutTotal: number
     netTotal: number
@@ -34,7 +33,7 @@ export type SummaryAccountBreakdown = {
 
 export type SummaryRecentTransaction = {
     id: string
-    type: 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT'
+    type: 'INCOME' | 'EXPENSE' | 'TRANSFER'
     amount: number
     date: string
     merchant: string | null
@@ -64,7 +63,6 @@ export type MonthlySummary = {
     totals: {
         incomeTotal: number
         expenseTotal: number
-        adjustmentTotal: number
         transferTotal: number
         netTotal: number
         transactionCount: number

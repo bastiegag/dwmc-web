@@ -68,16 +68,6 @@ const transactions: Transaction[] = [
             icon: 'piggy-bank',
         },
     },
-    {
-        ...baseTransaction,
-        id: 'transaction-adjustment',
-        type: 'ADJUSTMENT',
-        amount: -25,
-        merchant: null,
-        note: 'Reconciliation',
-        categoryId: null,
-        category: null,
-    },
 ]
 
 const meta = {

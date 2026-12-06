@@ -86,7 +86,6 @@ const populatedSummary: MonthlySummary = {
     totals: {
         incomeTotal: 2000,
         expenseTotal: 150,
-        adjustmentTotal: 0,
         transferTotal: 0,
         netTotal: 1850,
         transactionCount: 1,
@@ -112,7 +111,6 @@ const populatedSummary: MonthlySummary = {
             icon: account.icon,
             incomeTotal: 0,
             expenseTotal: 150,
-            adjustmentTotal: 0,
             transferInTotal: 0,
             transferOutTotal: 0,
             netTotal: -150,

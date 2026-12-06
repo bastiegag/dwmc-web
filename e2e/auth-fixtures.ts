@@ -26,7 +26,6 @@ const MOCK_SUMMARY: MonthlySummary = {
     totals: {
         incomeTotal: 1000,
         expenseTotal: 250,
-        adjustmentTotal: 0,
         transferTotal: 0,
         netTotal: 750,
         transactionCount: 1,

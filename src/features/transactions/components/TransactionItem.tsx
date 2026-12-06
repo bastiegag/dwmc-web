@@ -23,13 +23,11 @@ export const TransactionItem = ({
     const secondaryText =
         type === 'TRANSFER'
             ? `${transaction.fromAccount?.name ?? 'From'} → ${transaction.toAccount?.name ?? 'To'}`
-            : type === 'ADJUSTMENT'
-              ? accountLabel
-              : `${categoryLabel} · ${accountLabel}`
+            : `${categoryLabel} · ${accountLabel}`
     const description =
         transaction.merchant ??
         transaction.note ??
-        (type === 'TRANSFER' ? 'Transfer' : type === 'ADJUSTMENT' ? 'Adjustment' : 'No description')
+        (type === 'TRANSFER' ? 'Transfer' : 'No description')
 
     return (
         <TransactionRow

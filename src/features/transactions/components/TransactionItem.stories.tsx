@@ -104,19 +104,6 @@ export const Transfer: Story = {
         }),
     },
 }
-export const Adjustment: Story = {
-    args: {
-        transaction: withTransaction({
-            id: 'transaction-adjustment',
-            type: 'ADJUSTMENT',
-            amount: -125.75,
-            merchant: null,
-            note: 'Reconciliation',
-            categoryId: null,
-            category: null,
-        }),
-    },
-}
 export const LongDescription: Story = {
     args: {
         transaction: withTransaction({

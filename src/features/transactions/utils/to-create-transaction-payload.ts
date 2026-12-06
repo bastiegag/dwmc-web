@@ -19,14 +19,6 @@ export const toCreateTransactionPayload = (
                 toAccountId: required(values.toAccountId, 'To account'),
                 note: values.note ?? undefined,
             }
-        case 'ADJUSTMENT':
-            return {
-                type: values.type,
-                amount: values.amount,
-                date: values.date,
-                accountId: required(values.accountId, 'Account'),
-                note: values.note ?? undefined,
-            }
         case 'INCOME':
         case 'EXPENSE':
             return {

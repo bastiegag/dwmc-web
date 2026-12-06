@@ -31,7 +31,7 @@ The current codebase shows a focus on:
 - Dashboard monthly summary.
 - Sections and categories.
 - Accounts and computed account balances.
-- Transactions for income, expense, transfer, and adjustment types.
+- Transactions for income, expense, and transfer types.
 - Monthly category budgets.
 - URL-based month navigation.
 - Responsive desktop/mobile navigation.

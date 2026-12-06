@@ -10,7 +10,6 @@ describe('SummaryCards', () => {
                 totals={{
                     incomeTotal: 0,
                     expenseTotal: 0,
-                    adjustmentTotal: 0,
                     transferTotal: 0,
                     netTotal: 0,
                     transactionCount: 0,
@@ -37,7 +36,6 @@ describe('SummaryCards', () => {
                 totals={{
                     incomeTotal: 123456789.99,
                     expenseTotal: 98765432.1,
-                    adjustmentTotal: 0,
                     transferTotal: 0,
                     netTotal: -1234567.89,
                     transactionCount: 123456,

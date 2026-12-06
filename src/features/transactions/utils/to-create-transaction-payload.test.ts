@@ -49,15 +49,4 @@ describe('toCreateTransactionPayload', () => {
             note: undefined,
         })
     })
-
-    it('maps adjustments and reports missing required accounts', () => {
-        expect(
-            toCreateTransactionPayload(
-                values({ type: 'ADJUSTMENT', accountId: 'account-1', amount: -5 }),
-            ),
-        ).toMatchObject({ type: 'ADJUSTMENT', amount: -5, accountId: 'account-1' })
-        expect(() =>
-            toCreateTransactionPayload(values({ type: 'ADJUSTMENT', accountId: null })),
-        ).toThrow('Account is required')
-    })
 })
