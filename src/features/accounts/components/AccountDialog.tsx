@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
 import { ConfirmDialog, FormDrawer } from '@/components/ui'
 import { getErrorMessage } from '@/shared/errors'
@@ -28,6 +28,14 @@ type AccountDialogProps = {
     onArchive?: () => Promise<void> | void
 }
 
+type BalanceRefreshContext = {
+    open: boolean
+    mode: AccountDialogProps['mode']
+    accountId?: string
+    isArchived: boolean
+    hasPendingAction: boolean
+}
+
 export const AccountDialog = ({
     open,
     mode,
@@ -45,18 +53,41 @@ export const AccountDialog = ({
     const [isAdjustmentOpen, setAdjustmentOpen] = useState(false)
     const [isHistoryOpen, setHistoryOpen] = useState(false)
     const [historyPage, setHistoryPage] = useState(1)
+    const [isBalanceRefreshPending, setBalanceRefreshPending] = useState(false)
     const [balanceRefreshError, setBalanceRefreshError] = useState<string | null>(null)
     const [adjustmentError, setAdjustmentError] = useState<string | null>(null)
     const accountQuery = useAccount(account?.id, open && mode === 'edit')
     const historyQuery = useAccountBalanceAdjustments(account?.id, historyPage, 25, isHistoryOpen)
     const adjustmentMutation = useCreateAccountBalanceAdjustment()
     const currentBalance = accountQuery.data?.currentBalance ?? account?.currentBalance
+    const isAccountArchived = accountQuery.data?.isArchived ?? account?.isArchived ?? false
     const isAdjustmentPending = adjustmentMutation.isPending
     const isAnyActionPending = Boolean(isPending || isArchivePending || isAdjustmentPending)
+    const refreshContext = useRef<BalanceRefreshContext>({
+        open,
+        mode,
+        accountId: account?.id,
+        isArchived: isAccountArchived,
+        hasPendingAction: isAnyActionPending,
+    })
+    const refreshInFlight = useRef(false)
+    const refreshGeneration = useRef(0)
+
+    useLayoutEffect(() => {
+        refreshContext.current = {
+            open,
+            mode,
+            accountId: account?.id,
+            isArchived: isAccountArchived,
+            hasPendingAction: isAnyActionPending,
+        }
+        refreshGeneration.current += 1
+    }, [account?.id, isAccountArchived, isAnyActionPending, mode, open])
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && isAnyActionPending) return
         if (!nextOpen) {
+            refreshGeneration.current += 1
             setAdjustmentOpen(false)
             setHistoryOpen(false)
             setBalanceRefreshError(null)
@@ -64,20 +95,73 @@ export const AccountDialog = ({
         onOpenChange(nextOpen)
     }
     const handleOpenAdjustment = async () => {
-        if (!account || account.isArchived || isAnyActionPending) return
-        setBalanceRefreshError(null)
-        const refreshed = await accountQuery.refetch()
-        if (refreshed.isError || !refreshed.data) {
-            setBalanceRefreshError(
-                getErrorMessage(
-                    refreshed.error,
-                    'Could not refresh the account balance. Please try again.',
-                ),
-            )
+        const accountId = account?.id
+        const context = refreshContext.current
+        if (
+            !accountId ||
+            !context.open ||
+            context.mode !== 'edit' ||
+            context.accountId !== accountId ||
+            context.isArchived ||
+            context.hasPendingAction ||
+            refreshInFlight.current
+        ) {
             return
         }
-        setAdjustmentError(null)
-        setAdjustmentOpen(true)
+
+        refreshInFlight.current = true
+        setBalanceRefreshPending(true)
+        const generation = ++refreshGeneration.current
+        setBalanceRefreshError(null)
+        try {
+            const refreshed = await accountQuery.refetch()
+            const latestContext = refreshContext.current
+            if (
+                generation !== refreshGeneration.current ||
+                !latestContext.open ||
+                latestContext.mode !== 'edit' ||
+                latestContext.accountId !== accountId ||
+                latestContext.hasPendingAction
+            ) {
+                return
+            }
+            if (refreshed.isError || !refreshed.data) {
+                setBalanceRefreshError(
+                    getErrorMessage(
+                        refreshed.error,
+                        'Could not refresh the account balance. Please try again.',
+                    ),
+                )
+                return
+            }
+            if (
+                refreshed.data.id !== accountId ||
+                refreshed.data.isArchived ||
+                latestContext.isArchived
+            ) {
+                setBalanceRefreshError('Archived accounts cannot be adjusted.')
+                return
+            }
+            setAdjustmentError(null)
+            setAdjustmentOpen(true)
+        } catch (error) {
+            const latestContext = refreshContext.current
+            if (
+                generation === refreshGeneration.current &&
+                latestContext.open &&
+                latestContext.accountId === accountId
+            ) {
+                setBalanceRefreshError(
+                    getErrorMessage(
+                        error,
+                        'Could not refresh the account balance. Please try again.',
+                    ),
+                )
+            }
+        } finally {
+            refreshInFlight.current = false
+            setBalanceRefreshPending(false)
+        }
     }
     const handleCreateAdjustment = async (input: CreateAccountBalanceAdjustmentPayload) => {
         if (!account) return
@@ -120,8 +204,9 @@ export const AccountDialog = ({
                     isReconciliationPending={isAdjustmentPending}
                     errorMessage={errorMessage}
                     currentBalance={currentBalance}
-                    canAdjustBalance={Boolean(account && !account.isArchived)}
-                    isRefreshingBalance={accountQuery.isFetching}
+                    canAdjustBalance={Boolean(account && !isAccountArchived)}
+                    isRefreshingBalance={isBalanceRefreshPending}
+                    isBalanceLoading={accountQuery.isFetching}
                     balanceRefreshError={balanceRefreshError}
                     onAdjustBalance={account ? () => void handleOpenAdjustment() : undefined}
                     onViewBalanceHistory={account ? handleOpenHistory : undefined}

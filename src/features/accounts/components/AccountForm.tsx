@@ -13,7 +13,7 @@ import {
 } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
-import { MAX_MONEY_AMOUNT } from '@/shared/money'
+import { isSupportedMoneyAmount, MAX_MONEY_AMOUNT, toMoneyCents } from '@/shared/money'
 import {
     accountFormSchema,
     type AccountFormInput,
@@ -31,6 +31,7 @@ type AccountFormProps = {
     currentBalance?: number
     canAdjustBalance?: boolean
     isRefreshingBalance?: boolean
+    isBalanceLoading?: boolean
     balanceRefreshError?: string | null
     onAdjustBalance?: () => void
     onViewBalanceHistory?: () => void
@@ -67,6 +68,7 @@ export const AccountForm = ({
     currentBalance,
     canAdjustBalance = false,
     isRefreshingBalance = false,
+    isBalanceLoading = false,
     balanceRefreshError,
     onAdjustBalance,
     onViewBalanceHistory,
@@ -87,7 +89,25 @@ export const AccountForm = ({
     })
 
     const accountType = useWatch({ control, name: 'type' })
+    const startingBalance = useWatch({ control, name: 'startingBalance' })
     const isFormBusy = isPending || isSubmitting || isArchivePending || isReconciliationPending
+    const currentStartingBalanceCents =
+        startingBalance === null || startingBalance === undefined || startingBalance === ''
+            ? 0n
+            : isSupportedMoneyAmount(startingBalance)
+              ? toMoneyCents(startingBalance)
+              : null
+    const initialStartingBalanceCents =
+        initialValues === undefined
+            ? currentStartingBalanceCents
+            : isSupportedMoneyAmount(initialValues.startingBalance)
+              ? toMoneyCents(initialValues.startingBalance)
+              : null
+    const hasUnsavedStartingBalance =
+        initialValues !== undefined &&
+        (currentStartingBalanceCents === null ||
+            initialStartingBalanceCents === null ||
+            currentStartingBalanceCents !== initialStartingBalanceCents)
 
     useEffect(() => {
         reset(initialValues ?? defaultValues)
@@ -128,9 +148,19 @@ export const AccountForm = ({
                                     </span>
                                 }
                                 leading={<Scale className="size-4 text-muted-foreground" />}
-                                disabled={isFormBusy || isRefreshingBalance}
+                                disabled={
+                                    isFormBusy ||
+                                    isRefreshingBalance ||
+                                    isBalanceLoading ||
+                                    hasUnsavedStartingBalance
+                                }
                                 onClick={onAdjustBalance}
                             />
+                        ) : null}
+                        {canAdjustBalance && hasUnsavedStartingBalance ? (
+                            <p role="status" className="px-1 text-xs text-muted-foreground">
+                                Save or discard your starting balance change before reconciling.
+                            </p>
                         ) : null}
                         <SelectionFieldRow
                             label="Balance adjustment history"
@@ -269,7 +299,7 @@ export const AccountForm = ({
                     type="submit"
                     className="w-full"
                     isLoading={isPending || isSubmitting}
-                    disabled={isArchivePending || isReconciliationPending}
+                    disabled={isArchivePending || isReconciliationPending || isRefreshingBalance}
                     loadingText="Saving..."
                 >
                     {submitLabel}
@@ -282,7 +312,7 @@ export const AccountForm = ({
                             color="destructive"
                             variant="outlined"
                             className="w-full"
-                            disabled={isFormBusy}
+                            disabled={isFormBusy || isRefreshingBalance}
                             isLoading={isArchivePending}
                             loadingText="Archiving..."
                             onClick={onArchive}

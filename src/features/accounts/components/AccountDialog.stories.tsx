@@ -94,6 +94,23 @@ export const ReconcileBalance: Story = {
     },
 }
 
+export const UnsavedStartingBalance: Story = {
+    args: { mode: 'edit', account, initialValues: editValues },
+    play: async () => {
+        const canvas = within(document.body)
+        const action = await canvas.findByRole('button', { name: /Adjust balance:/i })
+        const startingBalance = canvas.getByRole('textbox', {
+            name: 'Starting balance (at setup, optional)',
+        })
+        await userEvent.clear(startingBalance)
+        await userEvent.type(startingBalance, '4300')
+        await expect(action).toBeDisabled()
+        await expect(
+            canvas.getByText('Save or discard your starting balance change before reconciling.'),
+        ).toBeVisible()
+    },
+}
+
 export const BalanceAdjustmentHistory: Story = {
     args: { mode: 'edit', account, initialValues: editValues },
     play: async () => {

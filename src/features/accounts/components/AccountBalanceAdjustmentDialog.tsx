@@ -3,7 +3,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, DrawerBody, DrawerFooter, FormDrawer } from '@/components/ui'
 import { CurrencyInput, FormError, TextareaField } from '@/components/form'
-import { formatCurrency } from '@/lib/format-currency'
+import { formatCurrency, formatSignedCurrency } from '@/lib/format-currency'
 import {
     fromMoneyCents,
     isSupportedMoneyAmount,
@@ -125,6 +125,7 @@ export const AccountBalanceAdjustmentDialog = ({
                                 allowNegative
                                 min={`-${MAX_MONEY_AMOUNT}`}
                                 max={MAX_MONEY_AMOUNT}
+                                disabled={isBusy}
                                 error={fieldState.error?.message}
                             />
                         )}
@@ -138,7 +139,7 @@ export const AccountBalanceAdjustmentDialog = ({
                             className={`mt-1 text-xl font-semibold tabular-nums ${correctionColor}`}
                             data-testid="balance-correction-preview"
                         >
-                            {correction === null ? '—' : formatCurrency(correction)}
+                            {correction === null ? '—' : formatSignedCurrency(correction)}
                         </p>
                         {correctionCents !== null && !correctionIsSupported ? (
                             <p role="alert" className="mt-1 text-sm text-destructive">
@@ -154,6 +155,7 @@ export const AccountBalanceAdjustmentDialog = ({
                         rows={3}
                         placeholder="Bank statement reconciliation"
                         error={errors.note?.message}
+                        disabled={isBusy}
                         {...register('note')}
                     />
 

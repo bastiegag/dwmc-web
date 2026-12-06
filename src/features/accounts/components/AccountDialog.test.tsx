@@ -199,6 +199,160 @@ describe('AccountDialog', () => {
         expect(onAccountSubmit).not.toHaveBeenCalled()
     })
 
+    it('requires an unsaved starting balance to be saved or discarded before reconciliation', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({ id: 'account-starting-balance', currentBalance: 500 })
+        server.use(
+            http.get('http://localhost:8787/accounts/account-starting-balance', () =>
+                HttpResponse.json({ data: account }),
+            ),
+        )
+        render(
+            <AccountDialog
+                open
+                mode="edit"
+                account={account}
+                initialValues={editValues}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const adjustAction = await screen.findByRole('button', { name: /Adjust balance:/i })
+        await waitFor(() => expect(adjustAction).toBeEnabled())
+        const startingBalance = screen.getByRole('textbox', {
+            name: 'Starting balance (at setup, optional)',
+        })
+        await user.clear(startingBalance)
+        await user.type(startingBalance, '4300')
+
+        expect(adjustAction).toBeDisabled()
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Save or discard your starting balance change before reconciling.',
+        )
+
+        await user.clear(startingBalance)
+        await user.type(startingBalance, '4200')
+        await waitFor(() => expect(adjustAction).toBeEnabled())
+    })
+
+    it('does not open reconciliation if the account becomes archived during refresh', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({ id: 'account-newly-archived', isArchived: false })
+        let detailRequests = 0
+        server.use(
+            http.get('http://localhost:8787/accounts/account-newly-archived', () => {
+                detailRequests += 1
+                return HttpResponse.json({
+                    data: { ...account, isArchived: detailRequests > 1 },
+                })
+            }),
+        )
+        render(
+            <AccountDialog
+                open
+                mode="edit"
+                account={account}
+                initialValues={editValues}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const adjustAction = await screen.findByRole('button', { name: /Adjust balance:/i })
+        await waitFor(() => expect(adjustAction).toBeEnabled())
+        await user.click(adjustAction)
+
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Adjust balance' }),
+            ).not.toBeInTheDocument(),
+        )
+        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
+    })
+
+    it('does not open reconciliation after the parent drawer closes during balance refresh', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({ id: 'account-close-during-refresh' })
+        let detailRequests = 0
+        let resolveRefresh: (() => void) | undefined
+        server.use(
+            http.get('http://localhost:8787/accounts/account-close-during-refresh', async () => {
+                detailRequests += 1
+                if (detailRequests === 1) return HttpResponse.json({ data: account })
+                return await new Promise((resolve) => {
+                    resolveRefresh = () => resolve(HttpResponse.json({ data: account }))
+                })
+            }),
+        )
+        const onOpenChange = vi.fn()
+        const props = {
+            mode: 'edit' as const,
+            account,
+            initialValues: editValues,
+            onOpenChange,
+            onSubmit: vi.fn(),
+        }
+        const { rerender } = render(<AccountDialog open {...props} />)
+
+        const adjustAction = await screen.findByRole('button', { name: /Adjust balance:/i })
+        await user.click(adjustAction)
+        await waitFor(() => expect(resolveRefresh).toBeDefined())
+        expect(adjustAction).toBeDisabled()
+        await user.click(adjustAction)
+        expect(detailRequests).toBe(2)
+        expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+        rerender(<AccountDialog open={false} {...props} />)
+        resolveRefresh?.()
+
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Adjust balance' }),
+            ).not.toBeInTheDocument(),
+        )
+    })
+
+    it('does not open reconciliation for a different account after switching during refresh', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({ id: 'account-before-switch', name: 'Before switch' })
+        const otherAccount = createAccount({ id: 'account-after-switch', name: 'After switch' })
+        let firstAccountRequests = 0
+        let otherAccountRequests = 0
+        let resolveRefresh: (() => void) | undefined
+        server.use(
+            http.get('http://localhost:8787/accounts/:id', async ({ params }) => {
+                if (params.id !== account.id) {
+                    otherAccountRequests += 1
+                    return HttpResponse.json({ data: otherAccount })
+                }
+                firstAccountRequests += 1
+                if (firstAccountRequests === 1) return HttpResponse.json({ data: account })
+                return await new Promise((resolve) => {
+                    resolveRefresh = () => resolve(HttpResponse.json({ data: account }))
+                })
+            }),
+        )
+        const props = {
+            mode: 'edit' as const,
+            initialValues: editValues,
+            onOpenChange: vi.fn(),
+            onSubmit: vi.fn(),
+        }
+        const { rerender } = render(<AccountDialog open account={account} {...props} />)
+
+        await user.click(await screen.findByRole('button', { name: /Adjust balance:/i }))
+        await waitFor(() => expect(resolveRefresh).toBeDefined())
+        rerender(<AccountDialog open account={otherAccount} {...props} />)
+        await waitFor(() => expect(otherAccountRequests).toBeGreaterThan(0))
+        resolveRefresh?.()
+
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: 'Adjust balance' }),
+            ).not.toBeInTheDocument(),
+        )
+    })
+
     it('keeps history available but does not allow adjustments for archived accounts', async () => {
         const user = userEvent.setup()
         render(

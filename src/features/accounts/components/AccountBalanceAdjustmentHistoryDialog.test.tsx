@@ -44,7 +44,11 @@ describe('AccountBalanceAdjustmentHistoryDialog', () => {
         renderHistory({ onPageChange })
 
         const dialog = screen.getByRole('dialog', { name: 'Balance adjustment history' })
-        expect(within(dialog).getByText(/20,00/)).toBeInTheDocument()
+        const list = within(dialog).getByRole('list')
+        expect(list).toHaveClass('divide-y', 'divide-border/60')
+        expect(within(list).getByRole('listitem').className).not.toMatch(/rounded|border/)
+        const negativeAmount = within(list).getByText(/20,00/)
+        expect(negativeAmount.textContent).toMatch(/^-/)
         expect(within(dialog).getByText(/1.250,00/)).toBeInTheDocument()
         expect(within(dialog).getByText(/1.230,00/)).toBeInTheDocument()
         expect(
@@ -57,6 +61,25 @@ describe('AccountBalanceAdjustmentHistoryDialog', () => {
         expect(within(dialog).queryByRole('button', { name: /edit|delete|archive/i })).toBeNull()
         await user.click(within(dialog).getByRole('button', { name: 'Next page' }))
         expect(onPageChange).toHaveBeenCalledWith(2)
+    })
+
+    it('shows an explicit plus sign for positive corrections', () => {
+        renderHistory({
+            history: {
+                ...history,
+                data: [
+                    {
+                        ...history.data[0],
+                        amount: 20,
+                        previousBalance: 1230,
+                        resultingBalance: 1250,
+                    },
+                ],
+            },
+        })
+
+        const positiveAmount = screen.getByText(/20,00/)
+        expect(positiveAmount.textContent).toMatch(/^\+/)
     })
 
     it('shows loading, empty, and retryable error states', async () => {

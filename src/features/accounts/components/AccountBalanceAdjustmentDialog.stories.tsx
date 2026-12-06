@@ -33,7 +33,9 @@ export const PositiveCorrection: Story = {
         const input = within(document.body).getByRole('textbox', { name: 'Actual balance' })
         await userEvent.clear(input)
         await userEvent.type(input, '1300')
-        await expect(within(document.body).getByTestId('balance-correction-preview')).toBeVisible()
+        const preview = within(document.body).getByTestId('balance-correction-preview')
+        await expect(preview).toBeVisible()
+        await expect(preview).toHaveTextContent('+')
     },
 }
 
@@ -43,6 +45,9 @@ export const NegativeCorrection: Story = {
         const input = within(document.body).getByRole('textbox', { name: 'Actual balance' })
         await userEvent.clear(input)
         await userEvent.type(input, '1200')
+        await expect(
+            within(document.body).getByTestId('balance-correction-preview'),
+        ).toHaveTextContent('-')
     },
 }
 
@@ -66,7 +71,17 @@ export const Invalid: Story = {
     },
 }
 
-export const Pending: Story = { args: { isPending: true } }
+export const Pending: Story = {
+    args: { isPending: true },
+    play: async () => {
+        await expect(
+            within(document.body).getByRole('textbox', { name: 'Actual balance' }),
+        ).toBeDisabled()
+        await expect(
+            within(document.body).getByRole('textbox', { name: 'Note (optional)' }),
+        ).toBeDisabled()
+    },
+}
 
 export const ApiError: Story = {
     args: { errorMessage: 'The latest balance could not be reconciled.' },

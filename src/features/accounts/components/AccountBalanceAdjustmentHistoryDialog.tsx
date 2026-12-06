@@ -1,6 +1,6 @@
 import { QueryState } from '@/components/feedback'
 import { DrawerBody, FormDrawer, Pagination } from '@/components/ui'
-import { formatCurrency } from '@/lib/format-currency'
+import { formatCurrency, formatSignedCurrency } from '@/lib/format-currency'
 import type { AccountBalanceAdjustmentHistoryResponse } from '@/features/accounts/types/account.types'
 
 type AccountBalanceAdjustmentHistoryDialogProps = {
@@ -67,48 +67,54 @@ export const AccountBalanceAdjustmentHistoryDialog = ({
                             {history.meta.total} balance{' '}
                             {history.meta.total === 1 ? 'adjustment' : 'adjustments'}
                         </p>
-                        <ol className="space-y-3">
+                        <ol className="divide-y divide-border/60">
                             {history.data.map((adjustment) => (
                                 <li
                                     key={adjustment.id}
-                                    className="space-y-3 rounded-lg border border-border/60 p-4"
+                                    className="min-w-0 space-y-2 py-3 first:pt-0 last:pb-0"
                                 >
-                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                        <time
-                                            dateTime={adjustment.createdAt}
-                                            className="text-sm text-muted-foreground"
-                                        >
-                                            {formatCreatedAt(adjustment.createdAt)}
-                                        </time>
+                                    <div className="flex min-w-0 items-start justify-between gap-3">
+                                        <div className="min-w-0 flex-1">
+                                            {adjustment.note ? (
+                                                <p className="break-words whitespace-pre-wrap text-sm font-medium leading-snug">
+                                                    {adjustment.note}
+                                                </p>
+                                            ) : (
+                                                <p className="text-sm font-medium leading-snug">
+                                                    Balance adjustment
+                                                </p>
+                                            )}
+                                            <time
+                                                dateTime={adjustment.createdAt}
+                                                className="mt-1 block text-xs text-muted-foreground"
+                                            >
+                                                {formatCreatedAt(adjustment.createdAt)}
+                                            </time>
+                                        </div>
                                         <p
-                                            className={`font-semibold tabular-nums ${correctionColor(adjustment.amount)}`}
+                                            className={`min-w-0 max-w-[42%] shrink-0 break-all text-right text-sm font-semibold tabular-nums ${correctionColor(adjustment.amount)}`}
                                         >
-                                            {formatCurrency(adjustment.amount)}
+                                            {formatSignedCurrency(adjustment.amount)}
                                         </p>
                                     </div>
-                                    <dl className="grid grid-cols-2 gap-3 text-sm">
-                                        <div>
+                                    <dl className="grid min-w-0 grid-cols-2 gap-3 text-xs">
+                                        <div className="min-w-0">
                                             <dt className="text-muted-foreground">
                                                 Previous balance
                                             </dt>
-                                            <dd className="mt-1 font-medium tabular-nums">
+                                            <dd className="mt-1 break-all font-medium tabular-nums">
                                                 {formatCurrency(adjustment.previousBalance)}
                                             </dd>
                                         </div>
-                                        <div>
+                                        <div className="min-w-0">
                                             <dt className="text-muted-foreground">
                                                 Resulting balance
                                             </dt>
-                                            <dd className="mt-1 font-medium tabular-nums">
+                                            <dd className="mt-1 break-all font-medium tabular-nums">
                                                 {formatCurrency(adjustment.resultingBalance)}
                                             </dd>
                                         </div>
                                     </dl>
-                                    {adjustment.note ? (
-                                        <p className="break-words whitespace-pre-wrap border-t border-border/60 pt-3 text-sm text-muted-foreground">
-                                            {adjustment.note}
-                                        </p>
-                                    ) : null}
                                 </li>
                             ))}
                         </ol>

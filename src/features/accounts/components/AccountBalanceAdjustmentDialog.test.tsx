@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import userEvent from '@testing-library/user-event'
 import { render, screen } from '@/test/utils/render'
-import { formatCurrency } from '@/lib/format-currency'
+import { formatSignedCurrency } from '@/lib/format-currency'
 import { AccountBalanceAdjustmentDialog } from './AccountBalanceAdjustmentDialog'
 
-const normalizeCurrency = (value: number) => formatCurrency(value).replace(/\u00a0/g, ' ')
+const normalizeCurrency = (value: number) => formatSignedCurrency(value).replace(/\u00a0/g, ' ')
 
 describe('AccountBalanceAdjustmentDialog', () => {
     it('shows a decimal-safe positive correction and submits only the actual balance and note', async () => {
@@ -52,6 +52,7 @@ describe('AccountBalanceAdjustmentDialog', () => {
         expect(screen.getByTestId('balance-correction-preview')).toHaveTextContent(
             normalizeCurrency(-5.25),
         )
+        expect(screen.getByTestId('balance-correction-preview')).toHaveTextContent('-')
         expect(screen.getByRole('button', { name: 'Adjust balance' })).toBeEnabled()
     })
 
@@ -92,6 +93,8 @@ describe('AccountBalanceAdjustmentDialog', () => {
 
         expect(screen.getByRole('alert')).toHaveTextContent('The adjustment could not be saved.')
         expect(screen.getByRole('button', { name: 'Adjusting balance...' })).toBeDisabled()
+        expect(screen.getByRole('textbox', { name: 'Actual balance' })).toBeDisabled()
+        expect(screen.getByRole('textbox', { name: 'Note (optional)' })).toBeDisabled()
         await user.keyboard('{Escape}')
 
         expect(onOpenChange).not.toHaveBeenCalled()
