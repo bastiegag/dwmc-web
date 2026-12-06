@@ -18,7 +18,7 @@ export const PageHeader = ({ title, description, id, className, actions }: PageH
         )}
     >
         <div className="min-w-0 space-y-1">
-            <h1 id={id} className="text-xl font-semibold tracking-tight">
+            <h1 id={id} className="text-page-title">
                 {title}
             </h1>
 
