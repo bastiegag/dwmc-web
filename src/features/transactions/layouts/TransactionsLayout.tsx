@@ -3,8 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { PageHeader } from '@/components/layout'
 import { useAuth } from '@/features/auth'
-import { useAccounts } from '@/features/accounts'
-import { useSections } from '@/features/categories'
 import TransactionDialog from '@/features/transactions/components/TransactionDialog'
 import TransactionFilterDialog from '@/features/transactions/components/TransactionFilterDialog'
 import { TransactionOptionsState } from '@/features/transactions/components/TransactionOptionsState'
@@ -13,6 +11,7 @@ import {
     useCreateTransaction,
     useDeleteTransaction,
     useUpdateTransaction,
+    useTransactionOptions,
 } from '@/features/transactions/hooks'
 import { useTransactionUrlState } from '@/features/transactions/hooks/use-transaction-url-state'
 import { toCreateTransactionPayload } from '@/features/transactions/utils/to-create-transaction-payload'
@@ -27,6 +26,10 @@ import {
     getRememberedTransactionDateInRange,
     rememberTransactionDate,
 } from '@/features/transactions/utils/transaction-date-storage'
+import {
+    createTransactionFormValues,
+    toTransactionFormValues,
+} from '@/features/transactions/utils/transaction-form-values'
 import { getErrorMessage } from '@/shared/errors'
 import { formatLocalDate } from '@/shared/date'
 import {
@@ -56,8 +59,9 @@ export const TransactionsLayout = () => {
     const [activeTransaction, setActiveTransaction] = useState<Transaction | null>(null)
     const [formError, setFormError] = useState<string | null>(null)
 
-    const accountsQuery = useAccounts({ includeArchived: Boolean(activeTransaction) })
-    const sectionsQuery = useSections({ includeArchived: Boolean(activeTransaction) })
+    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions(
+        Boolean(activeTransaction),
+    )
     const createMutation = useCreateTransaction()
     const updateMutation = useUpdateTransaction()
     const deleteMutation = useDeleteTransaction()
@@ -78,10 +82,6 @@ export const TransactionsLayout = () => {
 
     const accounts = accountsQuery.data ?? []
     const sections = sectionsQuery.data ?? []
-    const sectionColorsById = useMemo(
-        () => Object.fromEntries((sectionsQuery.data ?? []).map(({ id, color }) => [id, color])),
-        [sectionsQuery.data],
-    )
     const transactionOptionsState = (
         <TransactionOptionsState
             accounts={{
@@ -158,17 +158,7 @@ export const TransactionsLayout = () => {
 
     const dialogInitialValues = useMemo<TransactionFormValues>(() => {
         if (activeTransaction) {
-            return {
-                type: activeTransaction.type,
-                amount: activeTransaction.amount,
-                date: activeTransaction.date.slice(0, 10),
-                accountId: activeTransaction.accountId ?? null,
-                fromAccountId: activeTransaction.fromAccountId ?? null,
-                toAccountId: activeTransaction.toAccountId ?? null,
-                categoryId: activeTransaction.categoryId ?? null,
-                merchant: activeTransaction.merchant ?? null,
-                note: activeTransaction.note ?? null,
-            }
+            return toTransactionFormValues(activeTransaction)
         }
 
         const { startDate, endDate } = getPeriodRange(period)
@@ -176,17 +166,7 @@ export const TransactionsLayout = () => {
         const today = formatLocalDate()
         const date = rememberedDate ?? (today >= startDate && today <= endDate ? today : startDate)
 
-        return {
-            type: 'EXPENSE',
-            amount: 0,
-            date,
-            accountId: null,
-            fromAccountId: null,
-            toAccountId: null,
-            categoryId: null,
-            merchant: null,
-            note: null,
-        }
+        return createTransactionFormValues(date)
     }, [activeTransaction, period, user?.id])
 
     const context = useMemo<TransactionsLayoutContext>(

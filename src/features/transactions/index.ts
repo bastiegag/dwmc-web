@@ -5,6 +5,7 @@ export {
     transactionQueryKeys,
     useTransactions,
     useTransaction,
+    useTransactionOptions,
     useCreateTransaction,
     useUpdateTransaction,
     useDeleteTransaction,
@@ -21,6 +22,10 @@ export {
 } from './types/transaction.types'
 export type { TransactionFormValues } from './schemas/transaction.schema'
 export { toCreateTransactionPayload } from './utils/to-create-transaction-payload'
+export {
+    createTransactionFormValues,
+    toTransactionFormValues,
+} from './utils/transaction-form-values'
 export {
     getRememberedTransactionDate,
     rememberTransactionDate,

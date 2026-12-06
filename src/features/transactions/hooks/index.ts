@@ -1,6 +1,7 @@
 export { useTransactions, transactionQueryKeys } from './use-transactions'
 export { useTransactionUrlState } from './use-transaction-url-state'
 export { useTransaction } from './use-transaction'
+export { useTransactionOptions } from './use-transaction-options'
 export { useCreateTransaction } from './use-create-transaction'
 export { useUpdateTransaction } from './use-update-transaction'
 export { useDeleteTransaction } from './use-delete-transaction'

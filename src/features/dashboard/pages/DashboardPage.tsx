@@ -10,8 +10,6 @@ import { Alert, EmptyState } from '@/components/ui'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
 import { useCurrentMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
-import { useAccounts } from '@/features/accounts'
-import { useSections } from '@/features/categories'
 import {
     TransactionDialog,
     TransactionOptionsState,
@@ -19,10 +17,13 @@ import {
     useCreateTransaction,
     useDeleteTransaction,
     useTransaction,
+    useTransactionOptions,
     useUpdateTransaction,
     type TransactionFormValues,
+    createTransactionFormValues,
     getRememberedTransactionDate,
     rememberTransactionDate,
+    toTransactionFormValues,
 } from '@/features/transactions'
 import { useAuth } from '@/features/auth'
 import { getErrorMessage } from '@/shared/errors'
@@ -35,17 +36,13 @@ export const DashboardPage = () => {
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
-    const accountsQuery = useAccounts({ includeArchived: Boolean(activeTransactionId) })
-    const sectionsQuery = useSections({ includeArchived: Boolean(activeTransactionId) })
+    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions(
+        Boolean(activeTransactionId),
+    )
     const createTransaction = useCreateTransaction()
     const updateTransaction = useUpdateTransaction()
     const deleteTransaction = useDeleteTransaction()
     const transactionQuery = useTransaction(activeTransactionId ?? '')
-    const sectionColorsById = useMemo(
-        () => Object.fromEntries((sectionsQuery.data ?? []).map(({ id, color }) => [id, color])),
-        [sectionsQuery.data],
-    )
-
     const [formError, setFormError] = useState<string | null>(null)
 
     useEffect(() => {
@@ -134,17 +131,7 @@ export const DashboardPage = () => {
     const dialogInitialValues = useMemo<TransactionFormValues | undefined>(() => {
         const transaction = transactionQuery.data
         if (dialogMode === 'edit' && transaction) {
-            return {
-                type: transaction.type,
-                amount: transaction.amount,
-                date: transaction.date.slice(0, 10),
-                accountId: transaction.accountId ?? null,
-                fromAccountId: transaction.fromAccountId ?? null,
-                toAccountId: transaction.toAccountId ?? null,
-                categoryId: transaction.categoryId ?? null,
-                merchant: transaction.merchant ?? null,
-                note: transaction.note ?? null,
-            }
+            return toTransactionFormValues(transaction)
         }
         if (dialogMode !== 'create') return undefined
 
@@ -155,17 +142,7 @@ export const DashboardPage = () => {
             defaultDate = lastDate
         }
 
-        return {
-            type: 'EXPENSE',
-            amount: 0,
-            date: defaultDate,
-            accountId: null,
-            fromAccountId: null,
-            toAccountId: null,
-            categoryId: null,
-            merchant: null,
-            note: null,
-        }
+        return createTransactionFormValues(defaultDate)
     }, [dialogMode, month, transactionQuery.data, user?.id])
 
     return (

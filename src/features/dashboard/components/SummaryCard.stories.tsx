@@ -13,10 +13,8 @@ const meta = {
                     'A centered dashboard metric display used within the monthly summary. Values are formatted as CAD currency.',
             },
         },
-        viewport: {
-            defaultViewport: 'smallMobile',
-        },
     },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 } satisfies Meta<typeof SummaryCard>
 
 export default meta

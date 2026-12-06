@@ -12,10 +12,8 @@ const meta = {
                     'Displays income, expenses, and net balance in a compact three-column layout. Transaction count remains as a separate caption.',
             },
         },
-        viewport: {
-            defaultViewport: 'smallMobile',
-        },
     },
+    globals: { viewport: { value: 'smallMobile', isRotated: false } },
 } satisfies Meta<typeof SummaryCards>
 
 export default meta
