@@ -31,7 +31,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
         savingsGoal === null ? 0 : Math.max(0, Math.min(100, (currentBalance / savingsGoal) * 100))
 
     return (
-        <Card className="group relative overflow-hidden transition-shadow hover:shadow-xl active:scale-[0.99]">
+        <Card className="relative overflow-hidden transition-colors hover:bg-accent/50 motion-reduce:transition-none">
             <div className="relative space-y-5 p-1">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">

@@ -45,7 +45,7 @@ export const ProfilePage = () => {
             ) : null}
             {hasProfile ? (
                 <div className="max-w-3xl space-y-6">
-                    <Card className="border border-border shadow-sm">
+                    <Card>
                         <section
                             aria-labelledby="account-information-heading"
                             className="space-y-3"

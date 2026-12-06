@@ -32,6 +32,19 @@ a separate package.
 Prefer existing primitives and feature patterns before adding a new component.
 Do not duplicate a shared primitive inside a feature.
 
+### Card surfaces
+
+Cards use a flat surface with the semantic `bg-card` color, consistent
+rounding, and internal padding. The shared `Card` component must not add
+decorative borders, shadows, gradients, or elevation effects.
+
+Interactive cards remain flat. They may use a subtle semantic background-color
+change on hover and retain a visible `focus-visible` indicator, but must not
+use hover shadows, scale or translate effects, or decorative borders to imply
+interactivity. Internal separators, progress indicators, status indicators,
+and nested muted backgrounds remain appropriate when they communicate content
+structure or state.
+
 The shared primitive library includes overlays and interactions (dialog, drawer,
 sheet, dropdown menu, combobox, tooltip, accordion, and number field), form
 foundations (field, fieldset, input group, color picker, icon picker, and

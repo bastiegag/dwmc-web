@@ -37,7 +37,7 @@ export const SectionCard = ({
         : undefined
 
     return (
-        <Card className="min-w-0 border border-border shadow-sm">
+        <Card className="min-w-0">
             <section aria-labelledby={`section-${section.id}-heading`} className="space-y-2">
                 <header className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-1 items-start gap-3">

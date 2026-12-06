@@ -10,7 +10,7 @@ export const SettingsPage = () => (
             description="Manage your application preferences."
             className="max-w-3xl"
         />
-        <Card className="max-w-3xl border border-border shadow-sm">
+        <Card className="max-w-3xl">
             <section aria-labelledby="appearance-heading" className="space-y-1">
                 <h2 id="appearance-heading" className="text-lg font-semibold">
                     Appearance

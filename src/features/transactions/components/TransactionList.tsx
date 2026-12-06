@@ -40,7 +40,7 @@ export const TransactionList = ({
     }, [transactions])
 
     return (
-        <Card className="border border-border/60 shadow-sm">
+        <Card>
             <ul aria-label="Transactions" className="space-y-6">
                 {groups.map((group, index) => {
                     const headingId = `${listId}-date-${index}`
