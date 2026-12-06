@@ -102,6 +102,9 @@ TanStack Query keys include every response-changing filter, including `month`
 and the dashboard summary's `recentLimit`. Mutations invalidate affected query
 families rather than manually refetching. Cross-feature invalidation is
 intentional when a transaction affects accounts, budgets, or dashboard data.
+Balance reconciliation refreshes account lists/details, adjustment history,
+and dashboard balances, but does not invalidate transactions or budget
+consumption because corrections are not financial transactions.
 
 ## Month and navigation rules
 

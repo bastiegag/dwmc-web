@@ -15,6 +15,22 @@ let accountsData: Account[] = []
 
 vi.mock('@/features/accounts/hooks', () => ({
     useAccounts: () => ({ data: accountsData, isLoading: false, isError: false, error: null }),
+    useAccount: () => ({
+        data: undefined,
+        isFetching: false,
+        refetch: vi.fn().mockResolvedValue({ isError: false, data: createAccount() }),
+    }),
+    useAccountBalanceAdjustments: () => ({
+        data: { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 } },
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: vi.fn(),
+    }),
+    useCreateAccountBalanceAdjustment: () => ({
+        mutateAsync: vi.fn(),
+        isPending: false,
+    }),
     useCreateAccount: () => ({ mutateAsync: createMock, isPending: false }),
     useUpdateAccount: () => ({ mutateAsync: updateMock, isPending: false }),
     useDeleteAccount: () => ({ mutateAsync: deleteMock, isPending: false }),
@@ -81,6 +97,10 @@ describe('accounts forms and actions', () => {
         render(<AccountsPage />)
 
         await user.click(screen.getByRole('button', { name: 'Edit Checking' }))
+        expect(await screen.findByRole('button', { name: /Adjust balance:/i })).toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: /Balance adjustment history:/i }),
+        ).toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Edit account' })).toBeInTheDocument()
         expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveValue('Checking')
         await user.clear(screen.getByRole('textbox', { name: 'Account name' }))

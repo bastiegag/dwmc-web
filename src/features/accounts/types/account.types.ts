@@ -41,3 +41,39 @@ export type GetAccountsParams = {
     type?: AccountType
     includeArchived?: boolean
 }
+
+export type AccountBalanceAdjustment = {
+    id: string
+    accountId: string
+    amount: number
+    previousBalance: number
+    resultingBalance: number
+    note: string | null
+    createdAt: string
+}
+
+export type CreateAccountBalanceAdjustmentPayload = {
+    actualBalance: number
+    note?: string | null
+}
+
+export type AccountBalanceAdjustmentResult = {
+    adjustment: AccountBalanceAdjustment | null
+    currentBalance: number
+    noOp: boolean
+}
+
+export type AccountBalanceAdjustmentHistoryResponse = {
+    data: AccountBalanceAdjustment[]
+    meta: {
+        page: number
+        pageSize: number
+        total: number
+        totalPages: number
+    }
+}
+
+export type GetAccountBalanceAdjustmentsParams = {
+    page?: number
+    pageSize?: number
+}

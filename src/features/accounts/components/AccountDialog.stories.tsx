@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
+import { http, HttpResponse } from 'msw'
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
 import { AccountDialog } from './AccountDialog'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
+import type { Account } from '@/features/accounts/types/account.types'
+import { withAppProviders } from '../../../../.storybook/with-app-providers'
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',
@@ -11,6 +14,20 @@ const editValues: AccountFormValues = {
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
+}
+
+const account: Account = {
+    id: 'account-checking',
+    name: 'Emergency savings',
+    type: 'SAVINGS',
+    startingBalance: 4200,
+    currentBalance: 1000,
+    goal: 6000,
+    color: 'secondary',
+    icon: 'landmark',
+    isArchived: false,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 const meta = {
@@ -23,7 +40,22 @@ const meta = {
         onOpenChange: fn(),
         onSubmit: fn(),
     },
+    decorators: [withAppProviders],
     parameters: {
+        msw: {
+            handlers: [
+                http.get('*/api/v1/accounts/:id', () => HttpResponse.json({ data: account })),
+                http.get('*/api/v1/accounts/:id/balance-adjustments', ({ request }) => {
+                    const url = new URL(request.url)
+                    const page = Number(url.searchParams.get('page') ?? 1)
+                    const pageSize = Number(url.searchParams.get('pageSize') ?? 25)
+                    return HttpResponse.json({
+                        data: [],
+                        meta: { page, pageSize, total: 0, totalPages: 0 },
+                    })
+                }),
+            ],
+        },
         docs: {
             description: {
                 component:
@@ -42,17 +74,39 @@ export const Create: Story = {
 }
 
 export const Edit: Story = {
-    args: { mode: 'edit', initialValues: editValues, onArchive: fn() },
+    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
 export const MobileEdit: Story = {
-    args: { mode: 'edit', initialValues: editValues, onArchive: fn() },
+    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
+export const ReconcileBalance: Story = {
+    args: { mode: 'edit', account, initialValues: editValues },
+    play: async () => {
+        const canvas = within(document.body)
+        const action = await canvas.findByRole('button', { name: /Adjust balance:/i })
+        await waitFor(() => expect(action).toBeEnabled())
+        await userEvent.click(action)
+        await canvas.findByRole('dialog', { name: 'Adjust balance' })
+    },
+}
+
+export const BalanceAdjustmentHistory: Story = {
+    args: { mode: 'edit', account, initialValues: editValues },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(
+            await canvas.findByRole('button', { name: /Balance adjustment history:/i }),
+        )
+        await canvas.findByRole('dialog', { name: 'Balance adjustment history' })
+    },
+}
+
 export const ArchiveConfirmation: Story = {
-    args: { mode: 'edit', initialValues: editValues, onArchive: fn() },
+    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
     play: async () => {
         await userEvent.click(
             within(document.body).getByRole('button', { name: 'Archive account' }),
@@ -64,6 +118,7 @@ export const ArchiveConfirmation: Story = {
 export const ArchiveError: Story = {
     args: {
         mode: 'edit',
+        account,
         initialValues: editValues,
         onArchive: async () => {
             throw new Error('Archive unavailable.')
@@ -84,6 +139,7 @@ export const ArchiveError: Story = {
 export const PendingArchive: Story = {
     args: {
         mode: 'edit',
+        account,
         initialValues: editValues,
         onArchive: () => new Promise<void>(() => {}),
     },

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { History, Scale } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import {
@@ -6,10 +7,12 @@ import {
     CurrencyInput,
     FormError,
     IconPickerField,
+    SelectionFieldRow,
     SelectField,
     TextField,
 } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+import { formatCurrency } from '@/lib/format-currency'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 import {
     accountFormSchema,
@@ -23,7 +26,14 @@ type AccountFormProps = {
     submitLabel: string
     isPending?: boolean
     isArchivePending?: boolean
+    isReconciliationPending?: boolean
     errorMessage?: string | null
+    currentBalance?: number
+    canAdjustBalance?: boolean
+    isRefreshingBalance?: boolean
+    balanceRefreshError?: string | null
+    onAdjustBalance?: () => void
+    onViewBalanceHistory?: () => void
     onArchive?: () => Promise<void> | void
     onSubmit: (values: AccountFormValues) => Promise<void> | void
 }
@@ -52,7 +62,14 @@ export const AccountForm = ({
     submitLabel,
     isPending = false,
     isArchivePending = false,
+    isReconciliationPending = false,
     errorMessage,
+    currentBalance,
+    canAdjustBalance = false,
+    isRefreshingBalance = false,
+    balanceRefreshError,
+    onAdjustBalance,
+    onViewBalanceHistory,
     onArchive,
     onSubmit,
 }: AccountFormProps) => {
@@ -70,6 +87,7 @@ export const AccountForm = ({
     })
 
     const accountType = useWatch({ control, name: 'type' })
+    const isFormBusy = isPending || isSubmitting || isArchivePending || isReconciliationPending
 
     useEffect(() => {
         reset(initialValues ?? defaultValues)
@@ -86,6 +104,52 @@ export const AccountForm = ({
             noValidate
         >
             <DrawerBody className="space-y-4 py-4">
+                {currentBalance !== undefined && onViewBalanceHistory ? (
+                    <section
+                        aria-label="Current account balance and adjustment actions"
+                        className="space-y-2 border-b border-border/60 pb-4"
+                    >
+                        <div className="space-y-1 px-1 pb-1">
+                            <p className="text-sm text-muted-foreground">Current balance</p>
+                            <p className="text-2xl font-semibold tabular-nums">
+                                {formatCurrency(currentBalance)}
+                            </p>
+                        </div>
+                        {canAdjustBalance && onAdjustBalance ? (
+                            <SelectionFieldRow
+                                label="Adjust balance"
+                                ariaValueLabel={`Current balance ${formatCurrency(currentBalance)}`}
+                                value={
+                                    <span className="flex min-w-0 flex-col gap-0.5">
+                                        <span>Adjust balance</span>
+                                        <span className="truncate text-xs font-normal text-muted-foreground">
+                                            Reconcile to an actual amount
+                                        </span>
+                                    </span>
+                                }
+                                leading={<Scale className="size-4 text-muted-foreground" />}
+                                disabled={isFormBusy || isRefreshingBalance}
+                                onClick={onAdjustBalance}
+                            />
+                        ) : null}
+                        <SelectionFieldRow
+                            label="Balance adjustment history"
+                            value={
+                                <span className="flex min-w-0 flex-col gap-0.5">
+                                    <span>Balance adjustment history</span>
+                                    <span className="truncate text-xs font-normal text-muted-foreground">
+                                        View past corrections
+                                    </span>
+                                </span>
+                            }
+                            leading={<History className="size-4 text-muted-foreground" />}
+                            disabled={isFormBusy}
+                            onClick={onViewBalanceHistory}
+                        />
+                        <FormError message={balanceRefreshError} />
+                    </section>
+                ) : null}
+
                 <TextField
                     id="account-name"
                     label="Account name"
@@ -174,7 +238,7 @@ export const AccountForm = ({
                             onValueChange={field.onChange}
                             onBlur={field.onBlur}
                             ref={field.ref}
-                            disabled={isPending || isSubmitting}
+                            disabled={isFormBusy}
                             error={fieldState.error?.message}
                         />
                     )}
@@ -192,7 +256,7 @@ export const AccountForm = ({
                             onValueChange={field.onChange}
                             onBlur={field.onBlur}
                             ref={field.ref}
-                            disabled={isPending || isSubmitting}
+                            disabled={isFormBusy}
                             error={fieldState.error?.message}
                         />
                     )}
@@ -205,6 +269,7 @@ export const AccountForm = ({
                     type="submit"
                     className="w-full"
                     isLoading={isPending || isSubmitting}
+                    disabled={isArchivePending || isReconciliationPending}
                     loadingText="Saving..."
                 >
                     {submitLabel}
@@ -217,7 +282,7 @@ export const AccountForm = ({
                             color="destructive"
                             variant="outlined"
                             className="w-full"
-                            disabled={isPending || isSubmitting || isArchivePending}
+                            disabled={isFormBusy}
                             isLoading={isArchivePending}
                             loadingText="Archiving..."
                             onClick={onArchive}

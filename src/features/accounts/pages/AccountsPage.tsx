@@ -127,6 +127,7 @@ export const AccountsPage = () => {
             <AccountDialog
                 open={isDialogOpen}
                 mode={activeAccount ? 'edit' : 'create'}
+                account={activeAccount}
                 initialValues={initialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
                 isArchivePending={deleteMutation.isPending}

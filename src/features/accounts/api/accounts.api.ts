@@ -4,6 +4,10 @@ import type {
     CreateAccountPayload,
     UpdateAccountPayload,
     GetAccountsParams,
+    AccountBalanceAdjustmentResult,
+    AccountBalanceAdjustmentHistoryResponse,
+    CreateAccountBalanceAdjustmentPayload,
+    GetAccountBalanceAdjustmentsParams,
 } from '@/features/accounts/types/account.types'
 
 const buildQuery = (params?: GetAccountsParams) => {
@@ -45,4 +49,31 @@ export const deleteAccount = async (id: string): Promise<void> => {
     await apiClient<{ data: Account }>(`/accounts/${id}`, {
         method: 'DELETE',
     })
+}
+
+export const createAccountBalanceAdjustment = async (
+    id: string,
+    input: CreateAccountBalanceAdjustmentPayload,
+): Promise<AccountBalanceAdjustmentResult> => {
+    const response = await apiClient<{ data: AccountBalanceAdjustmentResult }>(
+        `/accounts/${id}/balance-adjustments`,
+        {
+            method: 'POST',
+            body: input,
+        },
+    )
+    return response.data
+}
+
+export const getAccountBalanceAdjustments = async (
+    id: string,
+    params: GetAccountBalanceAdjustmentsParams = {},
+): Promise<AccountBalanceAdjustmentHistoryResponse> => {
+    const query = new URLSearchParams()
+    query.set('page', String(params.page ?? 1))
+    query.set('pageSize', String(params.pageSize ?? 25))
+    const response = await apiClient<AccountBalanceAdjustmentHistoryResponse>(
+        `/accounts/${id}/balance-adjustments?${query.toString()}`,
+    )
+    return response
 }

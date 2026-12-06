@@ -159,6 +159,143 @@ test('authenticated users can create an account and record an expense', async ({
     ).toBeVisible()
 })
 
+test('reconciles an account balance and displays its immutable history', async ({ page }) => {
+    await mockAuthenticatedSession(page)
+
+    const now = '2026-01-01T00:00:00.000Z'
+    let account = {
+        id: 'account-reconcile',
+        name: 'Reconciliation account',
+        type: 'CHECKING' as const,
+        startingBalance: 1000,
+        currentBalance: 1250,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        isArchived: false,
+        createdAt: now,
+        updatedAt: now,
+    }
+    const adjustments: {
+        id: string
+        accountId: string
+        amount: number
+        previousBalance: number
+        resultingBalance: number
+        note: string | null
+        createdAt: string
+    }[] = []
+    let transactionRequests = 0
+
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [account] }),
+        }),
+    )
+    await page.route(/\/api\/v1\/accounts\/[^/]+\/balance-adjustments(?:\?.*)?$/, async (route) => {
+        const request = route.request()
+        if (request.method() === 'POST') {
+            const body = (await request.postDataJSON()) as {
+                actualBalance: number
+                note?: string | null
+            }
+            expect(Object.keys(body).sort()).toEqual(['actualBalance', 'note'])
+            const previousBalance = account.currentBalance
+            account = { ...account, currentBalance: body.actualBalance }
+            const adjustment = {
+                id: 'adjustment-1',
+                accountId: account.id,
+                amount: -20,
+                previousBalance,
+                resultingBalance: body.actualBalance,
+                note: body.note ?? null,
+                createdAt: now,
+            }
+            adjustments.unshift(adjustment)
+            return route.fulfill({
+                status: 201,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    data: { adjustment, currentBalance: account.currentBalance, noOp: false },
+                }),
+            })
+        }
+
+        const url = new URL(request.url())
+        const pageNumber = Number(url.searchParams.get('page') ?? 1)
+        const pageSize = Number(url.searchParams.get('pageSize') ?? 25)
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: adjustments,
+                meta: {
+                    page: pageNumber,
+                    pageSize,
+                    total: adjustments.length,
+                    totalPages: Math.ceil(adjustments.length / pageSize),
+                },
+            }),
+        })
+    })
+    await page.route(/\/api\/v1\/accounts\/[^/]+$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: account }),
+        }),
+    )
+    await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, async (route) => {
+        transactionRequests += 1
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: [],
+                meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+            }),
+        })
+    })
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/accounts')
+
+    await page.getByRole('button', { name: 'Edit Reconciliation account' }).click()
+    const accountDialog = page.getByRole('dialog', { name: 'Edit account' })
+    const startingBalance = accountDialog.getByLabel(/Starting balance/i)
+    const startingBalanceBefore = await startingBalance.inputValue()
+    await accountDialog.getByRole('button', { name: /Adjust balance:/i }).click()
+
+    const adjustmentDialog = page.getByRole('dialog', { name: 'Adjust balance' })
+    await expect(adjustmentDialog).toBeVisible()
+    await expect(adjustmentDialog.getByText(/1\s*250,00/)).toBeVisible()
+    const actualBalance = adjustmentDialog.getByLabel('Actual balance')
+    await actualBalance.click()
+    await actualBalance.selectText()
+    await actualBalance.type('1230')
+    await expect(actualBalance).toHaveValue('1230')
+    await expect(adjustmentDialog.getByTestId('balance-correction-preview')).toContainText(/-20,00/)
+    await adjustmentDialog.getByLabel('Note (optional)').fill('Bank statement reconciliation')
+    await adjustmentDialog.getByRole('button', { name: 'Adjust balance' }).click()
+
+    await expect(adjustmentDialog).toBeHidden()
+    await expect(accountDialog.getByText(/1\s*230,00/)).toBeVisible()
+    expect(await startingBalance.inputValue()).toBe(startingBalanceBefore)
+    expect(account.startingBalance).toBe(1000)
+    expect(transactionRequests).toBe(0)
+
+    await accountDialog.getByRole('button', { name: /Balance adjustment history:/i }).click()
+    const historyDialog = page.getByRole('dialog', { name: 'Balance adjustment history' })
+    await expect(historyDialog.getByText('Bank statement reconciliation')).toBeVisible()
+    await expect(historyDialog.getByText(/-20,00/)).toBeVisible()
+    await expect(historyDialog.getByText(/1\s*250,00/)).toBeVisible()
+    await expect(historyDialog.getByText(/1\s*230,00/)).toBeVisible()
+})
+
 test('keeps long account content and dialogs within responsive viewports', async ({ page }) => {
     const account = {
         id: 'account-responsive',

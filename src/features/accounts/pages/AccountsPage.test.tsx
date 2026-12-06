@@ -24,6 +24,22 @@ vi.mock('@/features/accounts/hooks', () => ({
         isFetching: false,
         refetch: refetchMock,
     }),
+    useAccount: () => ({
+        data: undefined,
+        isFetching: false,
+        refetch: vi.fn().mockResolvedValue({ isError: false, data: createAccount() }),
+    }),
+    useAccountBalanceAdjustments: () => ({
+        data: { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 } },
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: vi.fn(),
+    }),
+    useCreateAccountBalanceAdjustment: () => ({
+        mutateAsync: vi.fn(),
+        isPending: false,
+    }),
     useCreateAccount: () => ({ mutateAsync: createMock, isPending: false }),
     useUpdateAccount: () => ({ mutateAsync: updateMock, isPending: false }),
     useDeleteAccount: () => ({ mutateAsync: deleteMock, isPending: false }),
@@ -95,5 +111,6 @@ describe('AccountsPage', () => {
         await user.click(await screen.findByRole('button', { name: 'Create account' }))
 
         expect(screen.getByRole('dialog', { name: 'Create account' })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
     })
 })
