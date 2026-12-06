@@ -2,7 +2,7 @@ import { forwardRef, useMemo, useState } from 'react'
 import type { ComponentRef, FocusEventHandler } from 'react'
 import { Wallet } from 'lucide-react'
 import { FormField } from '@/components/form/FormField'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/forms/RadioGroup'
+import { RadioGroup } from '@/components/ui/forms/RadioGroup'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
 import { SelectField } from './SelectField'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,7 @@ import { getFieldDescribedBy } from './fieldUtils'
 import { SelectionFieldRow } from './SelectionFieldRow'
 import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
+import { SelectionMenuOption } from './SelectionMenuOption'
 
 const NO_CATEGORY_VALUE = '__no_category__'
 
@@ -155,23 +156,16 @@ export const CategorySelectionField = forwardRef<
         }
 
         const renderCategoryOption = (category: Category) => (
-            <RadioGroupItem
+            <SelectionMenuOption
                 key={category.id}
                 value={category.id}
+                selected={category.id === value}
                 disabled={category.isArchived && category.id !== value}
-                onClick={() => {
-                    if (category.id === value) setOpen(false)
-                }}
-                className={cn(
-                    'h-auto w-full justify-start gap-3 rounded-lg border border-border p-3',
-                    'text-left text-foreground data-checked:border-primary data-checked:bg-primary-background',
-                )}
+                onSameSelected={() => setOpen(false)}
             >
-                <span className="min-w-0 flex-1 truncate">
-                    {category.name}
-                    {category.isArchived ? ' (archived)' : ''}
-                </span>
-            </RadioGroupItem>
+                {category.name}
+                {category.isArchived ? ' (archived)' : ''}
+            </SelectionMenuOption>
         )
 
         return (
@@ -241,21 +235,16 @@ export const CategorySelectionField = forwardRef<
                         aria-label="Categories"
                         value={drawerValue}
                         onValueChange={selectOption}
-                        className="gap-4"
+                        className="gap-0"
                     >
                         {includeNoCategory ? (
-                            <RadioGroupItem
+                            <SelectionMenuOption
                                 value={NO_CATEGORY_VALUE}
-                                onClick={() => {
-                                    if (value === null) setOpen(false)
-                                }}
-                                className={cn(
-                                    'h-auto w-full justify-start gap-3 rounded-lg border border-border p-3',
-                                    'text-left text-foreground data-checked:border-primary data-checked:bg-primary-background',
-                                )}
+                                selected={value === null}
+                                onSameSelected={() => setOpen(false)}
                             >
                                 No category
-                            </RadioGroupItem>
+                            </SelectionMenuOption>
                         ) : null}
                         {filteredSections.map(({ section, categories: sectionCategories }) => (
                             <div key={section.id} className="space-y-2">

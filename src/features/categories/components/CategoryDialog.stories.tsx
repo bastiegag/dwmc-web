@@ -69,6 +69,17 @@ export const Edit: Story = {
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
+export const ContextualCreate: Story = {
+    args: {
+        initialValues: {
+            name: '',
+            icon: 'shopping-cart',
+            sectionId: 'section-needs',
+        },
+    },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
 export const MobileEdit: Story = {
     args: {
         mode: 'edit',

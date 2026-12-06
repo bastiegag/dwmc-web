@@ -23,7 +23,6 @@ import {
     SectionList,
 } from '@/features/categories/components'
 import { PageHeader } from '@/components/layout'
-import { usePrimaryAction } from '@/shared/primary-action'
 import { getErrorMessage } from '@/shared/errors'
 
 export const CategoriesPage = () => {
@@ -42,12 +41,12 @@ export const CategoriesPage = () => {
 
     const [activeSection, setActiveSection] = useState<SectionWithCategories | null>(null)
     const [activeCategory, setActiveCategory] = useState<Category | null>(null)
+    const [createCategorySectionId, setCreateCategorySectionId] = useState<string | null>(null)
 
     const [sectionFormError, setSectionFormError] = useState<string | null>(null)
     const [categoryFormError, setCategoryFormError] = useState<string | null>(null)
 
     const sections = sectionsQuery.data ?? []
-    const hasSections = sections.length > 0
     const hasSectionsData = sectionsQuery.data !== undefined
 
     const openCreateSection = useCallback(() => {
@@ -56,23 +55,12 @@ export const CategoriesPage = () => {
         setSectionDialogOpen(true)
     }, [])
 
-    const openCreateCategory = useCallback(() => {
+    const openCreateCategory = useCallback((sectionId: string) => {
         setActiveCategory(null)
+        setCreateCategorySectionId(sectionId)
         setCategoryFormError(null)
         setCategoryDialogOpen(true)
     }, [])
-
-    usePrimaryAction(
-        hasSections
-            ? {
-                  label: 'Add category',
-                  onClick: openCreateCategory,
-              }
-            : {
-                  label: 'Add section',
-                  onClick: openCreateSection,
-              },
-    )
 
     const sectionInitialValues = useMemo<SectionFormValues | undefined>(() => {
         if (!activeSection) return undefined
@@ -84,14 +72,18 @@ export const CategoriesPage = () => {
     }, [activeSection])
 
     const categoryInitialValues = useMemo<CategoryFormValues | undefined>(() => {
-        if (!activeCategory) return undefined
+        if (!activeCategory) {
+            return createCategorySectionId
+                ? { name: '', icon: 'shopping-cart', sectionId: createCategorySectionId }
+                : undefined
+        }
 
         return {
             name: activeCategory.name,
             icon: activeCategory.icon,
             sectionId: activeCategory.sectionId,
         }
-    }, [activeCategory])
+    }, [activeCategory, createCategorySectionId])
 
     const closeSectionDialog = () => {
         setSectionDialogOpen(false)
@@ -102,6 +94,7 @@ export const CategoriesPage = () => {
     const closeCategoryDialog = () => {
         setCategoryDialogOpen(false)
         setActiveCategory(null)
+        setCreateCategorySectionId(null)
         setCategoryFormError(null)
     }
 
@@ -164,16 +157,14 @@ export const CategoriesPage = () => {
                 description="Manage your categories and sections."
                 className="max-w-4xl"
                 actions={
-                    hasSections ? (
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            className="min-h-11"
-                            onClick={openCreateSection}
-                        >
-                            Add section
-                        </Button>
-                    ) : undefined
+                    <Button
+                        type="button"
+                        variant="outlined"
+                        className="min-h-11"
+                        onClick={openCreateSection}
+                    >
+                        Add section
+                    </Button>
                 }
             />
 
@@ -214,8 +205,10 @@ export const CategoriesPage = () => {
                             setSectionFormError(null)
                             setSectionDialogOpen(true)
                         }}
+                        onAddCategory={openCreateCategory}
                         onEditCategory={(category) => {
                             setActiveCategory(category)
+                            setCreateCategorySectionId(null)
                             setCategoryFormError(null)
                             setCategoryDialogOpen(true)
                         }}

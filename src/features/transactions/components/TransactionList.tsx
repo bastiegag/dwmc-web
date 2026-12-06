@@ -59,10 +59,7 @@ export const TransactionList = ({
                                     className="divide-y divide-border/60"
                                 >
                                     {group.items.map((transaction) => (
-                                        <li
-                                            key={transaction.id}
-                                            className="py-3 first:pt-0 last:pb-0"
-                                        >
+                                        <li key={transaction.id} className="py-1">
                                             <TransactionItem
                                                 transaction={transaction}
                                                 onEdit={onEdit}

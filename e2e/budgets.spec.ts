@@ -337,7 +337,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
 
     await page.goto('/categories?month=2026-06')
     await page.getByRole('heading', { name: 'Categories' }).waitFor()
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add category to Food' }).click()
     await page.getByLabel('Category name').fill('Groceries')
     await chooseOption(page, 'Section', 'Food')
     await page.getByRole('button', { name: 'Create category' }).click()
@@ -433,7 +433,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
 
     await page.goto('/categories?month=2026-06')
     await page.getByRole('heading', { name: 'Categories' }).waitFor()
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add category to Food' }).click()
     await page.getByLabel('Category name').fill(categoryName)
     await chooseIconOption(page, 'Icon', 'Shopping bag')
     await chooseOption(page, 'Section', 'Food')

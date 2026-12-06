@@ -54,6 +54,7 @@ const meta = {
     args: {
         sections,
         onEditSection: fn(),
+        onAddCategory: fn(),
         onEditCategory: fn<(category: Category) => void>(),
     },
 } satisfies Meta<typeof SectionList>

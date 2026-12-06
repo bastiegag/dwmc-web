@@ -11,11 +11,18 @@ export const chooseOption = async (page: Page, label: string, option: string) =>
     }
 
     if (label === 'Type') {
-        await page.getByRole('radio', { name: option, exact: true }).click()
-        return
+        const radio = page.getByRole('radio', { name: option, exact: true })
+        if (await radio.count()) {
+            await radio.click()
+            return
+        }
     }
 
-    const title = /account/i.test(label) ? 'Select account' : 'Select category'
+    const title = /account/i.test(label)
+        ? 'Select account'
+        : /category/i.test(label)
+          ? 'Select category'
+          : `Select ${label.toLowerCase()}`
     const trigger = page.getByRole('button', {
         name: new RegExp(`^${escapeRegExp(label)}(?:: .*)?$`),
     })

@@ -4,6 +4,34 @@ import { TransactionRow } from './TransactionRow'
 import { formatCurrency } from '@/lib/format-currency'
 
 describe('TransactionRow', () => {
+    it('uses the category row treatment and adds a decorative chevron only when interactive', () => {
+        const { rerender } = render(
+            <TransactionRow
+                type="EXPENSE"
+                amount={84.32}
+                date="2026-11-06"
+                description="Neighbourhood Market"
+                onSelect={() => undefined}
+            />,
+        )
+
+        const button = screen.getByRole('button', { name: /Neighbourhood Market/ })
+        expect(button).toHaveClass('min-h-12', 'px-2', 'py-2', 'gap-3', 'hover:bg-accent/70')
+        expect(button.querySelector('.lucide-chevron-right')).toHaveAttribute('aria-hidden', 'true')
+
+        rerender(
+            <TransactionRow
+                type="EXPENSE"
+                amount={84.32}
+                date="2026-11-06"
+                description="Neighbourhood Market"
+            />,
+        )
+
+        expect(screen.queryByRole('button')).not.toBeInTheDocument()
+        expect(document.querySelector('.lucide-chevron-right')).not.toBeInTheDocument()
+    })
+
     it('formats the raw amount and calendar date while keeping transaction type visible', () => {
         render(
             <TransactionRow

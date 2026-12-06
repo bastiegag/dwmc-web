@@ -15,11 +15,13 @@ describe('SectionCard', () => {
             { name: 'Food and household essentials' },
         )
         const onEditSection = vi.fn()
+        const onAddCategory = vi.fn()
 
         render(
             <SectionCard
                 section={section}
                 onEditSection={onEditSection}
+                onAddCategory={onAddCategory}
                 onEditCategory={vi.fn()}
             />,
         )
@@ -37,6 +39,10 @@ describe('SectionCard', () => {
         expect(editButton).toHaveClass('min-h-11', 'min-w-11')
         await user.click(editButton)
         expect(onEditSection).toHaveBeenCalledWith(section)
+        await user.click(
+            screen.getByRole('button', { name: 'Add category to Food and household essentials' }),
+        )
+        expect(onAddCategory).toHaveBeenCalledWith(section.id)
     })
 
     it('keeps section and category edit actions available for archived entities', async () => {
@@ -44,12 +50,14 @@ describe('SectionCard', () => {
         const category = createCategory({ isArchived: true })
         const section = createSectionWithCategories([category], { isArchived: true })
         const onEditSection = vi.fn()
+        const onAddCategory = vi.fn()
         const onEditCategory = vi.fn()
 
         render(
             <SectionCard
                 section={section}
                 onEditSection={onEditSection}
+                onAddCategory={onAddCategory}
                 onEditCategory={onEditCategory}
             />,
         )
@@ -59,6 +67,10 @@ describe('SectionCard', () => {
         await user.click(screen.getByRole('button', { name: 'Edit category Groceries (archived)' }))
         expect(onEditSection).toHaveBeenCalledWith(section)
         expect(onEditCategory).toHaveBeenCalledWith(category)
+        expect(onAddCategory).not.toHaveBeenCalled()
+        expect(
+            screen.queryByRole('button', { name: 'Add category to Food' }),
+        ).not.toBeInTheDocument()
         expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     })
 })

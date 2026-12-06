@@ -23,6 +23,20 @@ export const Default: Story = {
     args: { placeholder: 'Choose an account' },
 }
 
+export const MobileDrawer: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const LongOptionList: Story = {
+    args: {
+        options: Array.from({ length: 20 }, (_, index) => ({
+            value: `account-${index + 1}`,
+            label: `Account option ${index + 1}`,
+        })),
+        placeholder: 'Choose an account',
+    },
+}
+
 export const DescriptionAndRequired: Story = {
     args: {
         description: 'Choose the account for this transaction.',

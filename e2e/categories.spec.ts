@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
-import { chooseIconOption } from './form-helpers.js'
+import { chooseIconOption, chooseOption } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
 const selectSection = async (page: import('@playwright/test').Page, name: string) => {
-    await page.getByRole('combobox', { name: 'Section' }).click()
-    await page.getByRole('option', { name }).click()
+    await chooseOption(page, 'Section', name)
 }
 
 test('authenticated users can manage Sections and Categories', async ({ page }) => {
@@ -130,7 +129,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     await expect(page.getByRole('heading', { name: 'Categories' })).toBeVisible()
     await expect(page.getByText('Food')).toBeVisible()
 
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add category to Food' }).click()
     await page.getByLabel('Category name').fill('Groceries')
     await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
@@ -248,12 +247,12 @@ test('a new user can create a section and then organize a category inside it', a
     await page.goto('/categories')
 
     await expect(page.getByRole('heading', { name: 'No categories yet' })).toBeVisible()
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add section' }).click()
     await page.getByLabel('Section name').fill('Food')
     await page.getByRole('button', { name: 'Create section' }).click()
     await expect(page.getByText('Food')).toBeVisible()
 
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add category to Food' }).click()
     await page.getByLabel('Category name').fill('Groceries')
     await chooseIconOption(page, 'Icon', 'Shopping cart')
     await selectSection(page, 'Food')
@@ -349,7 +348,7 @@ test('category layout and dialogs adapt across responsive viewports', async ({ p
     await page.keyboard.press('Escape')
     await expect(editDialog).not.toBeVisible()
 
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: `Add category to ${sectionName}` }).click()
     const dialog = page.getByRole('dialog', { name: 'Create category' })
     await expect(dialog).toBeVisible()
 

@@ -27,6 +27,16 @@ type Story = StoryObj<typeof meta>
 
 export const Create: Story = { args: {} }
 
+export const ContextualCreate: Story = {
+    args: {
+        initialValues: {
+            name: '',
+            icon: 'shopping-cart',
+            sectionId: 'section-needs',
+        },
+    },
+}
+
 export const Edit: Story = {
     args: {
         initialValues: {

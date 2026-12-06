@@ -13,6 +13,8 @@ describe('TransactionIconBadge', () => {
         )
 
         const badge = screen.getByRole('img', { name: 'expense transaction' })
+        expect(badge).toHaveClass('size-9')
+        expect(badge.querySelector('svg')).toHaveClass('size-4')
         expect(badge).toHaveClass('bg-secondary')
         expect(badge).toHaveAttribute(
             'style',

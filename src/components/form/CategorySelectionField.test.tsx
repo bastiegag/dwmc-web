@@ -100,6 +100,7 @@ describe('CategorySelectionField', () => {
         await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Select category' })
         expect(screen.getByRole('radio', { name: 'Old dining (archived)' })).toBeDisabled()
+        expect(screen.getByRole('radio', { name: 'Groceries' })).toHaveClass('border-0', 'min-h-11')
         await user.type(screen.getByRole('searchbox', { name: 'Search categories' }), 'trans')
         expect(screen.getByRole('radio', { name: 'Transit' })).toBeInTheDocument()
         expect(screen.queryByRole('radio', { name: 'Groceries' })).not.toBeInTheDocument()

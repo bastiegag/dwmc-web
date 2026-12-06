@@ -1,32 +1,22 @@
-import { forwardRef, useState } from 'react'
+import { Children, forwardRef, isValidElement, useState } from 'react'
 import type { ComponentPropsWithoutRef, ComponentRef, ReactNode } from 'react'
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectGroupLabel,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui'
-import type { SelectContentProps } from '@/components/ui'
 import { FormField } from './FormField'
 import { getFieldDescribedBy } from './fieldUtils'
+import {
+    ResponsiveSelect,
+    type ResponsiveSelectGroup,
+    type ResponsiveSelectOption,
+} from './ResponsiveSelect'
+import { Select, SelectTrigger } from '@/components/ui'
+import type { SelectContentProps } from '@/components/ui'
 
-export interface SelectFieldOption {
-    value: string
-    label: ReactNode
-    disabled?: boolean
-}
+export type SelectFieldOption = ResponsiveSelectOption
 
-export interface SelectFieldGroup {
-    label: ReactNode
-    options: SelectFieldOption[]
-}
+export type SelectFieldGroup = ResponsiveSelectGroup
 
 export interface SelectFieldProps extends Omit<
     ComponentPropsWithoutRef<typeof Select>,
-    'children'
+    'children' | 'value' | 'defaultValue' | 'onValueChange'
 > {
     id: string
     label: string
@@ -36,6 +26,9 @@ export interface SelectFieldProps extends Omit<
     options?: SelectFieldOption[]
     groups?: SelectFieldGroup[]
     valueLabel?: ReactNode
+    value?: string | null
+    defaultValue?: string
+    onValueChange?: (value: string, ...details: unknown[]) => void
     children?: ReactNode
     className?: string
     fieldClassName?: string
@@ -79,29 +72,29 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
         ]
         const selectedLabel =
             valueLabel ?? allOptions.find((option) => option.value === selectedValue)?.label
-        const defaultContent = (
-            <>
-                {options?.map((option) => (
-                    <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
-                        {option.label}
-                    </SelectItem>
-                ))}
-                {groups?.map((group, index) => (
-                    <SelectGroup key={index}>
-                        <SelectGroupLabel>{group.label}</SelectGroupLabel>
-                        {group.options.map((option) => (
-                            <SelectItem
-                                key={option.value}
-                                value={option.value}
-                                disabled={option.disabled}
-                            >
-                                {option.label}
-                            </SelectItem>
-                        ))}
-                    </SelectGroup>
-                ))}
-            </>
-        )
+        const childrenOptions: SelectFieldOption[] = []
+        const collectChildOptions = (nodes: ReactNode) => {
+            Children.forEach(nodes, (node) => {
+                if (!isValidElement(node)) return
+
+                const childProps = node.props as {
+                    value?: unknown
+                    disabled?: boolean
+                    children?: ReactNode
+                }
+                if (typeof childProps.value === 'string') {
+                    childrenOptions.push({
+                        value: childProps.value,
+                        label: childProps.children,
+                        disabled: childProps.disabled,
+                    })
+                    return
+                }
+                collectChildOptions(childProps.children)
+            })
+        }
+        collectChildOptions(children)
+        const mobileOptions = options?.length || groups?.length ? allOptions : childrenOptions
         const handleValueChange: NonNullable<SelectFieldProps['onValueChange']> = (
             nextValue,
             ...details
@@ -120,28 +113,28 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
                 disabled={disabled}
                 className={fieldClassName}
             >
-                <Select
+                <ResponsiveSelect
                     {...selectProps}
+                    id={id}
+                    label={label}
                     value={value}
                     defaultValue={defaultValue}
                     onValueChange={handleValueChange}
                     required={required}
                     disabled={disabled}
-                >
-                    <SelectTrigger
-                        ref={ref}
-                        id={id}
-                        aria-invalid={Boolean(error)}
-                        aria-required={required || undefined}
-                        aria-describedby={describedBy}
-                        data-invalid={Boolean(error) || undefined}
-                        onBlur={onBlur}
-                        className={className}
-                    >
-                        <SelectValue placeholder={placeholder}>{selectedLabel}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent {...contentProps}>{children ?? defaultContent}</SelectContent>
-                </Select>
+                    ref={ref}
+                    onBlur={onBlur}
+                    placeholder={placeholder}
+                    valueLabel={selectedLabel}
+                    options={options}
+                    groups={groups}
+                    mobileOptions={mobileOptions}
+                    invalid={Boolean(error)}
+                    describedBy={describedBy}
+                    className={className}
+                    contentProps={contentProps}
+                    children={children}
+                />
             </FormField>
         )
     },

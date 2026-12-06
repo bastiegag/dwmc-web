@@ -158,6 +158,11 @@ the nested selection drawer on mobile; the icon selector searches the shared
 finance registry. Their mobile triggers preview the selected value.
 Selection drawers close after a choice and leave the parent form mounted. Do
 not nest a second form or add another overlay manager.
+Standard mobile select options use the same menu-row language as desktop
+`SelectItem`: a plain full-width row with a reserved leading check indicator,
+no individual card border, and a minimum 44px touch target. Category selection
+uses the same row treatment while retaining its search and grouped options;
+color and icon pickers remain specialized grids.
 Use `DateNavigatorField` for transaction dates that support local-calendar
 previous/next-day navigation. It wraps the existing calendar control; map its
 `Date` values to date-only form/API strings with

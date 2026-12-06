@@ -42,6 +42,7 @@ const meta = {
     args: {
         section,
         onEditSection: fn(),
+        onAddCategory: fn(),
         onEditCategory: fn(),
     },
 } satisfies Meta<typeof SectionCard>
@@ -53,6 +54,10 @@ export const Default: Story = { args: {} }
 
 export const EmptySection: Story = {
     args: { section: { ...section, categories: [] } },
+}
+
+export const AddCategory: Story = {
+    args: { onAddCategory: fn() },
 }
 
 export const MultipleCategories: Story = {

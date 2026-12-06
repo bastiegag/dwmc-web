@@ -39,13 +39,13 @@ export const TransactionIconBadge = ({ type, categoryIcon, sectionColor, size = 
             aria-label={`${type.toLowerCase()} transaction`}
             className={cn(
                 'grid shrink-0 place-items-center rounded-full',
-                size === 'sm' ? 'size-10' : 'size-11',
+                size === 'sm' ? 'size-10' : 'size-9',
                 colorClassName ?? 'bg-muted',
                 !color && 'text-foreground',
             )}
             style={color ? { color: `var(--${color}-foreground)` } : undefined}
         >
-            <Icon className={size === 'sm' ? 'size-4' : 'size-5'} aria-hidden="true" />
+            <Icon className="size-4" aria-hidden="true" />
         </span>
     )
 }

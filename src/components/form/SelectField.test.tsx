@@ -2,6 +2,7 @@ import { Controller, useForm } from 'react-hook-form'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@/test/utils/render'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { SelectField } from './SelectField'
 
 const options = [
@@ -96,9 +97,66 @@ describe('SelectField', () => {
 
         render(<SelectForm />)
         await user.click(screen.getByRole('combobox', { name: 'Account' }))
-        await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+        await user.click(await screen.findByRole('option', { name: 'Savings' }))
         await user.click(screen.getByRole('button', { name: 'Save' }))
 
         expect(onSubmit).toHaveBeenCalledWith({ account: 'savings' }, expect.anything())
+    })
+
+    it('uses the selection drawer on mobile and returns focus after selection', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+
+        render(
+            <SelectField
+                id="mobile-account"
+                label="Account"
+                options={options}
+                value="checking"
+                onValueChange={onValueChange}
+            />,
+        )
+
+        const trigger = screen.getByRole('button', { name: 'Account: Checking' })
+        await user.click(trigger)
+        const drawer = await screen.findByRole('dialog', { name: 'Select account' })
+        expect(drawer).toBeInTheDocument()
+        const selectedOption = screen.getByRole('radio', { name: 'Checking' })
+        expect(selectedOption).toHaveClass('border-0', 'min-h-11')
+        expect(selectedOption.querySelector('.lucide-check')).toBeInTheDocument()
+        expect(
+            screen.getByRole('radio', { name: 'Savings' }).querySelector('.lucide-check'),
+        ).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('radio', { name: 'Checking' }))
+        expect(onValueChange).not.toHaveBeenCalled()
+        expect(screen.queryByRole('dialog', { name: 'Select account' })).not.toBeInTheDocument()
+
+        await user.click(trigger)
+        await user.click(screen.getByRole('radio', { name: 'Savings' }))
+
+        expect(onValueChange).toHaveBeenCalledWith('savings', expect.anything())
+        expect(screen.queryByRole('dialog', { name: 'Select account' })).not.toBeInTheDocument()
+        expect(trigger).toHaveFocus()
+        restoreMatchMedia()
+    })
+
+    it('preserves disabled options in the mobile selection drawer', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+
+        render(
+            <SelectField
+                id="mobile-account-disabled"
+                label="Account"
+                options={[...options, { value: 'closed', label: 'Closed', disabled: true }]}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Account: Select an option' }))
+        await screen.findByRole('dialog', { name: 'Select account' })
+        expect(screen.getByRole('radio', { name: 'Closed' })).toBeDisabled()
+        restoreMatchMedia()
     })
 })

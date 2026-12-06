@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Archive } from 'lucide-react'
 import { IconPickerField, FormError, SelectField, TextField } from '@/components/form'
-import { Button, DrawerBody, DrawerFooter, SelectItem } from '@/components/ui'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import {
     categoryFormSchema,
     type CategoryFormSubmitValues,
@@ -135,21 +135,14 @@ export const CategoryForm = ({
                                             ? `${selectedSection.name}${selectedSection.isArchived ? ' (archived)' : ''}`
                                             : undefined
                                     }
-                                >
-                                    {sections.map((section) => (
-                                        <SelectItem
-                                            key={section.id}
-                                            value={section.id}
-                                            disabled={
-                                                section.isArchived &&
-                                                section.id !== initialValues?.sectionId
-                                            }
-                                        >
-                                            {section.name}
-                                            {section.isArchived ? ' (archived)' : ''}
-                                        </SelectItem>
-                                    ))}
-                                </SelectField>
+                                    options={sections.map((section) => ({
+                                        value: section.id,
+                                        label: `${section.name}${section.isArchived ? ' (archived)' : ''}`,
+                                        disabled:
+                                            section.isArchived &&
+                                            section.id !== initialValues?.sectionId,
+                                    }))}
+                                />
                             )
                         }}
                     />

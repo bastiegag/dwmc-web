@@ -5,21 +5,22 @@ import { cn } from '@/lib/utils'
 
 export interface SelectionFieldRowProps extends Omit<
     ButtonHTMLAttributes<HTMLButtonElement>,
-    'aria-label' | 'children'
+    'aria-label' | 'children' | 'value'
 > {
     label: string
-    value: string
+    value: ReactNode
+    ariaValueLabel?: string
     leading?: ReactNode
 }
 
 export const SelectionFieldRow = forwardRef<HTMLButtonElement, SelectionFieldRowProps>(
-    ({ label, value, leading, disabled, className, ...props }, ref) => (
+    ({ label, value, ariaValueLabel, leading, disabled, className, ...props }, ref) => (
         <button
             {...props}
             ref={ref}
             type="button"
             disabled={disabled}
-            aria-label={`${label}: ${value}`}
+            aria-label={`${label}: ${ariaValueLabel ?? (typeof value === 'string' ? value : '')}`}
             className={cn(
                 'flex min-h-14 w-full min-w-0 items-center gap-3 border-b border-border/60 px-1 py-2',
                 'text-left text-sm text-foreground transition-colors motion-reduce:transition-none',

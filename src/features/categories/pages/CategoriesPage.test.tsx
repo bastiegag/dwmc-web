@@ -4,7 +4,6 @@ import { render, screen, waitFor, within } from '@/test/utils/render'
 import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
 import { createSectionWithCategories } from '@/test/fixtures/domain'
 import type { SectionWithCategories } from '@/features/categories/types'
-import { PrimaryActionButton } from '@/shared/primary-action'
 
 const createSectionMock = vi.fn().mockResolvedValue(undefined)
 const updateSectionMock = vi.fn().mockResolvedValue(undefined)
@@ -112,12 +111,7 @@ describe('CategoriesPage', () => {
 
     it('creates a section when the category list is empty', async () => {
         const user = userEvent.setup()
-        render(
-            <>
-                <CategoriesPage />
-                <PrimaryActionButton />
-            </>,
-        )
+        render(<CategoriesPage />)
 
         await user.click(screen.getByRole('button', { name: 'Add section' }))
         await user.type(screen.getByLabelText(/section name/i), 'Household')
@@ -130,21 +124,15 @@ describe('CategoriesPage', () => {
         )
     })
 
-    it('creates a category when sections already exist', async () => {
+    it('creates a category from its section action with that section preselected', async () => {
         const user = userEvent.setup()
         sectionsData = [createSectionWithCategories()]
-        render(
-            <>
-                <CategoriesPage />
-                <PrimaryActionButton />
-            </>,
-        )
+        render(<CategoriesPage />)
 
-        await user.click(screen.getByRole('button', { name: 'Add category' }))
+        await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Food')
         await user.type(screen.getByLabelText(/category name/i), 'Utilities')
         await user.click(screen.getByRole('radio', { name: 'Phone' }))
-        await user.click(screen.getByRole('combobox', { name: /section/i }))
-        await user.click(await screen.findByRole('option', { name: 'Food' }))
         await user.click(screen.getByRole('button', { name: 'Create category' }))
 
         await waitFor(() =>
@@ -154,6 +142,43 @@ describe('CategoriesPage', () => {
                 sectionId: 'section-1',
             }),
         )
+    })
+
+    it('shows contextual creation for each active section and hides it for archived sections', async () => {
+        const user = userEvent.setup()
+        const archivedSection = createSectionWithCategories([], {
+            id: 'section-archived',
+            name: 'Archived',
+            isArchived: true,
+        })
+        sectionsData = [createSectionWithCategories([], { name: 'Food' }), archivedSection]
+
+        render(<CategoriesPage />)
+
+        expect(screen.getByRole('button', { name: 'Add category to Food' })).toBeInTheDocument()
+        expect(
+            screen.queryByRole('button', { name: 'Add category to Archived' }),
+        ).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Food')
+    })
+
+    it('resets the contextual section when creation moves between sections', async () => {
+        const user = userEvent.setup()
+        sectionsData = [
+            createSectionWithCategories([], { id: 'section-food', name: 'Food' }),
+            createSectionWithCategories([], { id: 'section-home', name: 'Home' }),
+        ]
+
+        render(<CategoriesPage />)
+
+        await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Food')
+        await user.click(screen.getByRole('button', { name: 'Close category dialog' }))
+
+        await user.click(screen.getByRole('button', { name: 'Add category to Home' }))
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Home')
     })
 
     it('keeps section creation available after sections exist', async () => {

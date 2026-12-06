@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { TransactionIconBadge } from './TransactionIconBadge'
 import type { TransactionType } from '@/features/transactions/types/transaction.types'
 import { formatCurrency } from '@/lib/format-currency'
@@ -36,7 +37,7 @@ export const TransactionRow = ({
     const dateTime = isValidDateOnly(dateKey) ? dateKey : undefined
 
     const content = (
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 flex-1 items-center gap-3">
             <TransactionIconBadge
                 type={type}
                 categoryIcon={categoryIcon}
@@ -75,10 +76,11 @@ export const TransactionRow = ({
     return onSelect ? (
         <button
             type="button"
-            className="min-h-11 w-full rounded-md text-left transition-colors hover:bg-accent/50 active:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent/70 active:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
             onClick={onSelect}
         >
             {content}
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
     ) : (
         content

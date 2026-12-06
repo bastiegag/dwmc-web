@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import type { SectionWithCategories } from '@/features/categories/types'
 import { Badge, Button, Card } from '@/components/ui'
 import { CategoryList } from './CategoryList'
@@ -7,10 +7,16 @@ import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-co
 type SectionCardProps = {
     section: SectionWithCategories
     onEditSection: (section: SectionWithCategories) => void
+    onAddCategory: (sectionId: string) => void
     onEditCategory: (category: SectionWithCategories['categories'][number]) => void
 }
 
-export const SectionCard = ({ section, onEditSection, onEditCategory }: SectionCardProps) => {
+export const SectionCard = ({
+    section,
+    onEditSection,
+    onAddCategory,
+    onEditCategory,
+}: SectionCardProps) => {
     const colorClassName = isSemanticColor(section.color)
         ? getSemanticColorClassName(section.color)
         : undefined
@@ -57,6 +63,18 @@ export const SectionCard = ({ section, onEditSection, onEditCategory }: SectionC
                     sectionColor={section.color}
                     onEditCategory={onEditCategory}
                 />
+                {!section.isArchived ? (
+                    <Button
+                        type="button"
+                        variant="link"
+                        className="min-h-11 w-full justify-start"
+                        aria-label={`Add category to ${section.name}`}
+                        onClick={() => onAddCategory(section.id)}
+                    >
+                        <Plus aria-hidden="true" />
+                        Add category
+                    </Button>
+                ) : null}
             </section>
         </Card>
     )
