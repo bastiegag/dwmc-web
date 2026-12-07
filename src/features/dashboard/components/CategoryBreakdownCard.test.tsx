@@ -48,10 +48,7 @@ describe('CategoryBreakdownCard', () => {
         const progress = screen.getByRole('progressbar', { name: 'Groceries share of expenses' })
         expect(progress).toHaveAttribute('aria-valuenow', '37.5')
         expect(progress).toHaveAttribute('aria-valuetext', '37.5% of monthly expenses')
-        expect(progress).toHaveAttribute(
-            'style',
-            expect.stringContaining('--progress-color: var(--secondary)'),
-        )
+        expect(progress.querySelector('circle:nth-of-type(2)')).toHaveClass('stroke-secondary')
     })
 
     it('clamps only the visual ring and uses neutral styling for invalid icon or color data', () => {
@@ -67,11 +64,25 @@ describe('CategoryBreakdownCard', () => {
         const progress = screen.getByRole('progressbar', { name: 'Groceries share of expenses' })
         expect(progress).toHaveAttribute('aria-valuenow', '100')
         expect(progress).toHaveAttribute('aria-valuetext', '140% of monthly expenses')
-        expect(progress).toHaveAttribute(
-            'style',
-            expect.stringContaining('--progress-color: var(--muted-foreground)'),
+        expect(progress.querySelector('circle:nth-of-type(2)')).toHaveClass(
+            'stroke-muted-foreground',
         )
-        expect(progress.querySelector('svg')).toHaveClass('lucide-wallet')
+        expect(progress.querySelector('.lucide-wallet')).toBeInTheDocument()
+    })
+
+    it('applies a valid section color even when the category icon is invalid', () => {
+        const category: SummaryCategoryBreakdown = {
+            ...categories[0],
+            icon: 'unknown-icon',
+            section: { id: 'needs', name: 'Needs', color: 'success' },
+        }
+
+        render(<CategoryBreakdownCard title="Top expense categories" items={[category]} />)
+
+        const progress = screen.getByRole('progressbar', { name: 'Groceries share of expenses' })
+        expect(progress.querySelector('circle:nth-of-type(2)')).toHaveClass('stroke-success')
+        expect(progress.querySelector('.bg-success')).toBeInTheDocument()
+        expect(progress.querySelector('.lucide-wallet')).toBeInTheDocument()
     })
 
     it('keeps invalid percentages accessible', () => {

@@ -1,9 +1,7 @@
-import type { CSSProperties } from 'react'
-import { Wallet } from 'lucide-react'
-import { Card } from '@/components/ui'
+import { Card, CircularProgress } from '@/components/ui'
+import { FinanceSelectionBadge } from '@/components/form'
 import { formatCurrency } from '@/lib/format-currency'
-import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
+import { isSemanticColor } from '@/shared/semantic-colors'
 import type { SummaryCategoryBreakdown } from '@/features/dashboard/types/summary.types'
 
 type Props = {
@@ -26,54 +24,25 @@ const CategoryBreakdownItem = function CategoryBreakdownItem({
     percentage,
     sectionColor,
 }: CategoryBreakdownItemProps) {
-    const iconOption = isFinanceIconName(icon) ? getFinanceIconOption(icon) : undefined
-    const validSectionColor = iconOption && isSemanticColor(sectionColor) ? sectionColor : null
-    const iconClassName = validSectionColor
-        ? (getSemanticColorClassName(validSectionColor) ?? 'bg-muted')
-        : 'bg-muted'
-    const percentageAvailable = Number.isFinite(percentage)
-    const progress = percentageAvailable ? Math.min(100, Math.max(0, percentage)) : 0
-    const ringStyle: CSSProperties & {
-        '--progress': string
-        '--progress-color': string
-    } = {
-        '--progress': `${progress}%`,
-        '--progress-color': validSectionColor
-            ? `var(--${validSectionColor})`
-            : 'var(--muted-foreground)',
-        background: 'conic-gradient(var(--progress-color) var(--progress), var(--muted) 0deg)',
-    }
-    const Icon = iconOption?.Component ?? Wallet
+    const validSectionColor = isSemanticColor(sectionColor) ? sectionColor : undefined
+    const indicatorClassName = validSectionColor ? undefined : 'stroke-muted-foreground'
 
     return (
         <li className="flex min-w-0 flex-col items-center gap-2">
-            <div
-                role="progressbar"
+            <CircularProgress
+                value={percentage}
+                color={validSectionColor ?? 'default'}
+                indicatorClassName={indicatorClassName}
+                size="md"
                 aria-label={`${name} share of expenses`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress}
                 aria-valuetext={
-                    percentageAvailable
+                    Number.isFinite(percentage)
                         ? `${percentage}% of monthly expenses`
                         : 'Percentage unavailable'
                 }
-                className="relative grid size-[4.5rem] shrink-0 place-items-center rounded-full sm:size-20"
-                style={ringStyle}
             >
-                <span aria-hidden="true" className="absolute inset-[3px] rounded-full bg-card" />
-                <span
-                    aria-hidden="true"
-                    className={`relative grid size-11 place-items-center rounded-full sm:size-12 ${iconClassName}`}
-                    style={
-                        validSectionColor
-                            ? { color: `var(--${validSectionColor}-foreground)` }
-                            : undefined
-                    }
-                >
-                    <Icon className="size-5" aria-hidden="true" />
-                </span>
-            </div>
+                <FinanceSelectionBadge icon={icon} color={validSectionColor} size="progress" />
+            </CircularProgress>
             <p className="w-full break-words text-center text-sm font-medium leading-tight">
                 {name}
             </p>

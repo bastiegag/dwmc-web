@@ -5,7 +5,7 @@ import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-co
 export type FinanceSelectionBadgeProps = {
     icon?: unknown
     color?: unknown
-    size?: 'selected' | 'option'
+    size?: 'selected' | 'option' | 'progress'
 }
 
 export const FinanceSelectionBadge = ({
@@ -20,7 +20,11 @@ export const FinanceSelectionBadge = ({
     return (
         <span
             className={`grid shrink-0 place-items-center rounded-full ${
-                size === 'selected' ? 'size-9' : 'size-7'
+                size === 'selected'
+                    ? 'size-9'
+                    : size === 'progress'
+                      ? 'size-11 sm:size-12'
+                      : 'size-7'
             } ${
                 validColor
                     ? getSemanticColorClassName(validColor)
@@ -29,7 +33,7 @@ export const FinanceSelectionBadge = ({
             style={validColor ? { color: `var(--${validColor}-foreground)` } : undefined}
             aria-hidden="true"
         >
-            <Icon className="size-4" />
+            <Icon className={size === 'progress' ? 'size-5' : 'size-4'} />
         </span>
     )
 }

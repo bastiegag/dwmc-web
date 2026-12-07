@@ -66,6 +66,12 @@ export const OverBudget: Story = {
     },
 }
 
+export const SectionColor: Story = {
+    args: {
+        sectionColor: 'warning',
+    },
+}
+
 export const ZeroBudgetWithoutSpending: Story = {
     args: {
         budget: createBudget({

@@ -83,6 +83,19 @@ export const InvalidProgressAndFallbacks: Story = {
     },
 }
 
+export const InvalidIconWithValidSectionColor: Story = {
+    args: {
+        title: 'Top expense categories',
+        items: [
+            {
+                ...categories[0],
+                icon: 'not-a-finance-icon',
+                section: { id: 'section-needs', name: 'Needs', color: 'success' },
+            },
+        ],
+    },
+}
+
 export const Mobile: Story = {
     args: { title: 'Top expense categories', items: categories },
     render: (args) => (

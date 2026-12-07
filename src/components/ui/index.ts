@@ -5,6 +5,7 @@ export type { ButtonProps } from './actions'
 export { Badge } from './feedback'
 export { Card } from './data-display'
 export type { CardProps } from './data-display'
+export { CircularProgress } from './feedback'
 export { Checkbox } from './forms'
 export { ColorPicker, IconPicker } from './forms'
 export type { ColorPickerProps, IconPickerProps } from './forms'
@@ -149,6 +150,8 @@ export {
 export type { SheetContentProps } from './overlays'
 export type {
     BadgeProps,
+    CircularProgressProps,
+    CircularProgressSize,
     EmptyStateProps,
     ProgressColor,
     ProgressProps,
