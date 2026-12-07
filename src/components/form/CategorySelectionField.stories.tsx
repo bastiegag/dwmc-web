@@ -88,3 +88,55 @@ export const Invalid: Story = {
     args: { error: 'Choose a category.' },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
+
+export const InvalidIconAndColor: Story = {
+    args: {
+        sections: [
+            {
+                ...sections[0],
+                color: 'not-a-semantic-color',
+                categories: [
+                    {
+                        ...sections[0].categories[0],
+                        name: 'A category with an unsupported icon and color',
+                        icon: 'not-a-finance-icon',
+                    },
+                ],
+            },
+        ],
+        value: 'groceries',
+    },
+}
+
+export const LongCategoryName: Story = {
+    args: {
+        sections: [
+            {
+                ...sections[0],
+                categories: [
+                    {
+                        ...sections[0].categories[0],
+                        name: 'A long category name that should truncate in the menu',
+                    },
+                ],
+            },
+        ],
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const DarkTheme: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}
+
+export const SearchableGroupedOptions: Story = {
+    args: { includeNoCategory: true },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}

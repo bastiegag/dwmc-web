@@ -15,16 +15,27 @@ import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { SelectionFieldRow } from './SelectionFieldRow'
 import { SelectionMenuOption } from './SelectionMenuOption'
+import { cn } from '@/lib/utils'
 
 export type ResponsiveSelectOption = {
     value: string
     label: ReactNode
     disabled?: boolean
+    leading?: ReactNode
+    selectedLeading?: ReactNode
+    textValue?: string
+    searchText?: string
 }
 
 export type ResponsiveSelectGroup = {
     label: ReactNode
     options: ResponsiveSelectOption[]
+    searchText?: string
+}
+
+export type ResponsiveSelectSearch = {
+    label: string
+    placeholder?: string
 }
 
 export type ResponsiveSelectProps = Omit<
@@ -42,6 +53,7 @@ export type ResponsiveSelectProps = Omit<
     options?: ResponsiveSelectOption[]
     groups?: ResponsiveSelectGroup[]
     mobileOptions?: ResponsiveSelectOption[]
+    search?: ResponsiveSelectSearch
     disabled?: boolean
     required?: boolean
     invalid?: boolean
@@ -77,6 +89,7 @@ export const ResponsiveSelect = forwardRef<
             options = [],
             groups = [],
             mobileOptions,
+            search,
             disabled,
             required,
             invalid,
@@ -92,6 +105,7 @@ export const ResponsiveSelect = forwardRef<
     ) => {
         const isMobile = useIsMobile()
         const [open, setOpen] = useState(false)
+        const [searchValue, setSearchValue] = useState('')
         const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
         const selectedValue = value !== undefined ? value : uncontrolledValue
         const allOptions = [...options, ...groups.flatMap((group) => group.options)]
@@ -100,20 +114,61 @@ export const ResponsiveSelect = forwardRef<
         const displayValue = selectedLabel ?? placeholder
         const accessibleValue = getNodeText(displayValue) || placeholder
         const drawerOptions = mobileOptions ?? allOptions
+        const query = searchValue.trim().toLocaleLowerCase()
+        const matchesOption = (option: ResponsiveSelectOption) =>
+            `${option.textValue ?? getNodeText(option.label)} ${option.searchText ?? ''}`
+                .toLocaleLowerCase()
+                .includes(query)
+        const visibleOptions = (optionsToFilter: ResponsiveSelectOption[]) =>
+            query ? optionsToFilter.filter(matchesOption) : optionsToFilter
+        const visibleDrawerOptions = visibleOptions(groups.length > 0 ? options : drawerOptions)
+        const visibleGroups = groups
+            .map((group) => {
+                const groupMatches = query
+                    ? `${getNodeText(group.label)} ${group.searchText ?? ''}`
+                          .toLocaleLowerCase()
+                          .includes(query)
+                    : false
+
+                return {
+                    ...group,
+                    options: groupMatches ? group.options : visibleOptions(group.options),
+                }
+            })
+            .filter((group) => group.options.length > 0)
+        const hasDrawerResults = visibleDrawerOptions.length > 0 || visibleGroups.length > 0
+        const selectedLeading =
+            selectedOption?.selectedLeading ?? selectedOption?.leading ?? leading
+        const hasLeadingOptions = allOptions.some(
+            (option) => option.leading || option.selectedLeading,
+        )
 
         const handleValueChange = (nextValue: unknown, ...details: unknown[]) => {
             if (typeof nextValue !== 'string') return
             if (value === undefined) setUncontrolledValue(nextValue)
             onValueChange?.(nextValue, ...details)
             setOpen(false)
+            setSearchValue('')
         }
 
         if (isMobile) {
             return (
                 <SelectionDrawer
                     open={open}
-                    onOpenChange={setOpen}
+                    onOpenChange={(nextOpen) => {
+                        setOpen(nextOpen)
+                        if (!nextOpen) setSearchValue('')
+                    }}
                     title={title ?? `Select ${label.toLocaleLowerCase()}`}
+                    search={
+                        search
+                            ? {
+                                  ...search,
+                                  value: searchValue,
+                                  onChange: setSearchValue,
+                              }
+                            : undefined
+                    }
                     trigger={
                         <SelectionFieldRow
                             ref={ref}
@@ -126,7 +181,7 @@ export const ResponsiveSelect = forwardRef<
                             data-invalid={invalid || undefined}
                             data-required={required || undefined}
                             onBlur={onBlur}
-                            leading={leading}
+                            leading={selectedLeading}
                             className={className}
                         />
                     }
@@ -137,36 +192,42 @@ export const ResponsiveSelect = forwardRef<
                         onValueChange={handleValueChange}
                         className="gap-0"
                     >
-                        {groups.length > 0
-                            ? groups.map((group, index) => (
-                                  <div key={index} className="space-y-2">
-                                      <p className="px-1 text-xs font-semibold text-muted-foreground">
-                                          {group.label}
-                                      </p>
-                                      {group.options.map((option) => (
-                                          <SelectionMenuOption
-                                              key={option.value}
-                                              value={option.value}
-                                              selected={option.value === selectedValue}
-                                              disabled={option.disabled}
-                                              onSameSelected={() => setOpen(false)}
-                                          >
-                                              {option.label}
-                                          </SelectionMenuOption>
-                                      ))}
-                                  </div>
-                              ))
-                            : drawerOptions.map((option) => (
-                                  <SelectionMenuOption
-                                      key={option.value}
-                                      value={option.value}
-                                      selected={option.value === selectedValue}
-                                      disabled={option.disabled}
-                                      onSameSelected={() => setOpen(false)}
-                                  >
-                                      {option.label}
-                                  </SelectionMenuOption>
-                              ))}
+                        {visibleDrawerOptions.map((option) => (
+                            <SelectionMenuOption
+                                key={option.value}
+                                value={option.value}
+                                selected={option.value === selectedValue}
+                                disabled={option.disabled}
+                                leading={option.leading}
+                                onSameSelected={() => setOpen(false)}
+                            >
+                                {option.textValue ?? option.label}
+                            </SelectionMenuOption>
+                        ))}
+                        {visibleGroups.map((group, index) => (
+                            <div key={index} className="space-y-2">
+                                <p className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {group.label}
+                                </p>
+                                {group.options.map((option) => (
+                                    <SelectionMenuOption
+                                        key={option.value}
+                                        value={option.value}
+                                        selected={option.value === selectedValue}
+                                        disabled={option.disabled}
+                                        leading={option.leading}
+                                        onSameSelected={() => setOpen(false)}
+                                    >
+                                        {option.textValue ?? option.label}
+                                    </SelectionMenuOption>
+                                ))}
+                            </div>
+                        ))}
+                        {!hasDrawerResults ? (
+                            <p className="py-8 text-center text-sm text-muted-foreground">
+                                {query ? 'No options match your search.' : 'No options available.'}
+                            </p>
+                        ) : null}
                     </RadioGroup>
                 </SelectionDrawer>
             )
@@ -190,9 +251,20 @@ export const ResponsiveSelect = forwardRef<
                     aria-describedby={describedBy}
                     data-invalid={invalid || undefined}
                     onBlur={onBlur}
-                    className={className}
+                    className={cn(hasLeadingOptions && 'h-14', className)}
                 >
-                    <SelectValue placeholder={placeholder}>{selectedLabel}</SelectValue>
+                    <SelectValue placeholder={placeholder}>
+                        {selectedLabel !== undefined ? (
+                            <span className="flex min-w-0 items-center gap-3">
+                                {selectedLeading ? (
+                                    <span className="shrink-0" aria-hidden="true">
+                                        {selectedLeading}
+                                    </span>
+                                ) : null}
+                                <span className="min-w-0 truncate">{selectedLabel}</span>
+                            </span>
+                        ) : undefined}
+                    </SelectValue>
                 </SelectTrigger>
                 <SelectContent {...contentProps}>
                     {children ?? (
@@ -202,6 +274,8 @@ export const ResponsiveSelect = forwardRef<
                                     key={option.value}
                                     value={option.value}
                                     disabled={option.disabled}
+                                    label={option.textValue}
+                                    leading={option.leading}
                                 >
                                     {option.label}
                                 </SelectItem>
@@ -214,6 +288,8 @@ export const ResponsiveSelect = forwardRef<
                                             key={option.value}
                                             value={option.value}
                                             disabled={option.disabled}
+                                            label={option.textValue}
+                                            leading={option.leading}
                                         >
                                             {option.label}
                                         </SelectItem>

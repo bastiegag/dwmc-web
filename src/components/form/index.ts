@@ -17,6 +17,7 @@ export type {
     ResponsiveSelectGroup,
     ResponsiveSelectOption,
     ResponsiveSelectProps,
+    ResponsiveSelectSearch,
 } from './ResponsiveSelect'
 export { AccountSelectionField } from './AccountSelectionField'
 export type { AccountSelectionFieldProps } from './AccountSelectionField'
@@ -34,6 +35,8 @@ export { DateNavigatorField } from './DateNavigatorField'
 export type { DateNavigatorFieldProps } from './DateNavigatorField'
 export { SelectionFieldRow } from './SelectionFieldRow'
 export type { SelectionFieldRowProps } from './SelectionFieldRow'
+export { FinanceSelectionBadge } from './FinanceSelectionBadge'
+export type { FinanceSelectionBadgeProps } from './FinanceSelectionBadge'
 export { ColorPickerField } from './ColorPickerField'
 export type { ColorPickerFieldProps } from './ColorPickerField'
 export { IconPickerField } from './IconPickerField'

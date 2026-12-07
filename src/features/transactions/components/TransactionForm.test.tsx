@@ -16,6 +16,16 @@ const chooseOption = async (
         return
     }
 
+    const mobileTrigger = screen
+        .getAllByRole('button')
+        .find((button) => button.getAttribute('aria-label')?.startsWith(`${label}: `))
+    if (mobileTrigger) {
+        await user.click(mobileTrigger)
+        const mobileRadioGroup = await screen.findByRole('radiogroup', { name: label })
+        await user.click(within(mobileRadioGroup).getByRole('radio', { name: value }))
+        return
+    }
+
     await user.click(screen.getByRole('combobox', { name: label }))
     await user.click(await screen.findByRole('option', { name: value }))
 }
@@ -44,8 +54,16 @@ describe('TransactionForm', () => {
             />,
         )
 
-        await user.click(screen.getByRole('combobox', { name: 'Account' }))
-        expect(await screen.findByRole('option', { name: archivedAccount.name })).not.toBeDisabled()
+        const accountTrigger =
+            screen.queryByRole('button', { name: /Account: Checking \(archived\)/ }) ??
+            screen.getByRole('combobox', { name: 'Account' })
+        await user.click(accountTrigger)
+        const archivedOption =
+            (await screen.queryByRole('radio', { name: `${archivedAccount.name} (archived)` })) ??
+            (await screen.findByRole('option', {
+                name: `${archivedAccount.name} (archived)`,
+            }))
+        expect(archivedOption).not.toBeDisabled()
     })
 
     it('preserves an archived category when editing a historical transaction', async () => {
@@ -281,7 +299,7 @@ describe('TransactionForm', () => {
 
         const accountTrigger = screen.getByRole('button', { name: 'Account: Checking' })
         expect(accountTrigger.querySelector('.lucide-wallet')).toBeInTheDocument()
-        expect(accountTrigger.querySelector('.rounded-xl')).toHaveClass('bg-success')
+        expect(accountTrigger.querySelector('.rounded-full')).toHaveClass('bg-success')
 
         const categoryTrigger = screen.getByRole('button', {
             name: `Category (optional): ${category.name}`,
@@ -349,10 +367,10 @@ describe('TransactionForm', () => {
         expect(
             await screen.findByText('From and To accounts must be different'),
         ).toBeInTheDocument()
-        expect(screen.getByRole('combobox', { name: 'To account' })).toHaveAttribute(
-            'aria-describedby',
-            'toAccountId-error',
-        )
+        const toAccountField =
+            screen.queryByRole('button', { name: 'To account: Checking' }) ??
+            screen.getByRole('combobox', { name: 'To account' })
+        expect(toAccountField).toHaveAttribute('aria-describedby', 'toAccountId-error')
     })
 
     it('prevents a second submit while the first submission is pending', async () => {

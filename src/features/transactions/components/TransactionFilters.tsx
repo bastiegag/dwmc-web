@@ -1,5 +1,5 @@
 import { Input } from '@/components/ui'
-import { FormField, SelectField } from '@/components/form'
+import { FinanceSelectionBadge, FormField, SelectField } from '@/components/form'
 import type {
     TransactionFilterValues,
     TransactionType,
@@ -62,9 +62,28 @@ export const TransactionFilters = ({
                     if (value === ALL_FILTERS_VALUE) return removeFilter('accountId')
                     onChange({ ...values, accountId: value })
                 }}
+                search={{ label: 'Search accounts' }}
                 options={[
                     { value: ALL_FILTERS_VALUE, label: 'All accounts' },
-                    ...accounts.map((account) => ({ value: account.id, label: account.name })),
+                    ...accounts.map((account) => {
+                        const textValue = `${account.name}${account.isArchived ? ' (archived)' : ''}`
+
+                        return {
+                            value: account.id,
+                            label: textValue,
+                            textValue,
+                            leading: (
+                                <FinanceSelectionBadge icon={account.icon} color={account.color} />
+                            ),
+                            selectedLeading: (
+                                <FinanceSelectionBadge
+                                    icon={account.icon}
+                                    color={account.color}
+                                    size="selected"
+                                />
+                            ),
+                        }
+                    }),
                 ]}
             />
 
@@ -78,12 +97,26 @@ export const TransactionFilters = ({
                     if (value === ALL_FILTERS_VALUE) return removeFilter('categoryId')
                     onChange({ ...values, categoryId: value })
                 }}
+                search={{ label: 'Search categories' }}
                 options={[{ value: ALL_FILTERS_VALUE, label: 'All categories' }]}
                 groups={sections.map((section) => ({
                     label: section.name,
+                    searchText: section.name,
                     options: section.categories.map((category) => ({
                         value: category.id,
                         label: category.name,
+                        textValue: category.name,
+                        searchText: `${category.name} ${section.name}`,
+                        leading: (
+                            <FinanceSelectionBadge icon={category.icon} color={section.color} />
+                        ),
+                        selectedLeading: (
+                            <FinanceSelectionBadge
+                                icon={category.icon}
+                                color={section.color}
+                                size="selected"
+                            />
+                        ),
                     })),
                 }))}
             />

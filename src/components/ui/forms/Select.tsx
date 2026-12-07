@@ -118,8 +118,10 @@ SelectContent.displayName = 'SelectContent'
 
 export const SelectItem = React.forwardRef<
     React.ComponentRef<typeof SelectPrimitive.Item>,
-    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+        leading?: React.ReactNode
+    }
+>(({ className, children, leading, ...props }, ref) => (
     <SelectPrimitive.Item
         ref={ref}
         className={cn(
@@ -134,6 +136,7 @@ export const SelectItem = React.forwardRef<
             'data-disabled:pointer-events-none',
             'data-disabled:opacity-50',
 
+            leading && 'min-h-11 gap-3',
             className,
         )}
         {...props}
@@ -144,7 +147,14 @@ export const SelectItem = React.forwardRef<
             <Check className="size-4" aria-hidden="true" />
         </SelectPrimitive.ItemIndicator>
 
-        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        {leading ? (
+            <span className="shrink-0" aria-hidden="true">
+                {leading}
+            </span>
+        ) : null}
+        <SelectPrimitive.ItemText className={leading ? 'min-w-0 flex-1 truncate' : undefined}>
+            {children}
+        </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
 ))
 SelectItem.displayName = 'SelectItem'

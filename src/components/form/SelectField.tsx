@@ -6,6 +6,7 @@ import {
     ResponsiveSelect,
     type ResponsiveSelectGroup,
     type ResponsiveSelectOption,
+    type ResponsiveSelectSearch,
 } from './ResponsiveSelect'
 import { Select, SelectTrigger } from '@/components/ui'
 import type { SelectContentProps } from '@/components/ui'
@@ -25,6 +26,8 @@ export interface SelectFieldProps extends Omit<
     placeholder?: string
     options?: SelectFieldOption[]
     groups?: SelectFieldGroup[]
+    search?: ResponsiveSelectSearch
+    title?: string
     valueLabel?: ReactNode
     value?: string | null
     defaultValue?: string
@@ -47,6 +50,8 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
             placeholder = 'Select an option',
             options,
             groups,
+            search,
+            title,
             valueLabel,
             children,
             className,
@@ -128,6 +133,8 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
                     valueLabel={selectedLabel}
                     options={options}
                     groups={groups}
+                    search={search}
+                    title={title}
                     mobileOptions={mobileOptions}
                     invalid={Boolean(error)}
                     describedBy={describedBy}

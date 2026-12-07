@@ -2,8 +2,24 @@ import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@/test/utils/render'
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import TransactionFilters from '@/features/transactions/components/TransactionFilters'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
+import type { Account } from '@/features/accounts/types/account.types'
+
+const checkingAccount: Account = {
+    id: 'account-1',
+    name: 'Checking',
+    type: 'CHECKING',
+    startingBalance: 0,
+    currentBalance: 0,
+    goal: null,
+    color: 'primary',
+    icon: 'wallet',
+    isArchived: false,
+    createdAt: '',
+    updatedAt: '',
+}
 
 const ControlledFilters = ({
     onChange,
@@ -111,5 +127,57 @@ describe('TransactionFilters', () => {
         await chooseOption(user, 'Category', 'All categories')
 
         expect(onChange).toHaveBeenCalledWith({ search: '' })
+    })
+
+    it('shows finance badges in account and category filters without changing All semantics', async () => {
+        const restoreMatchMedia = mockMatchMedia(false)
+        const user = userEvent.setup()
+        render(
+            <TransactionFilters
+                accounts={[checkingAccount]}
+                sections={[
+                    {
+                        id: 'section-1',
+                        name: 'Living',
+                        color: 'primary',
+                        isArchived: false,
+                        createdAt: '',
+                        updatedAt: '',
+                        categories: [
+                            {
+                                id: 'category-1',
+                                name: 'Groceries',
+                                icon: 'shopping-cart',
+                                sectionId: 'section-1',
+                                isArchived: false,
+                                createdAt: '',
+                                updatedAt: '',
+                            },
+                        ],
+                    },
+                ]}
+                values={{ search: '', accountId: 'account-1', categoryId: 'category-1' }}
+                onChange={() => undefined}
+            />,
+        )
+
+        const accountTrigger = screen.getByRole('combobox', { name: 'Account' })
+        expect(accountTrigger.querySelector('.lucide-wallet')).toBeInTheDocument()
+        await user.click(accountTrigger)
+        const accountOption = await screen.findByRole('option', { name: 'Checking' })
+        expect(accountOption.querySelector('.lucide-wallet')).toBeInTheDocument()
+        expect(accountOption.querySelector('.rounded-full')).toHaveClass('bg-primary')
+        expect(
+            screen.getByRole('option', { name: 'All accounts' }).querySelector('.rounded-full'),
+        ).not.toBeInTheDocument()
+
+        await user.keyboard('{Escape}')
+        const categoryTrigger = screen.getByRole('combobox', { name: 'Category' })
+        expect(categoryTrigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
+        await user.click(categoryTrigger)
+        const categoryOption = await screen.findByRole('option', { name: 'Groceries' })
+        expect(categoryOption.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
+        expect(categoryOption.querySelector('.rounded-full')).toHaveClass('bg-primary')
+        restoreMatchMedia()
     })
 })

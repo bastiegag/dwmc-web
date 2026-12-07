@@ -101,7 +101,13 @@ describe('CategorySelectionField', () => {
         await screen.findByRole('dialog', { name: 'Select category' })
         expect(screen.getByRole('radio', { name: 'Old dining (archived)' })).toBeDisabled()
         expect(screen.getByRole('radio', { name: 'Groceries' })).toHaveClass('border-0', 'min-h-11')
-        await user.type(screen.getByRole('searchbox', { name: 'Search categories' }), 'trans')
+        expect(
+            screen.getByRole('radio', { name: 'Groceries' }).querySelector('.lucide-shopping-cart'),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByRole('radio', { name: 'Groceries' }).querySelector('.rounded-full'),
+        ).toHaveClass('bg-warning')
+        await user.type(screen.getByRole('searchbox', { name: 'Search categories' }), 'Travel')
         expect(screen.getByRole('radio', { name: 'Transit' })).toBeInTheDocument()
         expect(screen.queryByRole('radio', { name: 'Groceries' })).not.toBeInTheDocument()
         await user.click(screen.getByRole('radio', { name: 'Transit' }))
@@ -127,6 +133,71 @@ describe('CategorySelectionField', () => {
         const trigger = screen.getByRole('button', { name: 'Category: Groceries' })
         expect(trigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
         expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-warning')
+        restoreMatchMedia()
+    })
+
+    it('renders category icons in desktop options and the selected value', async () => {
+        const restoreMatchMedia = mockMatchMedia(false)
+        const user = userEvent.setup()
+        const { rerender } = render(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={sections}
+                value="groceries"
+                onValueChange={() => undefined}
+            />,
+        )
+
+        const trigger = screen.getByRole('combobox', { name: 'Category' })
+        expect(trigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-warning')
+
+        await user.click(trigger)
+        const transitOption = await screen.findByRole('option', { name: 'Transit' })
+        expect(transitOption.querySelector('.lucide-car')).toBeInTheDocument()
+        expect(transitOption.querySelector('.rounded-full')).toHaveClass('bg-info')
+
+        rerender(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={sections}
+                value="transit"
+                onValueChange={() => undefined}
+            />,
+        )
+        expect(trigger.querySelector('.lucide-car')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-info')
+        restoreMatchMedia()
+    })
+
+    it('uses a wallet and neutral badge for unsupported category icon and section color', () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const invalidSection = {
+            ...sections[0],
+            color: 'not-a-semantic-color',
+            categories: [
+                {
+                    ...sections[0].categories[0],
+                    icon: 'not-a-finance-icon',
+                },
+            ],
+        }
+
+        render(
+            <CategorySelectionField
+                id="category"
+                label="Category"
+                sections={[invalidSection]}
+                value="groceries"
+                onValueChange={() => undefined}
+            />,
+        )
+
+        const trigger = screen.getByRole('button', { name: 'Category: Groceries' })
+        expect(trigger.querySelector('.lucide-wallet')).toBeInTheDocument()
+        expect(trigger.querySelector('.rounded-full')).toHaveClass('bg-muted')
         restoreMatchMedia()
     })
 })

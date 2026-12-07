@@ -75,3 +75,39 @@ export const Invalid: Story = {
     args: { error: 'Choose an account.' },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
+
+export const InvalidIconWithValidColor: Story = {
+    args: {
+        accounts: [
+            {
+                ...accounts[0],
+                name: 'Account with fallback wallet icon',
+                icon: 'invalid-icon',
+                color: 'success',
+            },
+        ],
+        value: 'checking',
+    },
+}
+
+export const LongAccountName: Story = {
+    args: {
+        accounts: [{ ...accounts[0], name: 'Everyday spending account with a very long name' }],
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Disabled: Story = {
+    args: { disabled: true },
+}
+
+export const DarkTheme: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
+}
