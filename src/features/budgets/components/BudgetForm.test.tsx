@@ -1,17 +1,24 @@
-import { describe, it, expect, vi } from 'vitest'
+import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { render } from '@/test/utils/render'
 import BudgetForm from '@/features/budgets/components/BudgetForm'
-import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { createBudget, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
+import { server } from '@/test/mocks/server'
 
 const sections = [createSectionWithCategories()]
 
 describe('BudgetForm', () => {
+    beforeEach(() => {
+        vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
+    })
+
     it('associates validation errors and submits a valid zero budget', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
+        server.use(http.get('http://localhost:8787/budgets', () => HttpResponse.json({ data: [] })))
         render(<BudgetForm sections={sections} submitLabel="Create budget" onSubmit={onSubmit} />)
 
         await user.click(screen.getByRole('button', { name: /create budget/i }))
@@ -66,16 +73,15 @@ describe('BudgetForm', () => {
     })
 
     it('disables archived category options for new budgets', async () => {
-        const user = userEvent.setup()
-        const activeCategory = createCategory({ id: 'cat-active', name: 'Active category' })
         const archivedCategory = createCategory({ isArchived: true })
-        const section = createSectionWithCategories([activeCategory, archivedCategory])
+        const section = createSectionWithCategories([archivedCategory], { isArchived: true })
 
         render(<BudgetForm sections={[section]} submitLabel="Create budget" onSubmit={vi.fn()} />)
 
-        await user.click(screen.getByRole('combobox', { name: /category/i }))
-        const option = await screen.findByRole('option', { name: /groceries \(archived\)/i })
-        expect(option).toHaveAttribute('aria-disabled', 'true')
+        expect(screen.getByRole('combobox', { name: /category/i })).toBeDisabled()
+        expect(
+            screen.queryByRole('option', { name: /groceries \(archived\)/i }),
+        ).not.toBeInTheDocument()
     })
 
     it('explains when no active categories are available', () => {
@@ -93,9 +99,66 @@ describe('BudgetForm', () => {
         )
 
         expect(screen.getByRole('combobox', { name: /category/i })).toBeDisabled()
-        expect(
-            screen.getByText(/No categories are available\. Create a category/i),
-        ).toBeInTheDocument()
+        expect(screen.getByText(/No available categories for this month/i)).toBeInTheDocument()
+    })
+
+    it('excludes categories already budgeted for the selected month', async () => {
+        const user = userEvent.setup()
+        const groceries = createCategory({ id: 'cat-1', name: 'Groceries' })
+        const transit = createCategory({ id: 'cat-transit', name: 'Transit' })
+        const section = createSectionWithCategories([groceries, transit])
+        server.use(
+            http.get('http://localhost:8787/budgets', () =>
+                HttpResponse.json({ data: [createBudget({ month: '2026-06' })] }),
+            ),
+        )
+
+        render(
+            <BudgetForm
+                sections={[section]}
+                initialValues={{ categoryId: '', month: '2026-06', amount: '100' }}
+                submitLabel="Create budget"
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const categoryField = screen.getByRole('combobox', { name: 'Category' })
+        await waitFor(() => expect(categoryField).toBeEnabled())
+        await user.click(categoryField)
+        expect(await screen.findByRole('option', { name: 'Transit' })).toBeInTheDocument()
+        expect(screen.queryByRole('option', { name: 'Groceries' })).not.toBeInTheDocument()
+    })
+
+    it('clears a selected category when changing to a month where it is already budgeted', async () => {
+        const user = userEvent.setup()
+        server.use(
+            http.get('http://localhost:8787/budgets', ({ request }) => {
+                const month = new URL(request.url).searchParams.get('month')
+                return HttpResponse.json({
+                    data: month === '2026-06' ? [createBudget({ month: '2026-06' })] : [],
+                })
+            }),
+        )
+
+        render(
+            <BudgetForm
+                sections={sections}
+                initialValues={{ categoryId: '', month: '2026-05', amount: '100' }}
+                submitLabel="Create budget"
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const categoryField = screen.getByRole('combobox', { name: 'Category' })
+        await waitFor(() => expect(categoryField).toBeEnabled())
+        await user.click(categoryField)
+        await user.click(await screen.findByRole('option', { name: 'Groceries' }))
+        const monthField = screen.getByLabelText(/Month/)
+        await user.clear(monthField)
+        await user.type(monthField, '2026-06')
+
+        await waitFor(() => expect(categoryField).toHaveTextContent('Select a category'))
+        expect(screen.getByRole('button', { name: 'Create budget' })).toBeEnabled()
     })
 
     it('keeps form controls disabled and prevents repeat submissions while pending', async () => {

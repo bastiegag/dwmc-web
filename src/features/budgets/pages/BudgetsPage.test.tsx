@@ -6,10 +6,10 @@ import { PrimaryActionButton } from '@/shared/primary-action'
 import { useSelectedMonth } from '@/shared/month'
 import { PeriodNavigator } from '@/shared/period'
 import { screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react'
-import { render } from '@/test/utils/render'
+import { MonthLocationProbe, render } from '@/test/utils/render'
 import { BudgetsPage } from '@/features/budgets/pages/BudgetsPage'
 import { server } from '@/test/mocks/server'
-import { createBudget } from '@/test/fixtures/domain'
+import { createBudget, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 import { formatCurrency } from '@/lib/format-currency'
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
 
@@ -50,7 +50,7 @@ describe('BudgetsPage', () => {
         await waitForElementToBeRemoved(() => screen.queryByText(/loading budgets/i))
 
         expect(screen.getByText(/groceries/i)).toBeInTheDocument()
-        expect(screen.getByText(/total planned/i)).toBeInTheDocument()
+        expect(screen.getAllByText(/total planned/i)[0]).toBeInTheDocument()
     })
 
     it('shows the initial error and retries the budget request', async () => {
@@ -76,7 +76,7 @@ describe('BudgetsPage', () => {
         expect(screen.queryByText('Total planned')).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Retry' }))
 
-        expect(await screen.findByText('No budgets yet')).toBeInTheDocument()
+        expect(await screen.findByText('No budgets in this section yet.')).toBeInTheDocument()
         expect(requestCount).toBe(2)
     })
 
@@ -116,14 +116,14 @@ describe('BudgetsPage', () => {
             { initialEntries: ['/budgets?month=2026-06'] },
         )
 
-        expect(await screen.findByRole('heading', { name: 'Groceries' })).toBeInTheDocument()
+        expect(await screen.findByRole('button', { name: /Groceries/ })).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Refresh budgets' }))
 
         expect(await screen.findByText('Budgets refresh failed')).toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent('Budget list refresh failed')
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-        expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument()
-        expect(screen.getByText('Total planned').parentElement).toHaveTextContent(
+        expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
+        expect(screen.getAllByText('Total planned')[0].parentElement).toHaveTextContent(
             formatCurrency(100).replace(/\u00a0/g, ' '),
         )
 
@@ -131,13 +131,13 @@ describe('BudgetsPage', () => {
         await user.click(retryButton)
         await waitFor(() => expect(requestCount).toBe(3))
         await waitFor(() => expect(retryButton).toBeDisabled())
-        expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
 
         finishRetry?.()
         await waitFor(() => {
             expect(screen.queryByText('Budget list refresh failed')).not.toBeInTheDocument()
         })
-        expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
     })
 
     it('requests the selected month and hides the previous month while the next month loads', async () => {
@@ -175,7 +175,7 @@ describe('BudgetsPage', () => {
 
         await waitForElementToBeRemoved(() => screen.queryByText(/Loading budgets/i))
         expect(requests).toContain('2026-06')
-        expect(screen.getByText('Total planned').parentElement).toHaveTextContent(
+        expect(screen.getAllByText('Total planned')[0].parentElement).toHaveTextContent(
             formatCurrency(100).replace(/\u00a0/g, ' '),
         )
 
@@ -186,7 +186,7 @@ describe('BudgetsPage', () => {
 
         finishJuly?.()
         await waitFor(() => {
-            expect(screen.getByText('Total planned').parentElement).toHaveTextContent(
+            expect(screen.getAllByText('Total planned')[0].parentElement).toHaveTextContent(
                 formatCurrency(200).replace(/\u00a0/g, ' '),
             )
         })
@@ -197,6 +197,7 @@ describe('BudgetsPage', () => {
         const payloads: Array<Record<string, unknown>> = []
         let requestCount = 0
         server.use(
+            http.get('http://localhost:8787/budgets*', () => HttpResponse.json({ data: [] })),
             http.post('http://localhost:8787/budgets', async ({ request }) => {
                 requestCount += 1
                 payloads.push((await request.json()) as Record<string, unknown>)
@@ -262,7 +263,7 @@ describe('BudgetsPage', () => {
         ])
     })
 
-    it('keeps archive failures inside the confirmation dialog', async () => {
+    it('keeps archive failures inside the edit drawer confirmation', async () => {
         const user = userEvent.setup()
         server.use(
             http.get('http://localhost:8787/budgets*', () =>
@@ -275,7 +276,8 @@ describe('BudgetsPage', () => {
 
         render(<BudgetsPage />)
 
-        await user.click(await screen.findByRole('button', { name: 'Archive Groceries' }))
+        await user.click(await screen.findByRole('button', { name: /Groceries/ }))
+        await user.click(screen.getByRole('button', { name: 'Archive budget' }))
         const dialog = screen.getByRole('alertdialog')
         await user.click(screen.getByRole('button', { name: /^Archive$/ }))
 
@@ -284,7 +286,8 @@ describe('BudgetsPage', () => {
         expect(screen.queryByText('Archive failed')).not.toBeInTheDocument()
     })
 
-    it('sums page totals at cent precision', async () => {
+    it('shows cent-precision spending totals in the Remaining view', async () => {
+        const user = userEvent.setup()
         server.use(
             http.get('http://localhost:8787/budgets', () =>
                 HttpResponse.json({
@@ -305,14 +308,115 @@ describe('BudgetsPage', () => {
             ),
         )
 
-        render(<BudgetsPage />)
+        render(
+            <>
+                <MonthLocationProbe />
+                <BudgetsPage />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
 
         await waitForElementToBeRemoved(() => screen.queryByText(/loading budgets/i))
 
         const expectedTotal = formatCurrency(0.3).replace(/\u00a0/g, ' ')
-        expect(screen.getByText(/total planned/i).parentElement).toHaveTextContent(expectedTotal)
+        expect(screen.getAllByText(/total planned/i)[0].parentElement).toHaveTextContent(
+            expectedTotal,
+        )
+        await user.click(screen.getByRole('tab', { name: 'Remaining' }))
         expect(screen.getByText(/total spent/i).parentElement).toHaveTextContent(expectedTotal)
         expect(screen.getByText(/total remaining/i).parentElement).toHaveTextContent(expectedTotal)
+        expect(screen.getByText('100%')).toBeInTheDocument()
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
+    })
+
+    it('opens budget details, layers the existing edit workflow, and preserves month filters', async () => {
+        const user = userEvent.setup()
+        render(
+            <>
+                <MonthLocationProbe />
+                <BudgetsPage />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
+
+        await waitForElementToBeRemoved(() => screen.queryByText(/loading budgets/i))
+        await user.click(screen.getByRole('tab', { name: 'Remaining' }))
+        await user.click(
+            within(screen.getByRole('region', { name: 'Food' })).getByRole('button', {
+                name: /Groceries/,
+            }),
+        )
+
+        const detailsDrawer = await screen.findByRole('dialog', {
+            name: 'Groceries budget details',
+        })
+        expect(detailsDrawer).toHaveTextContent('Planned')
+        expect(detailsDrawer).toHaveTextContent('Spent')
+        expect(detailsDrawer).toHaveTextContent('Remaining')
+        expect(detailsDrawer).toHaveTextContent('Transactions')
+
+        await user.click(within(detailsDrawer).getByRole('button', { name: 'Edit budget' }))
+        const editDialog = await screen.findByRole('dialog', { name: 'Groceries' })
+        expect(detailsDrawer).toBeInTheDocument()
+        expect(editDialog).toBeInTheDocument()
+        await user.keyboard('{Escape}')
+        expect(screen.queryByRole('dialog', { name: 'Groceries' })).not.toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Groceries budget details' })).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: 'View transactions' }))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent(
+            '/transactions/list?month=2026-06&categoryId=cat-1',
+        )
+    })
+
+    it('limits category choices to the section selected by Add category', async () => {
+        const user = userEvent.setup()
+        const foodBudget = createBudget()
+        const transportSection = createSectionWithCategories(
+            [
+                createCategory({
+                    id: 'category-transit',
+                    name: 'Transit',
+                    sectionId: 'section-transport',
+                }),
+            ],
+            { id: 'section-transport', name: 'Transport' },
+        )
+        server.use(
+            http.get('http://localhost:8787/budgets*', () =>
+                HttpResponse.json({ data: [foodBudget] }),
+            ),
+            http.get('http://localhost:8787/sections*', () =>
+                HttpResponse.json({
+                    data: [
+                        {
+                            ...foodBudget.category.section,
+                            id: foodBudget.category.section.id,
+                            categories: [createCategory({ id: foodBudget.category.id })],
+                        },
+                        transportSection,
+                    ],
+                }),
+            ),
+        )
+
+        render(
+            <>
+                <BudgetsPage />
+                <PrimaryActionButton />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
+
+        const addButton = await screen.findByRole('button', {
+            name: 'Add category to Transport budget',
+        })
+        await user.click(addButton)
+        const categoryField = screen.getByRole('combobox', { name: 'Category' })
+        await waitFor(() => expect(categoryField).toBeEnabled())
+        await user.click(categoryField)
+        expect(await screen.findByRole('option', { name: 'Transit' })).toBeInTheDocument()
+        expect(screen.queryByRole('option', { name: 'Groceries' })).not.toBeInTheDocument()
     })
 
     it('opens a new budget for the selected month', async () => {

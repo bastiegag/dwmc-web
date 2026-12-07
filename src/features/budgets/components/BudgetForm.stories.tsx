@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { http, HttpResponse } from 'msw'
+import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetForm } from './BudgetForm'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import type { Category, SectionWithCategories } from '@/features/categories/types'
@@ -46,8 +48,16 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget Form',
     component: BudgetForm,
     tags: ['autodocs'],
+    decorators: [withAppProviders],
     args: { sections, submitLabel: 'Create budget', onSubmit: fn() },
     parameters: {
+        msw: {
+            handlers: {
+                budgets: http.get(/\/api\/v1\/budgets(?:\?.*)?$/, () =>
+                    HttpResponse.json({ data: [] }),
+                ),
+            },
+        },
         docs: {
             description: {
                 component:

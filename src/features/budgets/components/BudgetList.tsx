@@ -1,18 +1,41 @@
 import type { Budget } from '@/features/budgets/types/budget.types'
-import BudgetCard from './BudgetCard'
+import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
+import { BudgetSectionCard } from './BudgetSectionCard'
+import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
 
-type Props = {
-    budgets: Budget[]
-    onEdit: (b: Budget) => void
-    onArchive: (b: Budget) => Promise<void> | void
+type BudgetListProps = {
+    sections: BudgetSectionGroup[]
+    view: 'plan' | 'remaining'
+    onEdit: (budget: Budget) => void
+    onSelectBudget?: (budget: Budget) => void
+    onAddCategory: (sectionId: string) => void
 }
 
-export const BudgetList = ({ budgets, onEdit, onArchive }: Props) => {
+export const BudgetList = ({
+    sections,
+    view,
+    onEdit,
+    onSelectBudget,
+    onAddCategory,
+}: BudgetListProps) => {
     return (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {budgets.map((b) => (
-                <li key={b.id} className="min-w-0">
-                    <BudgetCard budget={b} onEdit={onEdit} onArchive={onArchive} />
+        <ul aria-label="Budget sections" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {sections.map((section) => (
+                <li key={section.sectionId} className="min-w-0">
+                    {view === 'remaining' ? (
+                        <BudgetRemainingSectionCard
+                            section={section}
+                            onSelectBudget={onSelectBudget ?? onEdit}
+                            onAddCategory={onAddCategory}
+                        />
+                    ) : (
+                        <BudgetSectionCard
+                            section={section}
+                            view={view}
+                            onEdit={onEdit}
+                            onAddCategory={onAddCategory}
+                        />
+                    )}
                 </li>
             ))}
         </ul>

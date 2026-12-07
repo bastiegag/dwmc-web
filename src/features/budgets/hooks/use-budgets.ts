@@ -9,9 +9,10 @@ export const budgetQueryKeys = {
     detail: (id: string) => [...budgetQueryKeys.all, 'detail', id] as const,
 }
 
-export const useBudgets = (params?: GetBudgetsParams) => {
+export const useBudgets = (params?: GetBudgetsParams, enabled = true) => {
     return useQuery({
         queryKey: budgetQueryKeys.list(params),
         queryFn: () => getBudgets(params),
+        enabled,
     })
 }

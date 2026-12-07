@@ -280,8 +280,9 @@ test('populated financial pages have no automated accessibility violations', asy
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/budgets?month=2026-01')
+    await page.getByRole('tab', { name: 'Remaining' }).click()
     await expect(
-        page.getByRole('progressbar', { name: `Budget usage for ${category.name}` }),
+        page.getByRole('progressbar', { name: `${category.name} budget usage` }),
     ).toBeVisible()
     const themeToggle = page.getByRole('button', { name: 'Switch to light mode' })
     await themeToggle.click()

@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
+import { waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetDialog } from './BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import type { SectionWithCategories } from '@/features/categories/types'
@@ -37,6 +40,22 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget Dialog',
     component: BudgetDialog,
     tags: ['autodocs'],
+    decorators: [withAppProviders],
+    parameters: {
+        msw: {
+            handlers: {
+                budgets: http.get(/\/api\/v1\/budgets(?:\?.*)?$/, () =>
+                    HttpResponse.json({ data: [] }),
+                ),
+            },
+        },
+        docs: {
+            description: {
+                component:
+                    'Responsive budget form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Failed saves remain open; pending saves prevent dismissal.',
+            },
+        },
+    },
     args: {
         open: true,
         mode: 'create',
@@ -44,14 +63,6 @@ const meta = {
         defaultMonth: '2026-06',
         onOpenChange: fn(),
         onSubmit: fn(),
-    },
-    parameters: {
-        docs: {
-            description: {
-                component:
-                    'Responsive budget form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Failed saves remain open; pending saves prevent dismissal.',
-            },
-        },
     },
 } satisfies Meta<typeof BudgetDialog>
 
@@ -64,13 +75,54 @@ export const Create: Story = {
 }
 
 export const Edit: Story = {
-    args: { mode: 'edit', initialValues: editValues },
+    args: {
+        mode: 'edit',
+        initialValues: editValues,
+        categoryName: 'Groceries',
+        onArchive: fn(),
+    },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
 export const MobileEdit: Story = {
-    args: { mode: 'edit', initialValues: editValues },
+    args: { mode: 'edit', initialValues: editValues, categoryName: 'Groceries' },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const ArchivedCategoryEdit: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: editValues,
+        categoryName: 'Archived category with an existing budget',
+        sections: [
+            {
+                ...sections[0],
+                isArchived: true,
+                categories: sections[0].categories.map((category) => ({
+                    ...category,
+                    id: editValues.categoryId,
+                    name: 'Groceries',
+                    isArchived: true,
+                })),
+            },
+        ],
+    },
+}
+
+export const ArchiveConfirmation: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: editValues,
+        categoryName: 'Groceries',
+        onArchive: fn(),
+    },
+    play: async () => {
+        const canvas = within(document.body)
+        await userEvent.click(canvas.getByRole('button', { name: 'Archive budget' }))
+        await waitFor(() =>
+            expect(canvas.getByRole('alertdialog', { name: 'Archive budget?' })).toBeVisible(),
+        )
+    },
 }
 
 export const Controlled: Story = {
@@ -113,6 +165,9 @@ export const ValidationErrors: Story = {
     args: {},
     play: async () => {
         const canvas = within(document.body)
+        await waitFor(() =>
+            expect(canvas.getByRole('button', { name: 'Create budget' })).toBeEnabled(),
+        )
         await userEvent.click(canvas.getByRole('button', { name: 'Create budget' }))
         await canvas.findAllByRole('alert')
     },

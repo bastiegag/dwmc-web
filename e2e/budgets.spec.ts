@@ -313,18 +313,80 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
     await page.waitForURL(/\/dashboard/)
 }
 
-const budgetCard = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
-    page.locator('div.rounded-xl').filter({ hasText: 'Groceries' }).last()
+const budgetSection = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
+    page.getByRole('tabpanel', { name: 'Remaining' }).getByRole('region', { name: 'Food' })
+const budgetRemainingSummary = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
+    page.getByRole('tabpanel', { name: 'Remaining' }).getByRole('region', {
+        name: 'Budget remaining',
+    })
+
+test('opens remaining category details, edits the budget, and filters transactions', async ({
+    page,
+}) => {
+    await mockAuthenticatedSession(page)
+    const { sections, budgets, transactions } = await setupBudgetApi(page)
+    const category: Category = {
+        id: 'category-groceries',
+        name: 'Groceries',
+        icon: 'shopping-cart',
+        sectionId: sections[0].id,
+        isArchived: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    sections[0].categories.push(category)
+    budgets.push(createBudget('budget-groceries', category.id, 50))
+    transactions.push(createTransaction('transaction-groceries', category.id, { amount: 15 }))
+    await login(page)
+    await page.goto('/budgets?month=2026-06')
+
+    await page.getByRole('tab', { name: 'Remaining' }).click()
+    const row = budgetSection(page).getByRole('button', { name: /Groceries/ })
+    await expect(row).toBeVisible()
+    await row.click()
+
+    const detailsDrawer = page.getByRole('dialog', { name: 'Groceries budget details' })
+    await expect(detailsDrawer).toContainText('Planned')
+    await expect(detailsDrawer).toContainText('Spent')
+    await expect(detailsDrawer).toContainText('Remaining')
+    await expect(detailsDrawer).toContainText('1 transaction')
+    await expect(detailsDrawer).toContainText('15,00')
+
+    await detailsDrawer.getByRole('button', { name: 'Edit budget' }).click()
+    const editDialog = page.getByRole('dialog', { name: 'Groceries', exact: true })
+    await expect(editDialog).toBeVisible()
+    await expect(
+        page.locator('[role="dialog"]').filter({ hasText: 'Groceries budget details' }),
+    ).toBeAttached()
+    await editDialog.getByLabel('Amount').fill('75')
+    await editDialog.getByRole('button', { name: 'Save changes' }).click()
+    await expect(editDialog).not.toBeVisible()
+    await expect(detailsDrawer).not.toBeVisible()
+
+    await expectBudgetValues(page, 15, 60)
+    await budgetSection(page)
+        .getByRole('button', { name: /Groceries/ })
+        .click()
+    const updatedDetails = page.getByRole('dialog', { name: 'Groceries budget details' })
+    await expect(updatedDetails).toContainText('75,00')
+    await expect(updatedDetails).toContainText('60,00')
+    await updatedDetails.getByRole('button', { name: 'View transactions' }).click()
+    await page.waitForURL(/\/transactions\/list\?month=2026-06&categoryId=category-groceries/)
+})
 
 const expectBudgetValues = async (
     page: Parameters<typeof mockAuthenticatedSession>[0],
     spent: number,
     remaining: number,
 ) => {
-    const card = budgetCard(page)
-    await expect(card).toContainText('Spent')
-    await expect(card).toContainText(String(spent))
-    await expect(card).toContainText(String(remaining))
+    const remainingTab = page.getByRole('tab', { name: 'Remaining' })
+    await remainingTab.click()
+    await expect(remainingTab).toHaveAttribute('aria-selected', 'true')
+    const summary = budgetRemainingSummary(page)
+    await expect(summary.getByText('Total spent').locator('..')).toContainText(String(spent))
+    await expect(summary.getByText('Total remaining').locator('..')).toContainText(
+        String(remaining),
+    )
 }
 
 test('keeps a selected-month Budget synchronized with expense create, month move, and archive', async ({
@@ -408,8 +470,12 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
 
-    await budgetCard(page).getByRole('button', { name: 'Edit Groceries' }).click()
-    const editBudgetDialog = page.getByRole('dialog', { name: 'Edit budget' })
+    await budgetSection(page)
+        .getByRole('button', { name: /Groceries/ })
+        .click()
+    const groceryDetails = page.getByRole('dialog', { name: 'Groceries budget details' })
+    await groceryDetails.getByRole('button', { name: 'Edit budget' }).click()
+    const editBudgetDialog = page.getByRole('dialog', { name: 'Groceries', exact: true })
     await editBudgetDialog.getByLabel('Amount').fill('200')
     await editBudgetDialog.getByRole('button', { name: 'Save changes' }).click()
     await expectBudgetValues(page, 0, 200)
@@ -468,10 +534,13 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(createButton).toBeVisible()
     await createButton.click()
 
-    const card = page.getByRole('listitem').filter({ hasText: categoryName })
+    const remainingTab = page.getByRole('tab', { name: 'Remaining' })
+    await remainingTab.click()
+    await expect(remainingTab).toHaveAttribute('aria-selected', 'true')
+    const card = budgetSection(page)
     await expect(card).toBeVisible()
     await expect(
-        card.getByRole('progressbar', { name: `Budget usage for ${categoryName}` }),
+        card.getByRole('progressbar', { name: `${categoryName} budget usage` }),
     ).toBeVisible()
 
     for (const width of [320, 430, 768, 1280]) {
@@ -480,25 +549,26 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
         ).toBe(true)
-        const categoryHeading = card.getByRole('heading', { name: categoryName })
+        const categoryHeading = card.getByText(categoryName, { exact: true })
         await expect(categoryHeading).toBeVisible()
         expect(
             await categoryHeading.evaluate((element) => element.scrollWidth <= element.clientWidth),
         ).toBe(true)
 
-        const plannedAmount = card.getByText(formattedAmount, { exact: true })
+        const categoryRow = card.getByRole('button', { name: new RegExp(categoryName) })
+        const plannedAmount = categoryRow.getByText(formattedAmount, { exact: true })
         await expect(plannedAmount).toBeVisible()
         expect(
             await plannedAmount.evaluate((element) => element.scrollWidth <= element.clientWidth),
         ).toBe(true)
         const progress = card.getByRole('progressbar', {
-            name: `Budget usage for ${categoryName}`,
+            name: `${categoryName} budget usage`,
         })
         await expect(progress).toBeVisible()
         await expect(progress).toHaveAttribute('aria-valuetext', '0% used')
 
-        await expect(card.getByRole('button', { name: `Edit ${categoryName}` })).toBeEnabled()
-        await expect(card.getByRole('button', { name: `Archive ${categoryName}` })).toBeEnabled()
+        await expect(categoryRow).toBeEnabled()
+        await expect(card.getByRole('button', { name: `Archive ${categoryName}` })).toHaveCount(0)
 
         if (width < 1024) {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
@@ -508,13 +578,18 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     }
 
     await page.setViewportSize({ width: 320, height: 400 })
-    await card.getByRole('button', { name: `Edit ${categoryName}` }).click()
+    await card.getByRole('button', { name: new RegExp(categoryName) }).click()
+    const categoryDetails = page.getByRole('dialog', {
+        name: `${categoryName} budget details`,
+    })
+    await categoryDetails.getByRole('button', { name: 'Edit budget' }).click()
 
-    const editDialog = page.getByRole('dialog', { name: 'Edit budget' })
+    const editDialog = page.getByRole('dialog', { name: categoryName, exact: true })
     await expect(editDialog).toBeVisible()
     await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
     await expect(editDialog.getByLabel('Month')).toBeVisible()
+    await expect(editDialog.getByRole('button', { name: 'Archive budget' })).toBeVisible()
 
     const editDialogBox = await editDialog.boundingBox()
     const editDialogScrolls = await editDialog.evaluate(
@@ -530,16 +605,19 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(editDialog).not.toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(categoryDetails).not.toBeVisible()
 
     await page.setViewportSize({ width: 320, height: 800 })
     await page.evaluate(() => {
         document.documentElement.classList.add('dark')
         window.scrollTo(0, document.documentElement.scrollHeight)
     })
-    await expect(card.getByRole('button', { name: `Edit ${categoryName}` })).toBeVisible()
-    await expect(card.getByText(formattedAmount, { exact: true })).toBeVisible()
+    const finalCategoryRow = card.getByRole('button', { name: new RegExp(categoryName) })
+    await expect(finalCategoryRow).toBeVisible()
+    await expect(finalCategoryRow.getByText(formattedAmount, { exact: true })).toBeVisible()
     await expect(
-        card.getByRole('progressbar', { name: `Budget usage for ${categoryName}` }),
+        card.getByRole('progressbar', { name: `${categoryName} budget usage` }),
     ).toBeVisible()
     await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
     expect(
@@ -547,21 +625,13 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     ).toBe(true)
 
     const navigationBox = await page.getByTestId('mobile-bottom-nav').boundingBox()
-    const editBox = await card.getByRole('button', { name: `Edit ${categoryName}` }).boundingBox()
-    const archiveBox = await card
-        .getByRole('button', { name: `Archive ${categoryName}` })
-        .boundingBox()
+    const editBox = await finalCategoryRow.boundingBox()
     expect(navigationBox).not.toBeNull()
     expect(editBox).not.toBeNull()
-    expect(archiveBox).not.toBeNull()
-    if (navigationBox && editBox && archiveBox) {
+    if (navigationBox && editBox) {
         expect(
             editBox.y + editBox.height <= navigationBox.y ||
                 editBox.y >= navigationBox.y + navigationBox.height,
-        ).toBe(true)
-        expect(
-            archiveBox.y + archiveBox.height <= navigationBox.y ||
-                archiveBox.y >= navigationBox.y + navigationBox.height,
         ).toBe(true)
     }
 })
