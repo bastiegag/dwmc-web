@@ -97,10 +97,11 @@ describe('accounts forms and actions', () => {
         render(<AccountsPage />)
 
         await user.click(screen.getByRole('button', { name: 'Edit Checking' }))
-        expect(await screen.findByRole('button', { name: /Adjust balance:/i })).toBeInTheDocument()
+        expect(screen.getByRole('region', { name: 'Current account balance' })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
         expect(
-            screen.getByRole('button', { name: /Balance adjustment history:/i }),
-        ).toBeInTheDocument()
+            screen.queryByRole('button', { name: /Balance adjustment history:/i }),
+        ).not.toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Edit account' })).toBeInTheDocument()
         expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveValue('Checking')
         await user.clear(screen.getByRole('textbox', { name: 'Account name' }))

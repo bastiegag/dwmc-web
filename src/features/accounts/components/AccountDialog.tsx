@@ -14,6 +14,7 @@ import type {
 import { AccountForm } from './AccountForm'
 import { AccountBalanceAdjustmentDialog } from './AccountBalanceAdjustmentDialog'
 import { AccountBalanceAdjustmentHistoryDialog } from './AccountBalanceAdjustmentHistoryDialog'
+import { FEATURE_FLAGS } from '@/app/config/feature-flags'
 
 type AccountDialogProps = {
     open: boolean
@@ -57,7 +58,12 @@ export const AccountDialog = ({
     const [balanceRefreshError, setBalanceRefreshError] = useState<string | null>(null)
     const [adjustmentError, setAdjustmentError] = useState<string | null>(null)
     const accountQuery = useAccount(account?.id, open && mode === 'edit')
-    const historyQuery = useAccountBalanceAdjustments(account?.id, historyPage, 25, isHistoryOpen)
+    const historyQuery = useAccountBalanceAdjustments(
+        account?.id,
+        historyPage,
+        25,
+        FEATURE_FLAGS.accountBalanceAdjustments && isHistoryOpen,
+    )
     const adjustmentMutation = useCreateAccountBalanceAdjustment()
     const currentBalance = accountQuery.data?.currentBalance ?? account?.currentBalance
     const isAccountArchived = accountQuery.data?.isArchived ?? account?.isArchived ?? false
@@ -95,6 +101,7 @@ export const AccountDialog = ({
         onOpenChange(nextOpen)
     }
     const handleOpenAdjustment = async () => {
+        if (!FEATURE_FLAGS.accountBalanceAdjustments) return
         const accountId = account?.id
         const context = refreshContext.current
         if (
@@ -164,7 +171,7 @@ export const AccountDialog = ({
         }
     }
     const handleCreateAdjustment = async (input: CreateAccountBalanceAdjustmentPayload) => {
-        if (!account) return
+        if (!FEATURE_FLAGS.accountBalanceAdjustments || !account) return
         setAdjustmentError(null)
         try {
             await adjustmentMutation.mutateAsync({ id: account.id, input })
@@ -176,6 +183,7 @@ export const AccountDialog = ({
         }
     }
     const handleOpenHistory = () => {
+        if (!FEATURE_FLAGS.accountBalanceAdjustments) return
         setHistoryPage(1)
         setHistoryOpen(true)
     }
@@ -204,12 +212,22 @@ export const AccountDialog = ({
                     isReconciliationPending={isAdjustmentPending}
                     errorMessage={errorMessage}
                     currentBalance={currentBalance}
-                    canAdjustBalance={Boolean(account && !isAccountArchived)}
+                    canAdjustBalance={Boolean(
+                        FEATURE_FLAGS.accountBalanceAdjustments && account && !isAccountArchived,
+                    )}
                     isRefreshingBalance={isBalanceRefreshPending}
                     isBalanceLoading={accountQuery.isFetching}
                     balanceRefreshError={balanceRefreshError}
-                    onAdjustBalance={account ? () => void handleOpenAdjustment() : undefined}
-                    onViewBalanceHistory={account ? handleOpenHistory : undefined}
+                    onAdjustBalance={
+                        FEATURE_FLAGS.accountBalanceAdjustments && account
+                            ? () => void handleOpenAdjustment()
+                            : undefined
+                    }
+                    onViewBalanceHistory={
+                        FEATURE_FLAGS.accountBalanceAdjustments && account
+                            ? handleOpenHistory
+                            : undefined
+                    }
                     onArchive={
                         mode === 'edit' && onArchive ? () => setArchiveConfirmOpen(true) : undefined
                     }
@@ -218,7 +236,7 @@ export const AccountDialog = ({
             </FormDrawer>
             {account && currentBalance !== undefined ? (
                 <AccountBalanceAdjustmentDialog
-                    open={isAdjustmentOpen}
+                    open={FEATURE_FLAGS.accountBalanceAdjustments && isAdjustmentOpen}
                     accountName={account.name}
                     currentBalance={currentBalance}
                     isPending={isAdjustmentPending}
@@ -229,7 +247,7 @@ export const AccountDialog = ({
             ) : null}
             {account ? (
                 <AccountBalanceAdjustmentHistoryDialog
-                    open={isHistoryOpen}
+                    open={FEATURE_FLAGS.accountBalanceAdjustments && isHistoryOpen}
                     accountName={account.name}
                     history={historyQuery.data}
                     isLoading={historyQuery.isLoading}

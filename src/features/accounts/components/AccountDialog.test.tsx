@@ -7,6 +7,12 @@ import { createAccount } from '@/test/fixtures/domain'
 import { server } from '@/test/mocks/server'
 import { AccountDialog } from './AccountDialog'
 
+const { featureFlags } = vi.hoisted(() => ({
+    featureFlags: { accountBalanceAdjustments: true },
+}))
+
+vi.mock('@/app/config/feature-flags', () => ({ FEATURE_FLAGS: featureFlags }))
+
 const editValues = {
     name: 'Emergency savings',
     type: 'SAVINGS' as const,
@@ -31,6 +37,7 @@ const ControlledAccountDialog = () => {
 
 describe('AccountDialog', () => {
     beforeEach(() => {
+        featureFlags.accountBalanceAdjustments = true
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
@@ -50,6 +57,51 @@ describe('AccountDialog', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
         expect(opener).toHaveFocus()
+    })
+
+    it('hides adjustment actions and skips history requests while the feature is disabled', async () => {
+        featureFlags.accountBalanceAdjustments = false
+        let historyRequests = 0
+        const account = createAccount({ id: 'account-adjustments-disabled' })
+        server.use(
+            http.get(
+                'http://localhost:8787/accounts/account-adjustments-disabled/balance-adjustments',
+                () => {
+                    historyRequests += 1
+                    return HttpResponse.json({
+                        data: [],
+                        meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 },
+                    })
+                },
+            ),
+        )
+
+        render(
+            <AccountDialog
+                open
+                mode="edit"
+                account={account}
+                initialValues={editValues}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const currentBalance = screen.getByRole('region', { name: 'Current account balance' })
+        expect(currentBalance).toHaveTextContent('Current balance')
+        expect(currentBalance).not.toHaveClass('border-b', 'pb-4', 'space-y-2')
+        expect(
+            screen.getByRole('textbox', { name: 'Starting balance (at setup, optional)' }),
+        ).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole('button', { name: /Balance adjustment history:/i }),
+        ).not.toBeInTheDocument()
+        expect(screen.queryByRole('dialog', { name: 'Adjust balance' })).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole('dialog', { name: 'Balance adjustment history' }),
+        ).not.toBeInTheDocument()
+        expect(historyRequests).toBe(0)
     })
 
     it('does not close while a save is pending', async () => {

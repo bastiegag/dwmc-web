@@ -108,6 +108,7 @@ export const AccountForm = ({
         (currentStartingBalanceCents === null ||
             initialStartingBalanceCents === null ||
             currentStartingBalanceCents !== initialStartingBalanceCents)
+    const hasBalanceActions = Boolean(onAdjustBalance || onViewBalanceHistory)
 
     useEffect(() => {
         reset(initialValues ?? defaultValues)
@@ -124,12 +125,20 @@ export const AccountForm = ({
             noValidate
         >
             <DrawerBody className="space-y-4 py-4">
-                {currentBalance !== undefined && onViewBalanceHistory ? (
+                {currentBalance !== undefined ? (
                     <section
-                        aria-label="Current account balance and adjustment actions"
-                        className="space-y-2 border-b border-border/60 pb-4"
+                        aria-label={
+                            hasBalanceActions
+                                ? 'Current account balance and adjustment actions'
+                                : 'Current account balance'
+                        }
+                        className={
+                            hasBalanceActions
+                                ? 'space-y-2 border-b border-border/60 pb-4'
+                                : undefined
+                        }
                     >
-                        <div className="space-y-1 px-1 pb-1">
+                        <div className={`space-y-1 px-1${hasBalanceActions ? ' pb-1' : ''}`}>
                             <p className="text-sm text-muted-foreground">Current balance</p>
                             <p className="text-2xl font-semibold tabular-nums">
                                 {formatCurrency(currentBalance)}
@@ -162,21 +171,23 @@ export const AccountForm = ({
                                 Save or discard your starting balance change before reconciling.
                             </p>
                         ) : null}
-                        <SelectionFieldRow
-                            label="Balance adjustment history"
-                            value={
-                                <span className="flex min-w-0 flex-col gap-0.5">
-                                    <span>Balance adjustment history</span>
-                                    <span className="truncate text-xs font-normal text-muted-foreground">
-                                        View past corrections
+                        {onViewBalanceHistory ? (
+                            <SelectionFieldRow
+                                label="Balance adjustment history"
+                                value={
+                                    <span className="flex min-w-0 flex-col gap-0.5">
+                                        <span>Balance adjustment history</span>
+                                        <span className="truncate text-xs font-normal text-muted-foreground">
+                                            View past corrections
+                                        </span>
                                     </span>
-                                </span>
-                            }
-                            leading={<History className="size-4 text-muted-foreground" />}
-                            disabled={isFormBusy}
-                            onClick={onViewBalanceHistory}
-                        />
-                        <FormError message={balanceRefreshError} />
+                                }
+                                leading={<History className="size-4 text-muted-foreground" />}
+                                disabled={isFormBusy}
+                                onClick={onViewBalanceHistory}
+                            />
+                        ) : null}
+                        {hasBalanceActions ? <FormError message={balanceRefreshError} /> : null}
                     </section>
                 ) : null}
 

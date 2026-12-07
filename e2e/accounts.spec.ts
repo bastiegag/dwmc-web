@@ -3,6 +3,8 @@ import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { chooseOption, waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
+const accountBalanceAdjustmentsEnabled = process.env.VITE_ACCOUNT_BALANCE_ADJUSTMENTS === 'true'
+
 test('authenticated users can create an account and record an expense', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
@@ -159,7 +161,76 @@ test('authenticated users can create an account and record an expense', async ({
     ).toBeVisible()
 })
 
+test('hides balance adjustment actions and history requests when the feature is disabled', async ({
+    page,
+}) => {
+    test.skip(accountBalanceAdjustmentsEnabled, 'The feature is enabled for this browser run.')
+    await mockAuthenticatedSession(page)
+
+    const account = {
+        id: 'account-adjustments-disabled',
+        name: 'No adjustment actions',
+        type: 'CHECKING' as const,
+        startingBalance: 1000,
+        currentBalance: 1250,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    let historyRequests = 0
+
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [account] }),
+        }),
+    )
+    await page.route(
+        /\/api\/v1\/accounts\/account-adjustments-disabled\/balance-adjustments(?:\?.*)?$/,
+        (route) => {
+            historyRequests += 1
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    data: [],
+                    meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 },
+                }),
+            })
+        },
+    )
+    await page.route(/\/api\/v1\/accounts\/account-adjustments-disabled$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: account }),
+        }),
+    )
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/accounts')
+
+    await page.getByRole('button', { name: 'Edit No adjustment actions' }).click()
+    const accountDialog = page.getByRole('dialog', { name: 'Edit account' })
+    const balanceRegion = accountDialog.getByRole('region', { name: 'Current account balance' })
+    await expect(balanceRegion).toContainText('Current balance')
+    await expect(accountDialog.getByLabel(/Starting balance/i)).toBeVisible()
+    await expect(accountDialog.getByRole('button', { name: /Adjust balance:/i })).toHaveCount(0)
+    await expect(
+        accountDialog.getByRole('button', { name: /Balance adjustment history:/i }),
+    ).toHaveCount(0)
+    await page.waitForLoadState('networkidle')
+    expect(historyRequests).toBe(0)
+})
+
 test('reconciles an account balance and displays its immutable history', async ({ page }) => {
+    test.skip(!accountBalanceAdjustmentsEnabled, 'Enable VITE_ACCOUNT_BALANCE_ADJUSTMENTS to run.')
     await mockAuthenticatedSession(page)
 
     const now = '2026-01-01T00:00:00.000Z'
