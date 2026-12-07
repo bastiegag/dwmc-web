@@ -5,17 +5,33 @@ import { http, HttpResponse } from 'msw'
 import { PrimaryActionButton } from '@/shared/primary-action'
 import { useSelectedMonth } from '@/shared/month'
 import { PeriodNavigator } from '@/shared/period'
-import { screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react'
+import {
+    fireEvent,
+    screen,
+    waitFor,
+    waitForElementToBeRemoved,
+    within,
+} from '@testing-library/react'
 import { MonthLocationProbe, render } from '@/test/utils/render'
 import { BudgetsPage } from '@/features/budgets/pages/BudgetsPage'
 import { server } from '@/test/mocks/server'
 import { createBudget, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 import { formatCurrency } from '@/lib/format-currency'
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { formatMonthLabel } from '@/shared/month'
 
 const MonthlyPeriodNavigator = () => {
     const { label, goToPreviousMonth, goToNextMonth } = useSelectedMonth()
     return <PeriodNavigator label={label} onPrevious={goToPreviousMonth} onNext={goToNextMonth} />
+}
+
+const SetSelectedMonth = ({ month }: { month: string }) => {
+    const { setMonth } = useSelectedMonth()
+    return (
+        <button type="button" data-testid="set-selected-month" onClick={() => setMonth(month)}>
+            Set selected month
+        </button>
+    )
 }
 
 const RefreshBudgets = () => {
@@ -372,6 +388,7 @@ describe('BudgetsPage', () => {
     it('limits category choices to the section selected by Add category', async () => {
         const user = userEvent.setup()
         const foodBudget = createBudget()
+        const payloads: Array<Record<string, unknown>> = []
         const transportSection = createSectionWithCategories(
             [
                 createCategory({
@@ -398,6 +415,13 @@ describe('BudgetsPage', () => {
                     ],
                 }),
             ),
+            http.post('http://localhost:8787/budgets', async ({ request }) => {
+                payloads.push((await request.json()) as Record<string, unknown>)
+                return HttpResponse.json(
+                    { data: createBudget({ id: 'budget-transit', month: '2026-06' }) },
+                    { status: 201 },
+                )
+            }),
         )
 
         render(
@@ -415,14 +439,39 @@ describe('BudgetsPage', () => {
         const categoryField = screen.getByRole('combobox', { name: 'Category' })
         await waitFor(() => expect(categoryField).toBeEnabled())
         await user.click(categoryField)
-        expect(await screen.findByRole('option', { name: 'Transit' })).toBeInTheDocument()
+        await user.click(await screen.findByRole('option', { name: 'Transit' }))
         expect(screen.queryByRole('option', { name: 'Groceries' })).not.toBeInTheDocument()
+
+        const amount = screen.getByLabelText<HTMLInputElement>(/Amount/)
+        await user.clear(amount)
+        await user.type(amount, '40')
+        await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+        await waitFor(() => {
+            expect(payloads).toEqual([
+                { categoryId: 'category-transit', month: '2026-06', amount: 40 },
+            ])
+        })
     })
 
-    it('opens a new budget for the selected month', async () => {
+    it('keeps the creation month captured when the global month changes', async () => {
         const user = userEvent.setup()
+        const payloads: Array<Record<string, unknown>> = []
+        server.use(
+            http.get('http://localhost:8787/budgets*', () => HttpResponse.json({ data: [] })),
+            http.post('http://localhost:8787/budgets', async ({ request }) => {
+                payloads.push((await request.json()) as Record<string, unknown>)
+                return HttpResponse.json(
+                    { data: createBudget({ month: '2026-05', amount: 125 }) },
+                    { status: 201 },
+                )
+            }),
+        )
+
         render(
             <>
+                <MonthLocationProbe />
+                <SetSelectedMonth month="2026-06" />
                 <BudgetsPage />
                 <PrimaryActionButton />
             </>,
@@ -430,7 +479,86 @@ describe('BudgetsPage', () => {
         )
 
         await user.click(await screen.findByTestId('primary-action-button'))
+        const categoryField = screen.getByRole('combobox', { name: 'Category' })
+        await waitFor(() => expect(categoryField).toBeEnabled())
 
-        expect(screen.getByLabelText(/Month/)).toHaveValue('2026-05')
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-05'),
+        )
+        fireEvent.click(screen.getByTestId('set-selected-month'))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-05'),
+        )
+
+        await user.click(categoryField)
+        await user.click(await screen.findByRole('option', { name: 'Groceries' }))
+        const amount = screen.getByLabelText<HTMLInputElement>(/Amount/)
+        await user.clear(amount)
+        await user.type(amount, '125')
+        await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+        await waitFor(() => {
+            expect(payloads).toEqual([{ categoryId: 'cat-1', month: '2026-05', amount: 125 }])
+        })
+    })
+
+    it('preserves the edited budget month and omits it from the patch payload', async () => {
+        const user = userEvent.setup()
+        const originalBudget = createBudget({
+            month: '2026-05',
+            amount: 100,
+            spent: 0,
+            remaining: 100,
+            progress: 0,
+            isOverBudget: false,
+        })
+        const patchPayloads: Array<Record<string, unknown>> = []
+        server.use(
+            http.get('http://localhost:8787/budgets*', ({ request }) => {
+                const month = new URL(request.url).searchParams.get('month')
+                return HttpResponse.json({
+                    data: month === originalBudget.month ? [originalBudget] : [],
+                })
+            }),
+            http.patch('http://localhost:8787/budgets/budget-1', async ({ request }) => {
+                patchPayloads.push((await request.json()) as Record<string, unknown>)
+                return HttpResponse.json({
+                    data: { ...originalBudget, amount: 200 },
+                })
+            }),
+        )
+
+        render(
+            <>
+                <MonthLocationProbe />
+                <SetSelectedMonth month="2026-06" />
+                <BudgetsPage />
+            </>,
+            { initialEntries: ['/budgets?month=2026-05'] },
+        )
+
+        await waitForElementToBeRemoved(() => screen.queryByText(/Loading budgets/i))
+        await user.click(screen.getByRole('button', { name: /Groceries/ }))
+        const editDialog = await screen.findByRole('dialog', { name: 'Groceries' })
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-05'),
+        )
+
+        fireEvent.click(screen.getByTestId('set-selected-month'))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
+        expect(editDialog).toBeInTheDocument()
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-05'),
+        )
+
+        const amount = screen.getByLabelText<HTMLInputElement>(/Amount/)
+        await user.clear(amount)
+        await user.type(amount, '200')
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() => {
+            expect(patchPayloads).toEqual([{ categoryId: 'cat-1', amount: 200 }])
+        })
     })
 })

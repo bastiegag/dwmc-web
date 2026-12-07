@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import { waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetDialog } from './BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
@@ -42,13 +41,6 @@ const meta = {
     tags: ['autodocs'],
     decorators: [withAppProviders],
     parameters: {
-        msw: {
-            handlers: {
-                budgets: http.get(/\/api\/v1\/budgets(?:\?.*)?$/, () =>
-                    HttpResponse.json({ data: [] }),
-                ),
-            },
-        },
         docs: {
             description: {
                 component:

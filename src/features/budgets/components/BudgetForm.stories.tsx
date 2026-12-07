@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { http, HttpResponse } from 'msw'
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetForm } from './BudgetForm'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
@@ -34,6 +33,12 @@ const editValues: BudgetFormInput = {
     amount: '600',
 }
 
+const createValues: BudgetFormInput = {
+    categoryId: '',
+    month: '2026-06',
+    amount: '0',
+}
+
 const archivedCategory: Category = {
     id: 'category-archived',
     name: 'Archived groceries',
@@ -49,19 +54,18 @@ const meta = {
     component: BudgetForm,
     tags: ['autodocs'],
     decorators: [withAppProviders],
-    args: { sections, submitLabel: 'Create budget', onSubmit: fn() },
+    args: {
+        sections,
+        initialValues: createValues,
+        existingBudgets: [],
+        submitLabel: 'Create budget',
+        onSubmit: fn(),
+    },
     parameters: {
-        msw: {
-            handlers: {
-                budgets: http.get(/\/api\/v1\/budgets(?:\?.*)?$/, () =>
-                    HttpResponse.json({ data: [] }),
-                ),
-            },
-        },
         docs: {
             description: {
                 component:
-                    'Creates and edits monthly category budgets using decimal-safe currency input and the existing API amount contract.',
+                    'Creates and edits monthly category budgets using decimal-safe currency input. The budget month comes from the page selection and is displayed read-only.',
             },
         },
     },
@@ -107,5 +111,12 @@ export const ArchivedCategory: Story = {
             amount: '25.50',
         },
         submitLabel: 'Save changes',
+    },
+}
+
+export const CachedBudgetDataDuringRefetch: Story = {
+    args: {
+        existingBudgets: [],
+        isBudgetsFetching: true,
     },
 }

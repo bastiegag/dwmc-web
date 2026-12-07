@@ -409,7 +409,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('heading', { name: 'Budgets', exact: true }).waitFor()
     await page.getByTestId('primary-action-button').click()
     await chooseOption(page, 'Category', 'Groceries')
-    await page.locator('#budget-month').fill('2026-06')
+    await expect(page.getByText('Budget month')).toBeVisible()
     await page.locator('#budget-amount').fill('100')
     await page.getByRole('button', { name: 'Create budget' }).click()
     await expectBudgetValues(page, 0, 100)
@@ -515,7 +515,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(createDialog).toBeVisible()
     await waitForDrawerAnimation(createDialog)
     await chooseOption(page, 'Category', categoryName)
-    await page.locator('#budget-month').fill('2026-06')
+    await expect(createDialog.getByText('Budget month')).toBeVisible()
     await page.locator('#budget-amount').fill(String(amount))
 
     const createDialogBox = await createDialog.boundingBox()
@@ -588,7 +588,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog).toBeVisible()
     await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
-    await expect(editDialog.getByLabel('Month')).toBeVisible()
+    await expect(editDialog.getByText('Budget month')).toBeVisible()
     await expect(editDialog.getByRole('button', { name: 'Archive budget' })).toBeVisible()
 
     const editDialogBox = await editDialog.boundingBox()

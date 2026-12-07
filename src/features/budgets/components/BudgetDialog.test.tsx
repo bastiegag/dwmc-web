@@ -4,6 +4,7 @@ import { render, screen, within, waitFor } from '@/test/utils/render'
 import { BudgetDialog } from '@/features/budgets/components/BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import { createSectionWithCategories } from '@/test/fixtures/domain'
+import { formatMonthLabel } from '@/shared/month'
 
 const sections = [createSectionWithCategories()]
 
@@ -12,7 +13,7 @@ describe('BudgetDialog', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('uses the selected month as the create form default', () => {
+    it('shows the selected create month as read-only context', () => {
         render(
             <BudgetDialog
                 open
@@ -25,7 +26,10 @@ describe('BudgetDialog', () => {
         )
 
         expect(screen.getByRole('dialog', { name: 'New Budget' })).toBeInTheDocument()
-        expect(screen.getByLabelText(/Month/)).toHaveValue('2026-06')
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-06'),
+        )
+        expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
     })
 
     it('uses the category name as the edit title and presents server errors accessibly', () => {
@@ -40,6 +44,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="edit"
                 sections={sections}
+                defaultMonth="2026-06"
                 initialValues={initialValues}
                 categoryName="Groceries"
                 errorMessage="A budget already exists for this category and month."
@@ -49,7 +54,10 @@ describe('BudgetDialog', () => {
         )
 
         expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
-        expect(screen.getByLabelText(/Month/)).toHaveValue('2026-05')
+        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
+            formatMonthLabel('2026-05'),
+        )
+        expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
         expect(screen.getByLabelText<HTMLInputElement>(/Amount/).value).toContain('125')
         expect(screen.getByRole('alert')).toHaveTextContent(
             'A budget already exists for this category and month.',
@@ -69,6 +77,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="edit"
                 sections={sections}
+                defaultMonth="2026-05"
                 initialValues={initialValues}
                 categoryName="Groceries"
                 onOpenChange={vi.fn()}

@@ -32,6 +32,7 @@ export const BudgetsPage = () => {
     const [activeBudget, setActiveBudget] = useState<Budget | null>(null)
     const [detailsBudgetId, setDetailsBudgetId] = useState<string | null>(null)
     const [scopeSectionId, setScopeSectionId] = useState<string | null>(null)
+    const [dialogMonth, setDialogMonth] = useState(month)
     const [activeView, setActiveView] = useState<BudgetView>('plan')
     const budgetsQuery = useBudgets({ month })
     const sectionsQuery = useSections({ includeArchived: true })
@@ -42,14 +43,23 @@ export const BudgetsPage = () => {
 
     const [isDialogOpen, setDialogOpen] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
+    const dialogMonthQuery = useBudgets(
+        { month: dialogMonth },
+        isDialogOpen && dialogMonth !== month,
+    )
+    const dialogBudgetsQuery = dialogMonth === month ? budgetsQuery : dialogMonthQuery
 
-    const openCreate = useCallback((sectionId: string | null = null) => {
-        setActiveBudget(null)
-        setDetailsBudgetId(null)
-        setScopeSectionId(sectionId)
-        setFormError(null)
-        setDialogOpen(true)
-    }, [])
+    const openCreate = useCallback(
+        (sectionId: string | null = null) => {
+            setDialogMonth(month)
+            setActiveBudget(null)
+            setDetailsBudgetId(null)
+            setScopeSectionId(sectionId)
+            setFormError(null)
+            setDialogOpen(true)
+        },
+        [month],
+    )
 
     usePrimaryAction({
         label: 'Add budget',
@@ -69,6 +79,7 @@ export const BudgetsPage = () => {
     const hasBudgetsData = budgetsQuery.data !== undefined
 
     const openEdit = (budget: Budget) => {
+        setDialogMonth(budget.month)
         setActiveBudget(budget)
         setDetailsBudgetId(null)
         setScopeSectionId(null)
@@ -84,6 +95,7 @@ export const BudgetsPage = () => {
     }
 
     const openEditFromDetails = (budget: Budget) => {
+        setDialogMonth(budget.month)
         setActiveBudget(budget)
         setScopeSectionId(null)
         setFormError(null)
@@ -103,7 +115,10 @@ export const BudgetsPage = () => {
         setFormError(null)
         try {
             if (activeBudget) {
-                await updateMutation.mutateAsync({ id: activeBudget.id, input: values })
+                await updateMutation.mutateAsync({
+                    id: activeBudget.id,
+                    input: { categoryId: values.categoryId, amount: values.amount },
+                })
             } else {
                 await createMutation.mutateAsync(values)
             }
@@ -269,8 +284,13 @@ export const BudgetsPage = () => {
                         sections={dialogSections}
                         categoryName={activeBudget?.category.name}
                         initialValues={dialogInitialValues}
-                        defaultMonth={month}
+                        defaultMonth={dialogMonth}
+                        existingBudgets={dialogBudgetsQuery.data}
+                        editingBudgetId={activeBudget?.id}
                         isCategoriesLoading={sectionsQuery.isLoading}
+                        isBudgetsFetching={dialogBudgetsQuery.isFetching}
+                        isBudgetsError={dialogBudgetsQuery.isError}
+                        onRetryBudgets={() => void dialogBudgetsQuery.refetch()}
                         isPending={createMutation.isPending || updateMutation.isPending}
                         isArchivePending={deleteMutation.isPending}
                         errorMessage={formError}
@@ -286,8 +306,13 @@ export const BudgetsPage = () => {
                     sections={dialogSections}
                     categoryName={activeBudget?.category.name}
                     initialValues={dialogInitialValues}
-                    defaultMonth={month}
+                    defaultMonth={dialogMonth}
+                    existingBudgets={dialogBudgetsQuery.data}
+                    editingBudgetId={activeBudget?.id}
                     isCategoriesLoading={sectionsQuery.isLoading}
+                    isBudgetsFetching={dialogBudgetsQuery.isFetching}
+                    isBudgetsError={dialogBudgetsQuery.isError}
+                    onRetryBudgets={() => void dialogBudgetsQuery.refetch()}
                     isPending={createMutation.isPending || updateMutation.isPending}
                     isArchivePending={deleteMutation.isPending}
                     errorMessage={formError}

@@ -3,10 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { CategorySelectionField, CurrencyInput } from '@/components/form'
 import { FormError } from '@/components/form/FormError'
-import { TextField } from '@/components/form/TextField'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
-import { useBudgets } from '@/features/budgets/hooks'
+import { formatMonthLabel } from '@/shared/month'
+import type { Budget } from '@/features/budgets/types/budget.types'
 import {
     budgetFormSchema,
     type BudgetFormInput,
@@ -16,27 +16,33 @@ import type { SectionWithCategories } from '@/features/categories/types'
 
 type Props = {
     sections: SectionWithCategories[]
-    initialValues?: BudgetFormInput
+    initialValues: BudgetFormInput
     submitLabel: string
+    existingBudgets?: Budget[]
+    editingBudgetId?: string
     isPending?: boolean
     isArchivePending?: boolean
     isCategoriesLoading?: boolean
-    isOpen?: boolean
+    isBudgetsFetching?: boolean
+    isBudgetsError?: boolean
+    onRetryBudgets?: () => void
     errorMessage?: string | null
     onArchive?: () => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
 }
 
-const defaultValues: BudgetFormInput = { categoryId: '', month: '', amount: '0' }
-
 export const BudgetForm = ({
     sections,
     initialValues,
     submitLabel,
+    existingBudgets,
+    editingBudgetId,
     isPending = false,
     isArchivePending = false,
     isCategoriesLoading = false,
-    isOpen = true,
+    isBudgetsFetching = false,
+    isBudgetsError = false,
+    onRetryBudgets,
     errorMessage,
     onArchive,
     onSubmit,
@@ -50,29 +56,26 @@ export const BudgetForm = ({
     } = useForm<BudgetFormInput, unknown, BudgetFormValues>({
         resolver: zodResolver(budgetFormSchema),
         mode: 'onBlur',
-        defaultValues: initialValues ?? defaultValues,
+        defaultValues: initialValues,
     })
 
     useEffect(() => {
-        reset(initialValues ?? defaultValues)
+        reset(initialValues)
     }, [initialValues, reset])
 
-    const selectedMonth = useWatch({ control, name: 'month' })
     const selectedCategoryId = useWatch({ control, name: 'categoryId' })
-    const hasValidMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(selectedMonth)
-    const monthBudgetsQuery = useBudgets(
-        { month: hasValidMonth ? selectedMonth : undefined },
-        isOpen && hasValidMonth,
-    )
+    const hasBudgetData = existingBudgets !== undefined
     const budgetedCategoryIds = new Set(
-        monthBudgetsQuery.data?.map((budget) => budget.category.id) ?? [],
+        (existingBudgets ?? [])
+            .filter((budget) => budget.id !== editingBudgetId)
+            .map((budget) => budget.category.id),
     )
     const selectableSections = sections
         .map((section) => ({
             ...section,
             categories: section.categories.filter(
                 (category) =>
-                    category.id === initialValues?.categoryId ||
+                    category.id === initialValues.categoryId ||
                     (!category.isArchived && !budgetedCategoryIds.has(category.id)),
             ),
         }))
@@ -82,8 +85,8 @@ export const BudgetForm = ({
         (category) => category.id === selectedCategoryId,
     )
     const isDisabled = isPending || isSubmitting || isArchivePending
-    const hasBudgetQueryError = isOpen && hasValidMonth && monthBudgetsQuery.isError
-    const isBudgetQueryPending = isOpen && hasValidMonth && monthBudgetsQuery.isFetching
+    const isBudgetQueryPending = isBudgetsFetching && !hasBudgetData
+    const hasBudgetQueryError = isBudgetsError && !hasBudgetData && !isBudgetQueryPending
     const isCategoryDisabled =
         isDisabled ||
         isCategoriesLoading ||
@@ -93,7 +96,7 @@ export const BudgetForm = ({
     const categoryDescription = isCategoriesLoading
         ? 'Loading categories...'
         : isBudgetQueryPending
-          ? 'Checking existing budgets...'
+          ? 'Checking existing budgets for this month...'
           : hasBudgetQueryError
             ? 'Could not check existing budgets for this month.'
             : selectableCategories.length === 0
@@ -102,20 +105,16 @@ export const BudgetForm = ({
 
     useEffect(() => {
         if (
-            hasValidMonth &&
-            !isBudgetQueryPending &&
-            !hasBudgetQueryError &&
+            hasBudgetData &&
+            !isCategoriesLoading &&
             selectedCategoryId &&
-            selectedCategoryId !== initialValues?.categoryId &&
             !isSelectedCategoryAvailable
         ) {
             setValue('categoryId', '')
         }
     }, [
-        hasBudgetQueryError,
-        hasValidMonth,
-        initialValues?.categoryId,
-        isBudgetQueryPending,
+        hasBudgetData,
+        isCategoriesLoading,
         isSelectedCategoryAvailable,
         selectedCategoryId,
         setValue,
@@ -179,21 +178,12 @@ export const BudgetForm = ({
                                 )
                             }}
                         />
-
-                        <Controller
-                            name="month"
-                            control={control}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    id="budget-month"
-                                    label="Month"
-                                    type="month"
-                                    required
-                                    {...field}
-                                    error={fieldState.error?.message}
-                                />
-                            )}
-                        />
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-muted-foreground">Budget month</span>
+                            <span className="font-medium tabular-nums">
+                                {formatMonthLabel(initialValues.month)}
+                            </span>
+                        </div>
                     </div>
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
@@ -201,14 +191,16 @@ export const BudgetForm = ({
                     {hasBudgetQueryError ? (
                         <div className="flex items-center justify-between gap-2 text-sm text-destructive">
                             <span>Could not check existing budgets for this month.</span>
-                            <Button
-                                type="button"
-                                variant="link"
-                                disabled={monthBudgetsQuery.isFetching}
-                                onClick={() => void monthBudgetsQuery.refetch()}
-                            >
-                                Retry
-                            </Button>
+                            {onRetryBudgets ? (
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    disabled={isBudgetsFetching}
+                                    onClick={onRetryBudgets}
+                                >
+                                    Retry
+                                </Button>
+                            ) : null}
                         </div>
                     ) : null}
                     <Button
