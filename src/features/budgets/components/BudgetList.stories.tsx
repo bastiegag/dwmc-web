@@ -69,32 +69,39 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget List',
     component: BudgetList,
     tags: ['autodocs'],
-    args: {
-        view: 'plan',
-        onEdit: fn(),
-        onSelectBudget: fn(),
-        onAddCategory: fn(),
-    },
 } satisfies Meta<typeof BudgetList>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const GroupedBudgets: Story = { args: { sections } }
+export const GroupedBudgets: Story = {
+    args: { sections, view: 'plan', onEdit: fn(), onAddCategory: fn() },
+}
 
-export const RemainingView: Story = { args: { sections, view: 'remaining' } }
+export const RemainingView: Story = {
+    args: { sections, view: 'remaining', onSelectBudget: fn() },
+}
 
 export const EmptySections: Story = {
-    args: { sections: withEmptySections },
+    args: {
+        sections: withEmptySections,
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+    },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
 export const ArchivedSectionBudget: Story = {
-    args: { sections: groupBudgetsBySection([archivedBudget], [archivedSection]) },
+    args: {
+        sections: groupBudgetsBySection([archivedBudget], [archivedSection]),
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+    },
 }
 
 export const Loading: Story = {
-    args: { sections: [] },
     render: () => (
         <QueryState
             isLoading
@@ -107,7 +114,6 @@ export const Loading: Story = {
 }
 
 export const Error: Story = {
-    args: { sections: [] },
     render: () => (
         <QueryState
             isLoading={false}
@@ -122,7 +128,6 @@ export const Error: Story = {
 }
 
 export const BackgroundRefreshError: Story = {
-    args: { sections },
     render: () => (
         <div className="space-y-4">
             <Alert

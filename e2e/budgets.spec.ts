@@ -338,13 +338,18 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
     await login(page)
     await page.goto('/budgets?month=2026-06')
 
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.getByTestId('primary-action-button')).toBeVisible()
     await page.getByRole('tab', { name: 'Remaining' }).click()
+    await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Add category to .* budget/ })).toHaveCount(0)
 
     for (const viewport of [
         { width: 390, height: 844 },
         { width: 1280, height: 800 },
     ]) {
         await page.setViewportSize(viewport)
+        await expect(page.getByRole('button', { name: 'Add budget' })).toHaveCount(0)
         const row = budgetSection(page).getByRole('button', { name: /Groceries/ })
         await expect(row).toBeVisible()
         await row.click()
@@ -373,6 +378,10 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
         await expect(row).toBeFocused()
     }
 
+    await page.getByRole('tab', { name: 'Plan' }).click()
+    await expect(page.getByRole('button', { name: 'Add budget' })).toBeVisible()
+    await page.getByRole('tab', { name: 'Remaining' }).click()
+    await expect(page.getByRole('button', { name: 'Add budget' })).toHaveCount(0)
     await expectBudgetValues(page, 15, 35)
 })
 

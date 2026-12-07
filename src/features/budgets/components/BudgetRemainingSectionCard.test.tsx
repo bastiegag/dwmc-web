@@ -34,13 +34,7 @@ describe('BudgetRemainingSectionCard', () => {
         ]
         const section = groupBudgetsBySection(budgets)[0]
         const onSelectBudget = vi.fn()
-        render(
-            <BudgetRemainingSectionCard
-                section={section}
-                onSelectBudget={onSelectBudget}
-                onAddCategory={vi.fn()}
-            />,
-        )
+        render(<BudgetRemainingSectionCard section={section} onSelectBudget={onSelectBudget} />)
 
         const card = screen.getByRole('region', { name: 'Food' })
         expect(within(card).getByText('Section remaining').parentElement).toHaveTextContent(
@@ -52,47 +46,14 @@ describe('BudgetRemainingSectionCard', () => {
         expect(onSelectBudget).toHaveBeenCalledWith(budgets[0])
     })
 
-    it('keeps empty active sections actionable and archived sections read-only', async () => {
-        const user = userEvent.setup()
-        const onAddCategory = vi.fn()
+    it('renders empty sections without budget management actions', () => {
         const emptySection = groupBudgetsBySection(
             [],
             [{ id: 'section-empty', name: 'Household', color: 'info', isArchived: false }],
         )[0]
-        const { rerender } = render(
-            <BudgetRemainingSectionCard
-                section={emptySection}
-                onSelectBudget={vi.fn()}
-                onAddCategory={onAddCategory}
-            />,
-        )
+        render(<BudgetRemainingSectionCard section={emptySection} onSelectBudget={vi.fn()} />)
 
         expect(screen.getByText('No budgets in this section yet.')).toBeInTheDocument()
-        await user.click(screen.getByRole('button', { name: 'Add category to Household budget' }))
-        expect(onAddCategory).toHaveBeenCalledWith('section-empty')
-
-        const archivedBudget = createBudget({
-            category: {
-                ...createBudget().category,
-                sectionId: 'section-archived',
-                section: { id: 'section-archived', name: 'Archived', color: 'warning' },
-            },
-        })
-        const archivedSection = groupBudgetsBySection(
-            [archivedBudget],
-            [{ id: 'section-archived', name: 'Archived', color: 'warning', isArchived: true }],
-        )[0]
-        rerender(
-            <BudgetRemainingSectionCard
-                section={archivedSection}
-                onSelectBudget={vi.fn()}
-                onAddCategory={onAddCategory}
-            />,
-        )
-
-        expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: 'Add category to Archived budget' }),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Add category/ })).not.toBeInTheDocument()
     })
 })

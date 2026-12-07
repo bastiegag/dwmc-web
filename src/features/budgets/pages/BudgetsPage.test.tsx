@@ -69,6 +69,61 @@ describe('BudgetsPage', () => {
         expect(screen.getAllByText(/total planned/i)[0]).toBeInTheDocument()
     })
 
+    it('keeps budget management in Plan and shows a read-only empty state in Remaining', async () => {
+        const user = userEvent.setup()
+        const emptySection = createSectionWithCategories([], {
+            id: 'section-household',
+            name: 'Household',
+        })
+        server.use(
+            http.get('http://localhost:8787/budgets*', () => HttpResponse.json({ data: [] })),
+            http.get('http://localhost:8787/sections*', () =>
+                HttpResponse.json({ data: [emptySection] }),
+            ),
+        )
+
+        render(
+            <>
+                <BudgetsPage />
+                <PrimaryActionButton />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
+
+        await waitForElementToBeRemoved(() => screen.queryByText(/loading budgets/i))
+        const budgetPage = screen.getByRole('region', { name: 'Budgets' })
+        expect(within(budgetPage).getByRole('button', { name: 'Add budget' })).toBeInTheDocument()
+        expect(screen.getByTestId('primary-action-button')).toBeInTheDocument()
+        expect(
+            within(screen.getByRole('region', { name: 'Household' })).getByRole('button', {
+                name: 'Add category to Household budget',
+            }),
+        ).toBeInTheDocument()
+
+        await user.click(screen.getByRole('tab', { name: 'Remaining' }))
+        expect(within(budgetPage).queryByRole('button', { name: 'Add budget' })).toBeNull()
+        expect(screen.queryByTestId('primary-action-button')).toBeNull()
+        expect(screen.queryByRole('region', { name: 'Household' })).toBeNull()
+        expect(await screen.findByText('No budgets to show')).toBeInTheDocument()
+        expect(
+            screen.getByText(
+                /There are no budgets for .*\. The Remaining view shows progress for the selected month\./,
+            ),
+        ).toBeInTheDocument()
+        expect(
+            screen.queryByRole('button', { name: 'Add category to Household budget' }),
+        ).toBeNull()
+
+        await user.click(screen.getByRole('tab', { name: 'Plan' }))
+        expect(
+            within(screen.getByRole('region', { name: 'Household' })).getByRole('button', {
+                name: 'Add category to Household budget',
+            }),
+        ).toBeInTheDocument()
+        expect(await screen.findByTestId('primary-action-button')).toBeInTheDocument()
+        expect(within(budgetPage).getByRole('button', { name: 'Add budget' })).toBeInTheDocument()
+    })
+
     it('shows the initial error and retries the budget request', async () => {
         const user = userEvent.setup()
         let requestCount = 0

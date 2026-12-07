@@ -59,10 +59,9 @@ export const BudgetsPage = () => {
         [month],
     )
 
-    usePrimaryAction({
-        label: 'Add budget',
-        onClick: () => openCreate(),
-    })
+    usePrimaryAction(
+        activeView === 'plan' ? { label: 'Add budget', onClick: () => openCreate() } : null,
+    )
 
     const budgets = useMemo(() => budgetsQuery.data ?? [], [budgetsQuery.data])
     const sections = useMemo(() => sectionsQuery.data ?? [], [sectionsQuery.data])
@@ -73,6 +72,10 @@ export const BudgetsPage = () => {
     const groupedSections = useMemo(
         () => groupBudgetsBySection(budgets, sections),
         [budgets, sections],
+    )
+    const remainingSections = useMemo(
+        () => groupedSections.filter((section) => section.budgets.length > 0),
+        [groupedSections],
     )
     const hasBudgetsData = budgetsQuery.data !== undefined
 
@@ -151,11 +154,7 @@ export const BudgetsPage = () => {
         }
     }, [])
 
-    const isBudgetedListEmpty =
-        hasBudgetsData &&
-        sectionsQuery.data !== undefined &&
-        budgets.length === 0 &&
-        groupedSections.length === 0
+    const hasNoBudgets = hasBudgetsData && sectionsQuery.data !== undefined && budgets.length === 0
 
     return (
         <section className="space-y-6" aria-labelledby="budgets-heading">
@@ -164,9 +163,11 @@ export const BudgetsPage = () => {
                 title="Budgets"
                 description="Plan monthly spending by category and section."
                 actions={
-                    <Button className="hidden lg:inline-flex" onClick={() => openCreate()}>
-                        Add budget
-                    </Button>
+                    activeView === 'plan' ? (
+                        <Button className="hidden lg:inline-flex" onClick={() => openCreate()}>
+                            Add budget
+                        </Button>
+                    ) : null
                 }
             />
 
@@ -190,21 +191,21 @@ export const BudgetsPage = () => {
                             onAddCategory={(sectionId) => openCreate(sectionId)}
                         />
                     ) : null}
-                    {isBudgetedListEmpty ? <EmptyBudgetsState month={month} /> : null}
+                    {hasNoBudgets && groupedSections.length === 0 ? (
+                        <EmptyBudgetsState month={month} />
+                    ) : null}
                 </TabsContent>
 
                 <TabsContent value="remaining" className="space-y-4">
                     {hasBudgetsData ? <BudgetRemainingSummary sections={groupedSections} /> : null}
-                    {hasBudgetsData && groupedSections.length > 0 ? (
+                    {hasBudgetsData && remainingSections.length > 0 ? (
                         <BudgetList
-                            sections={groupedSections}
+                            sections={remainingSections}
                             view="remaining"
-                            onEdit={openEdit}
                             onSelectBudget={openDetails}
-                            onAddCategory={(sectionId) => openCreate(sectionId)}
                         />
                     ) : null}
-                    {isBudgetedListEmpty ? <EmptyBudgetsState month={month} /> : null}
+                    {hasNoBudgets ? <EmptyBudgetsState month={month} readOnly /> : null}
                 </TabsContent>
             </Tabs>
 

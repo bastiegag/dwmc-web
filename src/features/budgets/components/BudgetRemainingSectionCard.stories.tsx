@@ -49,7 +49,7 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget Remaining Section Card',
     component: BudgetRemainingSectionCard,
     tags: ['autodocs'],
-    args: { onSelectBudget: fn(), onAddCategory: fn() },
+    args: { onSelectBudget: fn() },
 } satisfies Meta<typeof BudgetRemainingSectionCard>
 
 export default meta

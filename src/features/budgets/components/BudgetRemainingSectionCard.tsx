@@ -1,5 +1,5 @@
-import { AlertTriangle, Plus } from 'lucide-react'
-import { Button, Card } from '@/components/ui'
+import { AlertTriangle } from 'lucide-react'
+import { Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
 import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
@@ -9,13 +9,11 @@ import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 type BudgetRemainingSectionCardProps = {
     section: BudgetSectionGroup
     onSelectBudget: (budget: Budget) => void
-    onAddCategory: (sectionId: string) => void
 }
 
 export const BudgetRemainingSectionCard = ({
     section,
     onSelectBudget,
-    onAddCategory,
 }: BudgetRemainingSectionCardProps) => {
     const overBudgetCount = section.budgets.filter(
         (budget) => budget.isOverBudget || budget.remaining < 0,
@@ -83,21 +81,6 @@ export const BudgetRemainingSectionCard = ({
                         No budgets in this section yet.
                     </p>
                 )}
-
-                {!section.isArchived ? (
-                    <div className="mt-2 border-t border-border/60 pt-2">
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="min-h-11 w-full justify-start"
-                            aria-label={`Add category to ${section.sectionName} budget`}
-                            onClick={() => onAddCategory(section.sectionId)}
-                        >
-                            <Plus aria-hidden="true" />
-                            Add category
-                        </Button>
-                    </div>
-                ) : null}
             </section>
         </Card>
     )
