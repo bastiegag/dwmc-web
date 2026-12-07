@@ -1,5 +1,4 @@
 import { useMemo, useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
 import { QueryState } from '@/components/feedback'
 import {
@@ -13,7 +12,7 @@ import BudgetList from '@/features/budgets/components/BudgetList'
 import BudgetDialog from '@/features/budgets/components/BudgetDialog'
 import { BudgetPlanningSummary } from '@/features/budgets/components/BudgetPlanningSummary'
 import { BudgetRemainingSummary } from '@/features/budgets/components/BudgetRemainingSummary'
-import { BudgetCategoryDetailsDrawer } from '@/features/budgets/components/BudgetCategoryDetailsDrawer'
+import { BudgetCategoryDetailsDialog } from '@/features/budgets/components/BudgetCategoryDetailsDialog'
 import EmptyBudgetsState from '@/features/budgets/components/EmptyBudgetsState'
 import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetFormInput, BudgetFormValues } from '@/features/budgets/schemas/budget.schema'
@@ -27,7 +26,6 @@ type BudgetView = 'plan' | 'remaining'
 
 export const BudgetsPage = () => {
     const { month } = useSelectedMonth()
-    const navigate = useNavigate()
 
     const [activeBudget, setActiveBudget] = useState<Budget | null>(null)
     const [detailsBudgetId, setDetailsBudgetId] = useState<string | null>(null)
@@ -92,23 +90,6 @@ export const BudgetsPage = () => {
         setActiveBudget(null)
         setScopeSectionId(null)
         setFormError(null)
-    }
-
-    const openEditFromDetails = (budget: Budget) => {
-        setDialogMonth(budget.month)
-        setActiveBudget(budget)
-        setScopeSectionId(null)
-        setFormError(null)
-        setDialogOpen(true)
-    }
-
-    const viewTransactions = (budget: Budget) => {
-        const search = new URLSearchParams({
-            month: budget.month,
-            categoryId: budget.category.id,
-        })
-        setDetailsBudgetId(null)
-        navigate({ pathname: '/transactions/list', search: `?${search.toString()}` })
     }
 
     const handleSubmit = async (values: BudgetFormValues) => {
@@ -270,57 +251,34 @@ export const BudgetsPage = () => {
             ) : null}
 
             {detailsBudget ? (
-                <BudgetCategoryDetailsDrawer
+                <BudgetCategoryDetailsDialog
                     budget={detailsBudget}
                     onOpenChange={(open) => {
                         if (!open) setDetailsBudgetId(null)
                     }}
-                    onEdit={openEditFromDetails}
-                    onViewTransactions={viewTransactions}
-                >
-                    <BudgetDialog
-                        open={isDialogOpen}
-                        mode="edit"
-                        sections={dialogSections}
-                        categoryName={activeBudget?.category.name}
-                        initialValues={dialogInitialValues}
-                        defaultMonth={dialogMonth}
-                        existingBudgets={dialogBudgetsQuery.data}
-                        editingBudgetId={activeBudget?.id}
-                        isCategoriesLoading={sectionsQuery.isLoading}
-                        isBudgetsFetching={dialogBudgetsQuery.isFetching}
-                        isBudgetsError={dialogBudgetsQuery.isError}
-                        onRetryBudgets={() => void dialogBudgetsQuery.refetch()}
-                        isPending={createMutation.isPending || updateMutation.isPending}
-                        isArchivePending={deleteMutation.isPending}
-                        errorMessage={formError}
-                        onOpenChange={handleDialogOpenChange}
-                        onSubmit={handleSubmit}
-                        onArchive={activeBudget ? handleArchive : undefined}
-                    />
-                </BudgetCategoryDetailsDrawer>
-            ) : (
-                <BudgetDialog
-                    open={isDialogOpen}
-                    mode={activeBudget ? 'edit' : 'create'}
-                    sections={dialogSections}
-                    categoryName={activeBudget?.category.name}
-                    initialValues={dialogInitialValues}
-                    defaultMonth={dialogMonth}
-                    existingBudgets={dialogBudgetsQuery.data}
-                    editingBudgetId={activeBudget?.id}
-                    isCategoriesLoading={sectionsQuery.isLoading}
-                    isBudgetsFetching={dialogBudgetsQuery.isFetching}
-                    isBudgetsError={dialogBudgetsQuery.isError}
-                    onRetryBudgets={() => void dialogBudgetsQuery.refetch()}
-                    isPending={createMutation.isPending || updateMutation.isPending}
-                    isArchivePending={deleteMutation.isPending}
-                    errorMessage={formError}
-                    onOpenChange={handleDialogOpenChange}
-                    onSubmit={handleSubmit}
-                    onArchive={activeBudget ? handleArchive : undefined}
                 />
-            )}
+            ) : null}
+
+            <BudgetDialog
+                open={isDialogOpen}
+                mode={activeBudget ? 'edit' : 'create'}
+                sections={dialogSections}
+                categoryName={activeBudget?.category.name}
+                initialValues={dialogInitialValues}
+                defaultMonth={dialogMonth}
+                existingBudgets={dialogBudgetsQuery.data}
+                editingBudgetId={activeBudget?.id}
+                isCategoriesLoading={sectionsQuery.isLoading}
+                isBudgetsFetching={dialogBudgetsQuery.isFetching}
+                isBudgetsError={dialogBudgetsQuery.isError}
+                onRetryBudgets={() => void dialogBudgetsQuery.refetch()}
+                isPending={createMutation.isPending || updateMutation.isPending}
+                isArchivePending={deleteMutation.isPending}
+                errorMessage={formError}
+                onOpenChange={handleDialogOpenChange}
+                onSubmit={handleSubmit}
+                onArchive={activeBudget ? handleArchive : undefined}
+            />
         </section>
     )
 }

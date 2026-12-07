@@ -345,7 +345,7 @@ describe('BudgetsPage', () => {
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
     })
 
-    it('opens budget details, layers the existing edit workflow, and preserves month filters', async () => {
+    it('opens read-only budget details and preserves month filters', async () => {
         const user = userEvent.setup()
         render(
             <>
@@ -357,32 +357,33 @@ describe('BudgetsPage', () => {
 
         await waitForElementToBeRemoved(() => screen.queryByText(/loading budgets/i))
         await user.click(screen.getByRole('tab', { name: 'Remaining' }))
-        await user.click(
-            within(screen.getByRole('region', { name: 'Food' })).getByRole('button', {
-                name: /Groceries/,
-            }),
+        const categoryButton = within(screen.getByRole('region', { name: 'Food' })).getByRole(
+            'button',
+            { name: /Groceries/ },
         )
+        await user.click(categoryButton)
 
-        const detailsDrawer = await screen.findByRole('dialog', {
+        const detailsDialog = await screen.findByRole('dialog', {
             name: 'Groceries budget details',
         })
-        expect(detailsDrawer).toHaveTextContent('Planned')
-        expect(detailsDrawer).toHaveTextContent('Spent')
-        expect(detailsDrawer).toHaveTextContent('Remaining')
-        expect(detailsDrawer).toHaveTextContent('Transactions')
+        expect(detailsDialog).toHaveTextContent('Food · 2026-06')
+        expect(detailsDialog).toHaveTextContent('Planned')
+        expect(detailsDialog).toHaveTextContent('Spent')
+        expect(detailsDialog).toHaveTextContent('Remaining')
+        expect(detailsDialog).toHaveTextContent('Transactions')
+        expect(
+            within(detailsDialog).queryByRole('button', { name: 'Edit budget' }),
+        ).not.toBeInTheDocument()
+        expect(
+            within(detailsDialog).queryByRole('button', { name: 'View transactions' }),
+        ).not.toBeInTheDocument()
 
-        await user.click(within(detailsDrawer).getByRole('button', { name: 'Edit budget' }))
-        const editDialog = await screen.findByRole('dialog', { name: 'Groceries' })
-        expect(detailsDrawer).toBeInTheDocument()
-        expect(editDialog).toBeInTheDocument()
         await user.keyboard('{Escape}')
-        expect(screen.queryByRole('dialog', { name: 'Groceries' })).not.toBeInTheDocument()
-        expect(screen.getByRole('dialog', { name: 'Groceries budget details' })).toBeInTheDocument()
-
-        await user.click(screen.getByRole('button', { name: 'View transactions' }))
-        expect(screen.getByTestId('location-probe')).toHaveTextContent(
-            '/transactions/list?month=2026-06&categoryId=cat-1',
+        await waitFor(() =>
+            expect(screen.queryByRole('dialog', { name: 'Groceries budget details' })).toBeNull(),
         )
+        expect(categoryButton).toHaveFocus()
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
     })
 
     it('limits category choices to the section selected by Add category', async () => {

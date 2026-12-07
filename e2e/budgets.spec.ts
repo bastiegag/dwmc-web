@@ -320,9 +320,7 @@ const budgetRemainingSummary = (page: Parameters<typeof mockAuthenticatedSession
         name: 'Budget remaining',
     })
 
-test('opens remaining category details, edits the budget, and filters transactions', async ({
-    page,
-}) => {
+test('opens read-only remaining category dialogs at mobile and desktop sizes', async ({ page }) => {
     await mockAuthenticatedSession(page)
     const { sections, budgets, transactions } = await setupBudgetApi(page)
     const category: Category = {
@@ -341,37 +339,41 @@ test('opens remaining category details, edits the budget, and filters transactio
     await page.goto('/budgets?month=2026-06')
 
     await page.getByRole('tab', { name: 'Remaining' }).click()
-    const row = budgetSection(page).getByRole('button', { name: /Groceries/ })
-    await expect(row).toBeVisible()
-    await row.click()
 
-    const detailsDrawer = page.getByRole('dialog', { name: 'Groceries budget details' })
-    await expect(detailsDrawer).toContainText('Planned')
-    await expect(detailsDrawer).toContainText('Spent')
-    await expect(detailsDrawer).toContainText('Remaining')
-    await expect(detailsDrawer).toContainText('1 transaction')
-    await expect(detailsDrawer).toContainText('15,00')
+    for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 1280, height: 800 },
+    ]) {
+        await page.setViewportSize(viewport)
+        const row = budgetSection(page).getByRole('button', { name: /Groceries/ })
+        await expect(row).toBeVisible()
+        await row.click()
 
-    await detailsDrawer.getByRole('button', { name: 'Edit budget' }).click()
-    const editDialog = page.getByRole('dialog', { name: 'Groceries', exact: true })
-    await expect(editDialog).toBeVisible()
-    await expect(
-        page.locator('[role="dialog"]').filter({ hasText: 'Groceries budget details' }),
-    ).toBeAttached()
-    await editDialog.getByLabel('Amount').fill('75')
-    await editDialog.getByRole('button', { name: 'Save changes' }).click()
-    await expect(editDialog).not.toBeVisible()
-    await expect(detailsDrawer).not.toBeVisible()
+        const detailsDialog = page.getByRole('dialog', { name: 'Groceries budget details' })
+        await expect(detailsDialog).toContainText('Food · 2026-06')
+        await expect(detailsDialog).toContainText('Planned')
+        await expect(detailsDialog).toContainText('Spent')
+        await expect(detailsDialog).toContainText('Remaining')
+        await expect(detailsDialog).toContainText('1 transaction')
+        await expect(detailsDialog).toContainText('15,00')
+        await expect(detailsDialog.getByRole('button', { name: 'Edit budget' })).toHaveCount(0)
+        await expect(detailsDialog.getByRole('button', { name: 'View transactions' })).toHaveCount(
+            0,
+        )
 
-    await expectBudgetValues(page, 15, 60)
-    await budgetSection(page)
-        .getByRole('button', { name: /Groceries/ })
-        .click()
-    const updatedDetails = page.getByRole('dialog', { name: 'Groceries budget details' })
-    await expect(updatedDetails).toContainText('75,00')
-    await expect(updatedDetails).toContainText('60,00')
-    await updatedDetails.getByRole('button', { name: 'View transactions' }).click()
-    await page.waitForURL(/\/transactions\/list\?month=2026-06&categoryId=category-groceries/)
+        const box = await detailsDialog.boundingBox()
+        expect(box).not.toBeNull()
+        if (box) {
+            expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2)
+            expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(2)
+        }
+
+        await page.keyboard.press('Escape')
+        await expect(detailsDialog).not.toBeVisible()
+        await expect(row).toBeFocused()
+    }
+
+    await expectBudgetValues(page, 15, 35)
 })
 
 const expectBudgetValues = async (
@@ -470,11 +472,12 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
 
-    await budgetSection(page)
+    await page.getByRole('tab', { name: 'Plan' }).click()
+    await page
+        .getByRole('tabpanel', { name: 'Plan' })
+        .getByRole('region', { name: 'Food' })
         .getByRole('button', { name: /Groceries/ })
         .click()
-    const groceryDetails = page.getByRole('dialog', { name: 'Groceries budget details' })
-    await groceryDetails.getByRole('button', { name: 'Edit budget' }).click()
     const editBudgetDialog = page.getByRole('dialog', { name: 'Groceries', exact: true })
     await editBudgetDialog.getByLabel('Amount').fill('200')
     await editBudgetDialog.getByRole('button', { name: 'Save changes' }).click()
@@ -578,11 +581,12 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     }
 
     await page.setViewportSize({ width: 320, height: 400 })
-    await card.getByRole('button', { name: new RegExp(categoryName) }).click()
-    const categoryDetails = page.getByRole('dialog', {
-        name: `${categoryName} budget details`,
-    })
-    await categoryDetails.getByRole('button', { name: 'Edit budget' }).click()
+    await page.getByRole('tab', { name: 'Plan' }).click()
+    await page
+        .getByRole('tabpanel', { name: 'Plan' })
+        .getByRole('region', { name: 'Food' })
+        .getByRole('button', { name: new RegExp(categoryName) })
+        .click()
 
     const editDialog = page.getByRole('dialog', { name: categoryName, exact: true })
     await expect(editDialog).toBeVisible()
@@ -605,8 +609,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(editDialog).not.toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(categoryDetails).not.toBeVisible()
+    await page.getByRole('tab', { name: 'Remaining' }).click()
 
     await page.setViewportSize({ width: 320, height: 800 })
     await page.evaluate(() => {
