@@ -428,11 +428,44 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
 }
 
 const budgetSection = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
-    page.getByRole('tabpanel', { name: 'Remaining' }).getByRole('region', { name: 'Food' })
+    page.getByRole('region', { name: 'Food' })
 const budgetRemainingSummary = (page: Parameters<typeof mockAuthenticatedSession>[0]) =>
-    page.getByRole('tabpanel', { name: 'Remaining' }).getByRole('region', {
-        name: 'Budget remaining',
-    })
+    page.getByRole('region', { name: 'Budget remaining' })
+
+test('supports direct budget routes, refresh, browser history, and selected-month preservation', async ({
+    page,
+}) => {
+    await mockAuthenticatedSession(page)
+    await setupBudgetApi(page)
+    await login(page)
+
+    await page.goto('/budgets/remaining?month=2026-06')
+    const navigation = page.getByRole('navigation', { name: 'Budget views' })
+    const remainingLink = navigation.getByRole('link', { name: 'Remaining' })
+    const planLink = navigation.getByRole('link', { name: 'Plan' })
+    const appBudgetsLink = page.getByRole('link', { name: 'Budgets', exact: true })
+    await expect(appBudgetsLink).toHaveAttribute('aria-current', 'page')
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByText('juin 2026', { exact: true })).toBeVisible()
+
+    await page.reload()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveURL(/\/budgets\/remaining\?month=2026-06$/)
+
+    await planLink.click()
+    await expect(appBudgetsLink).toHaveAttribute('aria-current', 'page')
+    await expect(planLink).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveURL(/\/budgets\?month=2026-06$/)
+    await remainingLink.click()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+
+    await page.goBack()
+    await expect(planLink).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveURL(/\/budgets\?month=2026-06$/)
+    await page.goForward()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveURL(/\/budgets\/remaining\?month=2026-06$/)
+})
 
 test('opens read-only remaining category dialogs at mobile and desktop sizes', async ({ page }) => {
     await mockAuthenticatedSession(page)
@@ -462,7 +495,7 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
 
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
-    await page.getByRole('tab', { name: 'Remaining' }).click()
+    await page.getByRole('link', { name: 'Remaining' }).click()
     await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /Add category to .* budget/ })).toHaveCount(0)
 
@@ -500,9 +533,9 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
         await expect(row).toBeFocused()
     }
 
-    await page.getByRole('tab', { name: 'Plan' }).click()
+    await page.getByRole('link', { name: 'Plan' }).click()
     await expect(page.getByRole('button', { name: 'Add section' })).toBeVisible()
-    await page.getByRole('tab', { name: 'Remaining' }).click()
+    await page.getByRole('link', { name: 'Remaining' }).click()
     await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0)
     await expectBudgetValues(page, 15, 35)
 })
@@ -512,9 +545,9 @@ const expectBudgetValues = async (
     spent: number,
     remaining: number,
 ) => {
-    const remainingTab = page.getByRole('tab', { name: 'Remaining' })
-    await remainingTab.click()
-    await expect(remainingTab).toHaveAttribute('aria-selected', 'true')
+    const remainingLink = page.getByRole('link', { name: 'Remaining' })
+    await remainingLink.click()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
     const summary = budgetRemainingSummary(page)
     await expect(summary.getByText('Total spent').locator('..')).toContainText(String(spent))
     await expect(summary.getByText('Total remaining').locator('..')).toContainText(
@@ -607,9 +640,8 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
 
-    await page.getByRole('tab', { name: 'Plan' }).click()
+    await page.getByRole('link', { name: 'Plan' }).click()
     await page
-        .getByRole('tabpanel', { name: 'Plan' })
         .getByRole('region', { name: 'Food' })
         .getByRole('button', { name: /Groceries/ })
         .click()
@@ -676,9 +708,9 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(createButton).toBeVisible()
     await createButton.click()
 
-    const remainingTab = page.getByRole('tab', { name: 'Remaining' })
-    await remainingTab.click()
-    await expect(remainingTab).toHaveAttribute('aria-selected', 'true')
+    const remainingLink = page.getByRole('link', { name: 'Remaining' })
+    await remainingLink.click()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
     const card = budgetSection(page)
     await expect(card).toBeVisible()
     await expect(
@@ -720,9 +752,8 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     }
 
     await page.setViewportSize({ width: 320, height: 400 })
-    await page.getByRole('tab', { name: 'Plan' }).click()
+    await page.getByRole('link', { name: 'Plan' }).click()
     await page
-        .getByRole('tabpanel', { name: 'Plan' })
         .getByRole('region', { name: 'Food' })
         .getByRole('button', { name: new RegExp(categoryName) })
         .click()
@@ -748,7 +779,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(editDialog).not.toBeVisible()
-    await page.getByRole('tab', { name: 'Remaining' }).click()
+    await page.getByRole('link', { name: 'Remaining' }).click()
 
     await page.setViewportSize({ width: 320, height: 800 })
     await page.evaluate(() => {

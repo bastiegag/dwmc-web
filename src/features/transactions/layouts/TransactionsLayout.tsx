@@ -1,12 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui'
-import { PageHeader } from '@/components/layout'
+import { PageHeader, SectionNavigation } from '@/components/layout'
 import { useAuth } from '@/features/auth'
 import TransactionDialog from '@/features/transactions/components/TransactionDialog'
 import TransactionFilterDialog from '@/features/transactions/components/TransactionFilterDialog'
 import { TransactionOptionsState } from '@/features/transactions/components/TransactionOptionsState'
-import { TransactionsSectionNavigation } from '@/features/transactions/components/TransactionsSectionNavigation'
 import {
     useCreateTransaction,
     useDeleteTransaction,
@@ -201,7 +200,19 @@ export const TransactionsLayout = () => {
             </div>
 
             {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
-            <TransactionsSectionNavigation search={transactionSearch} />
+            <SectionNavigation
+                ariaLabel="Transactions views"
+                items={[
+                    {
+                        name: 'Overview',
+                        to: { pathname: '/transactions', search: transactionSearch },
+                    },
+                    {
+                        name: 'History',
+                        to: { pathname: '/transactions/list', search: transactionSearch },
+                    },
+                ]}
+            />
             <Outlet context={context} />
 
             <TransactionFilterDialog

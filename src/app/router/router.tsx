@@ -60,7 +60,18 @@ const TransactionsOverviewPage = lazyNamed(
     () => import('@/features/transactions/pages/TransactionsOverviewPage'),
     'TransactionsOverviewPage',
 )
-const BudgetsPage = lazyNamed(() => import('@/features/budgets/pages/BudgetsPage'), 'BudgetsPage')
+const BudgetsLayout = lazyNamed(
+    () => import('@/features/budgets/layouts/BudgetsLayout'),
+    'BudgetsLayout',
+)
+const BudgetPlanPage = lazyNamed(
+    () => import('@/features/budgets/pages/BudgetPlanPage'),
+    'BudgetPlanPage',
+)
+const BudgetRemainingPage = lazyNamed(
+    () => import('@/features/budgets/pages/BudgetRemainingPage'),
+    'BudgetRemainingPage',
+)
 const ProfilePage = lazyNamed(() => import('@/features/profile/pages/ProfilePage'), 'ProfilePage')
 const SettingsPage = lazyNamed(() => import('@/features/settings'), 'SettingsPage')
 const PageLoader = () => {
@@ -97,7 +108,11 @@ const router = createBrowserRouter([
                     },
                     {
                         path: 'budgets',
-                        element: <BudgetsPage />,
+                        element: <BudgetsLayout />,
+                        children: [
+                            { index: true, element: <BudgetPlanPage /> },
+                            { path: 'remaining', element: <BudgetRemainingPage /> },
+                        ],
                     },
                     {
                         path: 'accounts',

@@ -15,12 +15,12 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget Category Item',
     component: BudgetCategoryItem,
     tags: ['autodocs'],
-    args: { budget, view: 'plan', onEdit: fn() },
+    args: { budget, onEdit: fn() },
     parameters: {
         docs: {
             description: {
                 component:
-                    'A flat, full-row budget action with a semantic category badge and view-specific monetary details.',
+                    'A flat, full-row planning action with a semantic category badge and planned amount.',
             },
         },
     },
@@ -30,21 +30,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Planned: Story = {}
-
-export const Remaining: Story = { args: { view: 'remaining' } }
-
-export const OverBudget: Story = {
-    args: {
-        budget: {
-            ...budget,
-            spent: 700,
-            remaining: -50,
-            progress: 107.7,
-            isOverBudget: true,
-        },
-        view: 'remaining',
-    },
-}
 
 export const ArchivedCategoryBudget: Story = {
     args: {

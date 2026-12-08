@@ -13,7 +13,8 @@ The current route map includes:
 - `/dashboard`
 - `/transactions` (Transactions Overview)
 - `/transactions/list` (Transaction History)
-- `/budgets`
+- `/budgets` (Budget Plan)
+- `/budgets/remaining` (Budget Remaining)
 - `/accounts`
 - `/tools/profile`
 - `/tools/settings`
@@ -73,6 +74,7 @@ Examples:
 - `/transactions?month=2026-06` (Overview)
 - `/transactions/list?month=2026-06` (History)
 - `/budgets?month=2026-06`
+- `/budgets/remaining?month=2026-06`
 
 ## Transactions Section
 
@@ -90,6 +92,20 @@ two child views:
 - The shared Transactions layout owns the MonthNavigator, Filters dialog
   dialog, transaction creation/edit dialog, and primary action. Neither view
   mounts a duplicate dialog or navigator.
+
+## Budgets Sections
+
+Budgets shares one layout and the selected `month=YYYY-MM` across two nested
+routes:
+
+- **Plan** at `/budgets` owns budget and section creation, editing, and archive
+  workflows.
+- **Remaining** at `/budgets/remaining` is informational and supports
+  read-only budget details.
+- Shared monthly budget and section queries live in the layout, which also
+  provides section navigation and common loading/error states.
+- Navigation links preserve the month query parameter. Direct access, refresh,
+  and browser history work on both child routes.
 
 ## Month Navigator
 
@@ -122,7 +138,8 @@ in the top bar on mobile and desktop.
 
 The Transactions item is active on both `/transactions` and
 `/transactions/list`. The Dashboard Home item is active only on `/dashboard`.
-Transactions has its own secondary Overview/History navigation; Dashboard no
+The Budgets item is active on both `/budgets` and `/budgets/remaining`.
+Transactions and Budgets each have secondary section navigation; Dashboard no
 longer has a secondary section navigation.
 Example:
 

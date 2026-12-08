@@ -23,6 +23,7 @@ const navigation = [
         name: 'Budgets',
         to: '/budgets',
         icon: Target,
+        matchPrefix: true,
     },
     {
         name: 'Accounts',

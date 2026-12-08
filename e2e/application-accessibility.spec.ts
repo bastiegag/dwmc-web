@@ -199,6 +199,12 @@ const loginWithPopulatedData = async (page: Page) => {
                     {
                         id: 'budget-groceries',
                         categoryId: category.id,
+                        budgetSectionId: 'budget-section-household',
+                        budgetSection: {
+                            id: 'budget-section-household',
+                            name: 'Household',
+                            month: '2026-01',
+                        },
                         month: '2026-01',
                         amount: 100,
                         spent: 150,
@@ -219,6 +225,25 @@ const loginWithPopulatedData = async (page: Page) => {
                         },
                     },
                 ],
+            }),
+        }),
+    )
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: [
+                    {
+                        id: 'budget-section-household',
+                        userProfileId: profile.id,
+                        name: 'Household',
+                        month: '2026-01',
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                    },
+                ],
+                nextCursor: null,
             }),
         }),
     )
@@ -280,7 +305,7 @@ test('populated financial pages have no automated accessibility violations', asy
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/budgets?month=2026-01')
-    await page.getByRole('tab', { name: 'Remaining' }).click()
+    await page.getByRole('link', { name: 'Remaining' }).click()
     await expect(
         page.getByRole('progressbar', { name: `${category.name} budget usage` }),
     ).toBeVisible()

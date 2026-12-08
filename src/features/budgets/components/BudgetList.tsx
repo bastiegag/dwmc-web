@@ -30,7 +30,6 @@ export const BudgetList = (props: BudgetListProps) => {
                     ) : (
                         <BudgetSectionCard
                             section={section}
-                            view={props.view}
                             onEdit={props.onEdit}
                             onAddCategory={props.onAddCategory}
                             onEditSection={props.onEditSection}

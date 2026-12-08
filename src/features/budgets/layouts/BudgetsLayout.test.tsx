@@ -1,0 +1,86 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { screen, waitFor } from '@testing-library/react'
+import { MonthLocationProbe } from '@/test/utils/render'
+import { server } from '@/test/mocks/server'
+import { createBudget } from '@/test/fixtures/domain'
+import { BudgetRouteHarness } from '@/features/budgets/test-utils/BudgetRouteHarness'
+import { renderBudgetRoutes as render } from '@/features/budgets/test-utils/render-budget-routes'
+
+describe('BudgetsLayout', () => {
+    beforeEach(() => {
+        vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
+    })
+
+    it('shares monthly queries and preserves the selected month between child routes', async () => {
+        const user = userEvent.setup()
+        let budgetRequests = 0
+        let sectionRequests = 0
+        server.use(
+            http.get('http://localhost:8787/budgets*', () => {
+                budgetRequests += 1
+                return HttpResponse.json({ data: [createBudget()] })
+            }),
+            http.get('http://localhost:8787/budget-sections*', () => {
+                sectionRequests += 1
+                return HttpResponse.json({ data: [] })
+            }),
+        )
+
+        render(
+            <>
+                <MonthLocationProbe />
+                <BudgetRouteHarness />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
+
+        const navigation = screen.getByRole('navigation', { name: 'Budget views' })
+        const planLink = screen.getByRole('link', { name: 'Plan' })
+        const remainingLink = screen.getByRole('link', { name: 'Remaining' })
+        expect(planLink).toHaveAttribute('aria-current', 'page')
+        await screen.findAllByText('Total planned')
+
+        await user.click(remainingLink)
+        expect(remainingLink).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByTestId('location-probe')).toHaveTextContent(
+            '/budgets/remaining?month=2026-06',
+        )
+        expect(navigation).toBeInTheDocument()
+
+        await user.click(planLink)
+        expect(planLink).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
+        await waitFor(() => {
+            expect(budgetRequests).toBe(1)
+            expect(sectionRequests).toBe(1)
+        })
+    })
+
+    it('retries the shared budget query after an initial error', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/budgets*', () => {
+                requestCount += 1
+                if (requestCount === 1) {
+                    return HttpResponse.json(
+                        { error: { message: 'Budgets unavailable' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({ data: [] })
+            }),
+        )
+
+        render(<BudgetRouteHarness />)
+
+        expect(await screen.findByText('Budgets unavailable')).toBeInTheDocument()
+        expect(screen.getByRole('alert')).toHaveTextContent('Could not load budgets')
+        await user.click(screen.getByRole('button', { name: 'Retry' }))
+        expect(await screen.findByText('Budget plan')).toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        expect(requestCount).toBe(2)
+    })
+})

@@ -71,7 +71,8 @@ The root route redirects to `/login`. Protected application routes include:
 - `/dashboard`
 - `/transactions`
 - `/transactions/list`
-- `/budgets`
+- `/budgets` (Plan)
+- `/budgets/remaining` (Remaining)
 - `/accounts`
 - `/categories`
 - `/tools`
@@ -113,6 +114,13 @@ Budgets and Transactions store their selected month in the URL as
 calendar month. Transactions keeps month navigation separate from filter
 submission. The Filters dialog edits filter drafts only; applying or resetting
 filters never changes the month. Month arrows preserve active filters.
+
+Budgets uses a shared nested layout for Plan and Remaining. The layout owns
+the month-scoped budget and budget-section queries, shared loading/error
+behavior, header, and Plan/Remaining navigation. Plan owns budget and section
+mutations, forms, and category-selection data; Remaining is read-only and owns
+only its informational category-details dialog. Navigating between these
+routes preserves the URL-selected month and cached query data.
 Applying filters or navigating a month updates the URL as one history entry
 and resets pagination.
 

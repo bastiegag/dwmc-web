@@ -7,7 +7,6 @@ import { BudgetCategoryItem } from './BudgetCategoryItem'
 
 type BudgetSectionCardProps = {
     section: BudgetSectionGroup
-    view: 'plan' | 'remaining'
     onEdit: (budget: Budget) => void
     onAddCategory: (sectionId: string) => void
     onEditSection?: (sectionId: string) => void
@@ -15,7 +14,6 @@ type BudgetSectionCardProps = {
 
 export const BudgetSectionCard = ({
     section,
-    view,
     onEdit,
     onAddCategory,
     onEditSection,
@@ -63,12 +61,7 @@ export const BudgetSectionCard = ({
                         className="mt-3 divide-y divide-border/60"
                     >
                         {section.budgets.map((budget) => (
-                            <BudgetCategoryItem
-                                key={budget.id}
-                                budget={budget}
-                                view={view}
-                                onEdit={onEdit}
-                            />
+                            <BudgetCategoryItem key={budget.id} budget={budget} onEdit={onEdit} />
                         ))}
                     </ul>
                 ) : (

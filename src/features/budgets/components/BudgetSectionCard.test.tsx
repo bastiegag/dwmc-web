@@ -39,14 +39,7 @@ describe('BudgetSectionCard', () => {
             }),
         ]
         const section = groupBudgetsBySection(budgets)[0]
-        render(
-            <BudgetSectionCard
-                section={section}
-                view="plan"
-                onEdit={vi.fn()}
-                onAddCategory={vi.fn()}
-            />,
-        )
+        render(<BudgetSectionCard section={section} onEdit={vi.fn()} onAddCategory={vi.fn()} />)
 
         expect(screen.getByRole('heading', { name: 'Food' })).toBeInTheDocument()
         expect(screen.getByText('Total planned').parentElement).toHaveTextContent('0,30')
@@ -68,7 +61,6 @@ describe('BudgetSectionCard', () => {
         const { rerender } = render(
             <BudgetSectionCard
                 section={emptyGroup}
-                view="plan"
                 onEdit={vi.fn()}
                 onAddCategory={onAddCategory}
             />,
@@ -99,7 +91,6 @@ describe('BudgetSectionCard', () => {
         rerender(
             <BudgetSectionCard
                 section={groupBudgetsBySection([archivedBudget])[0]}
-                view="plan"
                 onEdit={vi.fn()}
                 onAddCategory={onAddCategory}
             />,

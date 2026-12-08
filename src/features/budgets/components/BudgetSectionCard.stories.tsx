@@ -51,15 +51,13 @@ const meta = {
     title: 'Design System/Product/Budgets/Budget Section Card',
     component: BudgetSectionCard,
     tags: ['autodocs'],
-    args: { view: 'plan', onEdit: fn(), onAddCategory: fn(), onEditSection: fn() },
+    args: { onEdit: fn(), onAddCategory: fn(), onEditSection: fn() },
 } satisfies Meta<typeof BudgetSectionCard>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const PopulatedSection: Story = { args: { section } }
-
-export const RemainingView: Story = { args: { section, view: 'remaining' } }
 
 export const EmptySection: Story = {
     args: { section: emptySection },
