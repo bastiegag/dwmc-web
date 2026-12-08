@@ -16,7 +16,8 @@ export const fetchAllCursorPages = async <T>(
         const searchParams = new URLSearchParams(params)
         if (cursor) searchParams.set('cursor', cursor)
 
-        const response = await apiClient<CursorPage<T>>(`${path}?${searchParams.toString()}`)
+        const query = searchParams.toString()
+        const response = await apiClient<CursorPage<T>>(query ? `${path}?${query}` : path)
         items.push(...response.data)
         cursor = response.nextCursor
     } while (cursor)

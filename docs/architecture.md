@@ -103,9 +103,12 @@ TanStack Query keys include every response-changing filter, including `month`
 and the dashboard summary's `recentLimit`. Mutations invalidate affected query
 families rather than manually refetching. Cross-feature invalidation is
 intentional when a transaction affects accounts, budgets, or dashboard data.
-Account create, update, and archive mutations invalidate account queries.
-Transaction create, update, and archive mutations invalidate account queries
+Account create, update, and delete mutations invalidate account queries.
+Transaction create, update, and delete mutations invalidate account queries
 because the backend updates stored balances with each transaction change.
+Delete mutations also invalidate dependent transaction, budget, and dashboard
+queries when the backend reassigns or removes related records. Deleted entity
+detail queries are removed from the cache.
 
 ## Month and navigation rules
 

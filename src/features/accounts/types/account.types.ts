@@ -8,7 +8,6 @@ export type Account = {
     goal: number | null
     color: SemanticColor
     icon: FinanceIconName
-    isArchived: boolean
     createdAt: string
     updatedAt: string
 }
@@ -27,8 +26,4 @@ export type UpdateAccountPayload = {
     goal?: number | null
     color?: SemanticColor
     icon?: FinanceIconName
-}
-
-export type GetAccountsParams = {
-    includeArchived?: boolean
 }

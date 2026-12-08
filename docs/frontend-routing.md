@@ -85,7 +85,7 @@ two child views:
   transaction insights. It reports the matching transaction count without
   loading the full History list.
 - **History** at `/transactions/list` owns the existing transaction list,
-  pagination, editing, and archive workflows.
+  pagination, editing, and permanent deletion workflows.
 - The secondary Overview/History navigation is available on both views.
   Switching views preserves month, filters, and unrelated query parameters,
   while dropping the History-only `page` parameter.
@@ -98,7 +98,7 @@ two child views:
 Budgets shares one layout and the selected `month=YYYY-MM` across two nested
 routes:
 
-- **Plan** at `/budgets` owns budget and section creation, editing, and archive
+- **Plan** at `/budgets` owns budget and section creation, editing, and deletion
   workflows.
 - **Remaining** at `/budgets/remaining` is informational and supports
   read-only budget details.

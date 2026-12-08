@@ -16,30 +16,23 @@ const accounts: Account[] = [
         goal: null,
         color: 'primary',
         icon: 'wallet',
-        isArchived: false,
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
     },
     {
-        id: 'account-archived',
-        name: 'Archived account',
+        id: 'account-secondary',
+        name: 'Secondary account',
         currentBalance: 500,
         goal: null,
         color: 'secondary',
         icon: 'wallet',
-        isArchived: true,
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
     },
 ]
 
 export const accountHandlers = [
-    http.get(`${API_URL}/accounts`, ({ request }) => {
-        const url = new URL(request.url)
-        const includeArchived = url.searchParams.get('includeArchived') === 'true'
-        const data = accounts.filter((account) => includeArchived || !account.isArchived)
-        return HttpResponse.json({ data })
-    }),
+    http.get(`${API_URL}/accounts`, () => HttpResponse.json({ data: accounts })),
 
     http.get(`${API_URL}/accounts/:id`, ({ params }) => {
         const account = accounts.find(({ id }) => id === params.id)
@@ -51,7 +44,6 @@ export const accountHandlers = [
                 goal: null,
                 color: 'primary',
                 icon: 'wallet',
-                isArchived: false,
                 createdAt: TIMESTAMP,
                 updatedAt: TIMESTAMP,
             },
@@ -67,7 +59,6 @@ export const accountHandlers = [
             goal: body.goal ?? null,
             color: body.color,
             icon: body.icon,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
         }
@@ -85,7 +76,6 @@ export const accountHandlers = [
             goal: null,
             color: 'primary',
             icon: 'wallet',
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
         }
@@ -106,7 +96,9 @@ export const accountHandlers = [
         return HttpResponse.json({ data: updated })
     }),
 
-    http.delete(`${API_URL}/accounts/:id`, ({ params }) =>
-        HttpResponse.json({ data: { id: params.id, isArchived: true } }),
-    ),
+    http.delete(`${API_URL}/accounts/:id`, ({ params }) => {
+        const index = accounts.findIndex((account) => account.id === params.id)
+        if (index >= 0) accounts.splice(index, 1)
+        return new HttpResponse(null, { status: 204 })
+    }),
 ]

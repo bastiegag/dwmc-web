@@ -68,17 +68,16 @@ export const CategorySelectionField = forwardRef<
             groups={sections
                 .filter((section) => section.categories.length > 0)
                 .map((section) => ({
-                    label: section.isArchived ? `${section.name} (archived)` : section.name,
+                    label: section.name,
                     searchText: section.name,
                     options: section.categories.map((category) => {
-                        const textValue = `${category.name}${category.isArchived ? ' (archived)' : ''}`
+                        const textValue = category.name
 
                         return {
                             value: category.id,
                             label: textValue,
                             textValue,
                             searchText: `${category.name} ${section.name}`,
-                            disabled: category.isArchived && category.id !== value,
                             leading: (
                                 <FinanceSelectionBadge icon={category.icon} color={section.color} />
                             ),

@@ -1,6 +1,6 @@
-import { Pencil, Plus } from 'lucide-react'
+import { LockKeyhole, Pencil, Plus } from 'lucide-react'
 import type { SectionWithCategories } from '@/features/categories/types'
-import { Badge, Button, Card } from '@/components/ui'
+import { Button, Card } from '@/components/ui'
 import { CategoryList } from './CategoryList'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
@@ -36,8 +36,11 @@ export const SectionCard = ({
                                 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
                             >
                                 <span className="break-words">{section.name}</span>
-                                {section.isArchived ? (
-                                    <Badge variant="secondary">Archived</Badge>
+                                {section.isSystem ? (
+                                    <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                                        <LockKeyhole className="size-3.5" aria-hidden="true" />
+                                        <span className="sr-only">Protected section</span>
+                                    </span>
                                 ) : null}
                             </h2>
                             <p className="text-sm text-muted-foreground">
@@ -47,34 +50,34 @@ export const SectionCard = ({
                         </div>
                     </div>
 
-                    <Button
-                        type="button"
-                        variant="link"
-                        icon
-                        className="min-h-11 min-w-11 shrink-0"
-                        aria-label={`Edit section ${section.name}`}
-                        onClick={() => onEditSection(section)}
-                    >
-                        <Pencil aria-hidden="true" />
-                    </Button>
+                    {!section.isSystem ? (
+                        <Button
+                            type="button"
+                            variant="link"
+                            icon
+                            className="min-h-11 min-w-11 shrink-0"
+                            aria-label={`Edit section ${section.name}`}
+                            onClick={() => onEditSection(section)}
+                        >
+                            <Pencil aria-hidden="true" />
+                        </Button>
+                    ) : null}
                 </header>
                 <CategoryList
                     categories={section.categories}
                     sectionColor={section.color}
                     onEditCategory={onEditCategory}
                 />
-                {!section.isArchived ? (
-                    <Button
-                        type="button"
-                        variant="link"
-                        className="min-h-11 w-full justify-start"
-                        aria-label={`Add category to ${section.name}`}
-                        onClick={() => onAddCategory(section.id)}
-                    >
-                        <Plus aria-hidden="true" />
-                        Add category
-                    </Button>
-                ) : null}
+                <Button
+                    type="button"
+                    variant="link"
+                    className="min-h-11 w-full justify-start"
+                    aria-label={`Add category to ${section.name}`}
+                    onClick={() => onAddCategory(section.id)}
+                >
+                    <Plus aria-hidden="true" />
+                    Add category
+                </Button>
             </section>
         </Card>
     )

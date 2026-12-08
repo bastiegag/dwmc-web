@@ -21,9 +21,11 @@ type AccountFormProps = {
     initialValues?: AccountFormValues
     submitLabel: string
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
+    deleteDisabledReason?: string | null
+    onRetryDeleteCheck?: () => void
     errorMessage?: string | null
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => void
     onSubmit: (values: AccountFormSubmission) => Promise<void> | void
 }
 
@@ -39,9 +41,11 @@ export const AccountForm = ({
     initialValues,
     submitLabel,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
+    deleteDisabledReason,
+    onRetryDeleteCheck,
     errorMessage,
-    onArchive,
+    onDelete,
     onSubmit,
 }: AccountFormProps) => {
     const {
@@ -56,7 +60,7 @@ export const AccountForm = ({
         defaultValues: initialValues ?? defaultValues,
     })
 
-    const isFormBusy = isPending || isSubmitting || isArchivePending
+    const isFormBusy = isPending || isSubmitting || isDeletePending
 
     useEffect(() => {
         reset(initialValues ?? defaultValues, { keepDirtyValues: true })
@@ -180,25 +184,41 @@ export const AccountForm = ({
                     type="submit"
                     className="w-full"
                     isLoading={isPending || isSubmitting}
-                    disabled={isArchivePending}
+                    disabled={isDeletePending}
                     loadingText="Saving..."
                 >
                     {submitLabel}
                 </Button>
 
-                {onArchive ? (
+                {onDelete ? (
                     <div className="border-t border-border/60 pt-4">
+                        {deleteDisabledReason ? (
+                            <p className="mb-3 text-sm text-muted-foreground" role="status">
+                                {deleteDisabledReason}
+                            </p>
+                        ) : null}
+                        {onRetryDeleteCheck ? (
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="mb-2 w-full"
+                                disabled={isFormBusy}
+                                onClick={onRetryDeleteCheck}
+                            >
+                                Retry balance check
+                            </Button>
+                        ) : null}
                         <Button
                             type="button"
                             color="destructive"
                             variant="outlined"
                             className="w-full"
-                            disabled={isFormBusy}
-                            isLoading={isArchivePending}
-                            loadingText="Archiving..."
-                            onClick={onArchive}
+                            disabled={isFormBusy || Boolean(deleteDisabledReason)}
+                            isLoading={isDeletePending}
+                            loadingText="Deleting..."
+                            onClick={onDelete}
                         >
-                            Archive account
+                            Delete account
                         </Button>
                     </div>
                 ) : null}

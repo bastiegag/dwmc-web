@@ -5,7 +5,7 @@ export type Category = {
     name: string
     icon: FinanceIconName
     sectionId: string
-    isArchived: boolean
+    isSystem: boolean
     createdAt: string
     updatedAt: string
 }

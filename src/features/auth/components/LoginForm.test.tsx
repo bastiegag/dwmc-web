@@ -114,7 +114,7 @@ describe('LoginForm', () => {
     it('reconstructs a structured return location after login', async () => {
         const user = userEvent.setup()
         locationState.current = {
-            from: { pathname: '/accounts', search: '?archived=true', hash: '#list' },
+            from: { pathname: '/accounts', search: '?deleted=true', hash: '#list' },
         }
 
         render(<LoginForm />)
@@ -122,7 +122,7 @@ describe('LoginForm', () => {
         await user.type(screen.getByLabelText(/^password/i), 'Password123')
         await user.click(screen.getByRole('button', { name: /sign in/i }))
 
-        expect(navigateMock).toHaveBeenCalledWith('/accounts?archived=true#list', { replace: true })
+        expect(navigateMock).toHaveBeenCalledWith('/accounts?deleted=true#list', { replace: true })
     })
 
     it('submit button is disabled with loading label while pending', async () => {

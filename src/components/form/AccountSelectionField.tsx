@@ -1,10 +1,10 @@
 import { forwardRef } from 'react'
-import type { ComponentRef, FocusEventHandler } from 'react'
+import type { ComponentRef, FocusEventHandler, ReactNode } from 'react'
 import { SelectField } from './SelectField'
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import type { Account } from '@/features/accounts/types/account.types'
 
-type AccountSelectionOption = Pick<Account, 'id' | 'name' | 'isArchived'> & {
+type AccountSelectionOption = Pick<Account, 'id' | 'name'> & {
     icon: string
     color: string
 }
@@ -18,6 +18,7 @@ export type AccountSelectionFieldProps = {
     onValueChange: (value: string | null) => void
     onBlur?: FocusEventHandler<HTMLButtonElement>
     placeholder?: string
+    valueLabel?: ReactNode
     description?: string
     error?: string
     required?: boolean
@@ -40,6 +41,7 @@ export const AccountSelectionField = forwardRef<
             onValueChange,
             onBlur,
             placeholder = 'Select account',
+            valueLabel,
             description,
             error,
             required,
@@ -56,14 +58,13 @@ export const AccountSelectionField = forwardRef<
             name={name}
             title="Select account"
             options={accounts.map((account) => {
-                const textValue = `${account.name}${account.isArchived ? ' (archived)' : ''}`
+                const textValue = account.name
 
                 return {
                     value: account.id,
                     label: textValue,
                     textValue,
                     searchText: account.name,
-                    disabled: account.isArchived && account.id !== value,
                     leading: <FinanceSelectionBadge icon={account.icon} color={account.color} />,
                     selectedLeading: (
                         <FinanceSelectionBadge
@@ -76,6 +77,7 @@ export const AccountSelectionField = forwardRef<
             })}
             search={{ label: 'Search accounts' }}
             value={value}
+            valueLabel={valueLabel}
             onValueChange={(nextValue) => onValueChange(nextValue || null)}
             onBlur={onBlur}
             placeholder={placeholder}

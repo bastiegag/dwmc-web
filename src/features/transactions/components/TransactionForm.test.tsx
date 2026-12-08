@@ -31,71 +31,74 @@ const chooseOption = async (
 }
 
 describe('TransactionForm', () => {
-    it('preserves an archived account when editing a historical transaction', async () => {
+    it('allows editing a historical transaction with a deleted account relation', async () => {
         const user = userEvent.setup()
-        const archivedAccount = createAccount({ id: 'archived-account', isArchived: true })
+        const onSubmit = vi.fn()
 
         render(
             <TransactionForm
-                accounts={[archivedAccount]}
+                accounts={[]}
                 sections={[]}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,
                     date: '2026-06-01',
-                    accountId: archivedAccount.id,
+                    accountId: null,
                     fromAccountId: null,
                     toAccountId: null,
                     categoryId: null,
                     merchant: null,
                     note: null,
                 }}
-                onSubmit={vi.fn()}
+                onSubmit={onSubmit}
             />,
         )
 
-        const accountTrigger =
-            screen.queryByRole('button', { name: /Account: Checking \(archived\)/ }) ??
-            screen.getByRole('combobox', { name: 'Account' })
-        await user.click(accountTrigger)
-        const archivedOption =
-            (await screen.queryByRole('radio', { name: `${archivedAccount.name} (archived)` })) ??
-            (await screen.findByRole('option', {
-                name: `${archivedAccount.name} (archived)`,
-            }))
-        expect(archivedOption).not.toBeDisabled()
-    })
-
-    it('preserves an archived category when editing a historical transaction', async () => {
-        const user = userEvent.setup()
-        const archivedCategory = createCategory({ isArchived: true })
-        const archivedSection = createSectionWithCategories([archivedCategory], {
-            isArchived: true,
-        })
-
-        render(
-            <TransactionForm
-                accounts={[createAccount()]}
-                sections={[archivedSection]}
-                initialValues={{
-                    type: 'EXPENSE',
-                    amount: 20,
-                    date: '2026-06-01',
-                    accountId: 'a1',
-                    fromAccountId: null,
-                    toAccountId: null,
-                    categoryId: archivedCategory.id,
-                    merchant: null,
-                    note: null,
-                }}
-                onSubmit={vi.fn()}
-            />,
+        expect(screen.getByText('Deleted account')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+        expect(onSubmit).toHaveBeenCalledWith(
+            expect.objectContaining({ type: 'EXPENSE', accountId: null }),
         )
-
-        await user.click(screen.getByRole('combobox', { name: 'Category (optional)' }))
-        const option = await screen.findByRole('option', { name: /groceries \(archived\)/i })
-        expect(option).not.toBeDisabled()
     })
+
+    it.each([
+        ['missing source', null, 'a1', 1],
+        ['missing destination', 'a1', null, 1],
+        ['both accounts missing', null, null, 2],
+    ] as const)(
+        'allows editing a historical transfer with %s relation',
+        async (_description, fromAccountId, toAccountId, deletedAccountCount) => {
+            const user = userEvent.setup()
+            const onSubmit = vi.fn()
+
+            render(
+                <TransactionForm
+                    accounts={[createAccount()]}
+                    sections={[]}
+                    initialValues={{
+                        type: 'TRANSFER',
+                        amount: 20,
+                        date: '2026-06-01',
+                        accountId: null,
+                        fromAccountId,
+                        toAccountId,
+                        categoryId: null,
+                        merchant: null,
+                        note: null,
+                    }}
+                    onSubmit={onSubmit}
+                />,
+            )
+
+            expect(screen.getAllByText('Deleted account')).toHaveLength(deletedAccountCount)
+            await user.click(screen.getByRole('button', { name: 'Save' }))
+            await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+            expect(onSubmit).toHaveBeenCalledWith(
+                expect.objectContaining({ type: 'TRANSFER', fromAccountId, toAccountId }),
+            )
+        },
+    )
 
     it('clears expense-only fields when changing to a transfer', async () => {
         const user = userEvent.setup()

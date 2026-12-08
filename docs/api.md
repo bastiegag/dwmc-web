@@ -46,14 +46,21 @@ Transactions use offset metadata:
 ```
 
 Accounts expose `id`, `name`, `currentBalance`, `goal`, `color`, `icon`,
-`isArchived`, `createdAt`, and `updatedAt`. Creation accepts `name`,
+`createdAt`, and `updatedAt`. Creation accepts `name`,
 `currentBalance`, `goal`, `color`, and `icon`; updates accept those fields
 optionally. `currentBalance` can be positive, negative, or zero and is directly
 editable through `PATCH /accounts/:id`. Goals are optional positive amounts on
-any account.
-`DELETE /accounts/:id` archives the account, and `includeArchived=true` remains
-available when listing accounts. Balance changes do not create transactions or
-affect transaction, budget, or income/expense reporting.
+any account. `DELETE /accounts/:id` permanently deletes a zero-balance account;
+accounts with a non-zero current balance cannot be deleted. Account deletion
+sets historical transaction account relations to `null` rather than deleting
+those transactions.
+
+DELETE endpoints permanently remove accounts, transactions, categories,
+sections, and budgets. Deleting a transaction reverses its effect on account
+balances. Deleting a category reassigns its transactions to the protected
+Uncategorized category and removes its budgets. Deleting a section moves its
+categories to the protected Other section. Protected system records cannot be
+renamed or deleted.
 
 Errors use:
 
@@ -74,7 +81,7 @@ query parameters remain available to API clients. The client does not send
 `month` alongside date bounds. The dashboard summary request currently includes
 `recentLimit: 5` from the page.
 
-Section, category, and budget section list clients consume the backend cursor contract internally and fetch all pages for selector-facing data. Budget section queries are scoped to the selected `month=YYYY-MM`. Budget creation and edits send `budgetSectionId`; budget updates do not send a month. The UI keeps active Sections and Categories as the default; historical Transaction and Budget edit flows may request archived relations so an existing archived Category remains identifiable and selectable for that record.
+Section, category, and budget section list clients consume the backend cursor contract internally and fetch all pages for selector-facing data. Budget section queries are scoped to the selected `month=YYYY-MM`. Budget creation and edits send `budgetSectionId`; budget updates do not send a month. Lists include all remaining records. Deletion permanently removes records; there is no restore flow.
 
 Current invalidation behavior is documented in [architecture](architecture.md). Mutation hooks invalidate the known dependent query families, including cross-feature views such as budgets and the dashboard when transactions change.
 

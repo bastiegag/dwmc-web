@@ -32,7 +32,6 @@ export type Transaction = {
     fromAccountId: string | null
     toAccountId: string | null
     categoryId: string | null
-    isArchived: boolean
     createdAt: string
     updatedAt: string
     account?: TransactionAccountSummary | null
@@ -58,7 +57,6 @@ export type GetTransactionsParams = {
     startDate?: string
     endDate?: string
     search?: string
-    includeArchived?: boolean
     page?: number
     pageSize?: number
 }
@@ -101,5 +99,4 @@ export type UpdateTransactionPayload = {
     categoryId?: string | null
     merchant?: string | null
     note?: string | null
-    isArchived?: boolean
 }

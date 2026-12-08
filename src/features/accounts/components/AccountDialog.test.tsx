@@ -133,10 +133,10 @@ describe('AccountDialog', () => {
         expect(screen.getByRole('dialog', { name: 'Create account' })).toBeInTheDocument()
     })
 
-    it('keeps archive confirmation in the edit flow', async () => {
+    it('keeps delete confirmation in the edit flow', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn()
-        const account = createAccount()
+        const onDelete = vi.fn()
+        const account = createAccount({ currentBalance: 0 })
         server.use(
             http.get(`http://localhost:8787/accounts/${account.id}`, () =>
                 HttpResponse.json({ data: account }),
@@ -150,22 +150,22 @@ describe('AccountDialog', () => {
                 initialValues={editValues}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive account' }))
-        const confirmation = screen.getByRole('alertdialog', { name: 'Archive account?' })
+        await user.click(screen.getByRole('button', { name: 'Delete account' }))
+        const confirmation = screen.getByRole('alertdialog', { name: 'Delete account?' })
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
-        expect(onArchive).not.toHaveBeenCalled()
+        expect(onDelete).not.toHaveBeenCalled()
 
-        await user.click(screen.getByRole('button', { name: 'Archive account' }))
+        await user.click(screen.getByRole('button', { name: 'Delete account' }))
         await user.click(
-            within(screen.getByRole('alertdialog', { name: 'Archive account?' })).getByRole(
+            within(screen.getByRole('alertdialog', { name: 'Delete account?' })).getByRole(
                 'button',
-                { name: 'Archive' },
+                { name: 'Delete account' },
             ),
         )
-        await waitFor(() => expect(onArchive).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1))
     })
 })

@@ -137,14 +137,16 @@ export const CategoriesPage = () => {
         }
     }
 
-    const handleArchiveSection = async () => {
-        if (!activeSection) throw new Error('No section selected for archiving.')
+    const handleDeleteSection = async () => {
+        if (!activeSection) throw new Error('No section selected for deletion.')
+        if (activeSection.isSystem) throw new Error('Protected sections cannot be deleted.')
         await deleteSectionMutation.mutateAsync(activeSection.id)
         closeSectionDialog()
     }
 
-    const handleArchiveCategory = async () => {
-        if (!activeCategory) throw new Error('No category selected for archiving.')
+    const handleDeleteCategory = async () => {
+        if (!activeCategory) throw new Error('No category selected for deletion.')
+        if (activeCategory.isSystem) throw new Error('Protected categories cannot be deleted.')
         await deleteCategoryMutation.mutateAsync(activeCategory.id)
         closeCategoryDialog()
     }
@@ -201,12 +203,14 @@ export const CategoriesPage = () => {
                     <SectionList
                         sections={sections}
                         onEditSection={(section) => {
+                            if (section.isSystem) return
                             setActiveSection(section)
                             setSectionFormError(null)
                             setSectionDialogOpen(true)
                         }}
                         onAddCategory={openCreateCategory}
                         onEditCategory={(category) => {
+                            if (category.isSystem) return
                             setActiveCategory(category)
                             setCreateCategorySectionId(null)
                             setCategoryFormError(null)
@@ -219,9 +223,9 @@ export const CategoriesPage = () => {
                 open={isSectionDialogOpen}
                 mode={activeSection ? 'edit' : 'create'}
                 initialValues={sectionInitialValues}
-                archiveEntity={activeSection ?? undefined}
+                deleteEntity={activeSection ?? undefined}
                 isPending={createSectionMutation.isPending || updateSectionMutation.isPending}
-                isArchivePending={deleteSectionMutation.isPending}
+                isDeletePending={deleteSectionMutation.isPending}
                 errorMessage={sectionFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -229,7 +233,9 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleSectionSubmit}
-                onArchive={handleArchiveSection}
+                onDelete={
+                    activeSection && !activeSection.isSystem ? handleDeleteSection : undefined
+                }
             />
 
             <CategoryDialog
@@ -237,9 +243,9 @@ export const CategoriesPage = () => {
                 mode={activeCategory ? 'edit' : 'create'}
                 sections={sections}
                 initialValues={categoryInitialValues}
-                archiveEntity={activeCategory ?? undefined}
+                deleteEntity={activeCategory ?? undefined}
                 isPending={createCategoryMutation.isPending || updateCategoryMutation.isPending}
-                isArchivePending={deleteCategoryMutation.isPending}
+                isDeletePending={deleteCategoryMutation.isPending}
                 errorMessage={categoryFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -247,7 +253,9 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleCategorySubmit}
-                onArchive={handleArchiveCategory}
+                onDelete={
+                    activeCategory && !activeCategory.isSystem ? handleDeleteCategory : undefined
+                }
             />
         </section>
     )

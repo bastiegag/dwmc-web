@@ -8,7 +8,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-needs',
         name: 'Needs',
         color: 'secondary',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [],
@@ -45,7 +45,7 @@ export const Edit: Story = {
             sectionId: 'section-needs',
         },
         submitLabel: 'Save changes',
-        onArchive: fn(),
+        onDelete: fn(),
     },
 }
 
@@ -57,11 +57,11 @@ export const ValidationErrors: Story = {
 
 export const Pending: Story = { args: { isPending: true } }
 
-export const Archiving: Story = {
+export const Deleting: Story = {
     args: {
         ...Edit.args,
-        isArchivePending: true,
-        onArchive: fn(),
+        isDeletePending: true,
+        onDelete: fn(),
     },
 }
 
@@ -69,21 +69,21 @@ export const ServerError: Story = {
     args: { errorMessage: 'The category could not be saved. Please try again.' },
 }
 
-export const ArchivedSection: Story = {
+export const ProtectedOtherSection: Story = {
     args: {
         sections: [
             {
                 ...sections[0],
-                id: 'section-archived',
-                name: 'Archived section',
-                isArchived: true,
+                id: 'section-other',
+                name: 'Other',
+                isSystem: true,
                 categories: [],
             },
         ],
         initialValues: {
             name: 'Historical category',
             icon: 'shopping-bag',
-            sectionId: 'section-archived',
+            sectionId: 'section-other',
         },
         submitLabel: 'Save changes',
     },

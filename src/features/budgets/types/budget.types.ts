@@ -30,7 +30,6 @@ export type Budget = {
     progress: number
     isOverBudget: boolean
     transactionCount: number
-    isArchived: boolean
     createdAt: string
     updatedAt: string
     category: BudgetCategory
@@ -39,7 +38,6 @@ export type Budget = {
 export type GetBudgetsParams = {
     month?: string
     categoryId?: string
-    includeArchived?: boolean
 }
 
 export type CreateBudgetPayload = {
@@ -53,7 +51,6 @@ export type UpdateBudgetPayload = {
     categoryId?: string
     budgetSectionId?: string
     amount?: number
-    isArchived?: boolean
 }
 
 export type CreateBudgetSectionPayload = {

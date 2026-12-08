@@ -34,15 +34,15 @@ const emptySection = groupBudgetsBySection(
 )[0]
 const historicalCategorySection = groupBudgetsBySection([
     createBudget({
-        budgetSectionId: 'section-archived',
+        budgetSectionId: 'section-deleted',
         budgetSection: {
-            id: 'section-archived',
+            id: 'section-deleted',
             name: 'Historical categories',
             month: '2026-06',
         },
         category: {
             ...createBudget().category,
-            section: { id: 'section-archived', name: 'Archived', color: 'warning' },
+            section: { id: 'section-deleted', name: 'Other', color: 'warning' },
         },
     }),
 ])[0]

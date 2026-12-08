@@ -31,13 +31,13 @@ type Story = StoryObj<typeof meta>
 
 export const Planned: Story = {}
 
-export const ArchivedCategoryBudget: Story = {
+export const ReassignedCategoryBudget: Story = {
     args: {
         budget: {
             ...budget,
             category: {
                 ...budget.category,
-                name: 'Archived category with an existing budget',
+                name: 'Reassigned category with an existing budget',
             },
         },
     },

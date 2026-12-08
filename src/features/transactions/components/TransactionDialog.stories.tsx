@@ -17,7 +17,6 @@ const accounts: Account[] = [
         goal: null,
         color: 'destructive',
         icon: 'wallet',
-        isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
     },
@@ -28,7 +27,6 @@ const accounts: Account[] = [
         goal: 6000,
         color: 'success',
         icon: 'piggy-bank',
-        isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
     },
@@ -89,7 +87,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Responsive transaction form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Pending saves and archives prevent dismissal.',
+                    'Responsive transaction form drawer: a swipeable bottom sheet on mobile and a centered dialog on desktop. Pending saves and deletes prevent dismissal.',
             },
         },
     },
@@ -104,11 +102,11 @@ export const Create: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 export const Edit: Story = {
-    args: { mode: 'edit', initialValues, onArchive: fn() },
+    args: { mode: 'edit', initialValues, onDelete: fn() },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 export const MobileEdit: Story = {
-    args: { mode: 'edit', initialValues, onArchive: fn() },
+    args: { mode: 'edit', initialValues, onDelete: fn() },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 export const MobileLongForm: Story = {
@@ -117,57 +115,61 @@ export const MobileLongForm: Story = {
         initialValues: {
             ...initialValues,
             merchant: 'A very long merchant name to verify responsive field wrapping',
-            note: 'A detailed transaction note that remains usable while the form body scrolls independently from the persistent save and archive actions.',
+            note: 'A detailed transaction note that remains usable while the form body scrolls independently from the persistent save and delete actions.',
         },
-        onArchive: fn(),
+        onDelete: fn(),
     },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
-export const ArchiveConfirmation: Story = {
-    args: { mode: 'edit', initialValues, onArchive: fn() },
+export const DeleteConfirmation: Story = {
+    args: { mode: 'edit', initialValues, onDelete: fn() },
     play: async () => {
         await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+            within(document.body).getByRole('button', { name: 'Delete transaction' }),
         )
         await within(document.body).findByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
     },
 }
-export const ArchiveError: Story = {
+export const DeleteError: Story = {
     args: {
         mode: 'edit',
         initialValues,
-        onArchive: async () => {
-            throw new Error('Archive unavailable.')
+        onDelete: async () => {
+            throw new Error('Delete unavailable.')
         },
     },
     play: async () => {
         await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+            within(document.body).getByRole('button', { name: 'Delete transaction' }),
         )
         const confirmation = within(document.body).getByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
+        await userEvent.click(
+            within(confirmation).getByRole('button', { name: 'Delete transaction' }),
+        )
         await within(confirmation).findByRole('alert')
     },
 }
-export const PendingArchive: Story = {
+export const PendingDelete: Story = {
     args: {
         mode: 'edit',
         initialValues,
-        onArchive: () => new Promise<void>(() => {}),
+        onDelete: () => new Promise<void>(() => {}),
     },
     play: async () => {
         await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive transaction' }),
+            within(document.body).getByRole('button', { name: 'Delete transaction' }),
         )
         const confirmation = within(document.body).getByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
-        await within(confirmation).findByRole('button', { name: 'Archiving...' })
+        await userEvent.click(
+            within(confirmation).getByRole('button', { name: 'Delete transaction' }),
+        )
+        await within(confirmation).findByRole('button', { name: 'Deleting...' })
     },
 }
 export const Pending: Story = {

@@ -3,19 +3,10 @@ import type {
     Account,
     CreateAccountPayload,
     UpdateAccountPayload,
-    GetAccountsParams,
 } from '@/features/accounts/types/account.types'
 
-const buildQuery = (params?: GetAccountsParams) => {
-    if (!params) return ''
-    const qs = new URLSearchParams()
-    if (params.includeArchived) qs.set('includeArchived', String(params.includeArchived))
-    const s = qs.toString()
-    return s ? `?${s}` : ''
-}
-
-export const getAccounts = async (params?: GetAccountsParams): Promise<Account[]> => {
-    const response = await apiClient<{ data: Account[] }>(`/accounts${buildQuery(params)}`)
+export const getAccounts = async (): Promise<Account[]> => {
+    const response = await apiClient<{ data: Account[] }>('/accounts')
     return response.data
 }
 

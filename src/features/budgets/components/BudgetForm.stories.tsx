@@ -3,7 +3,7 @@ import { fn } from 'storybook/test'
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetForm } from './BudgetForm'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import type { Category, SectionWithCategories } from '@/features/categories/types'
+import type { SectionWithCategories } from '@/features/categories/types'
 import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const sections: SectionWithCategories[] = [
@@ -11,7 +11,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-needs',
         name: 'Needs',
         color: 'secondary',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -20,7 +20,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -44,16 +44,6 @@ const createValues: BudgetFormInput = {
     budgetSectionId: 'budget-section-household',
     month: '2026-06',
     amount: '0',
-}
-
-const archivedCategory: Category = {
-    id: 'category-archived',
-    name: 'Archived groceries',
-    icon: 'shopping-cart',
-    sectionId: 'section-archived',
-    isArchived: true,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 const meta = {
@@ -100,21 +90,31 @@ export const ServerError: Story = {
     args: { errorMessage: 'A budget already exists for this category and month.' },
 }
 
-export const ArchivedCategory: Story = {
+export const ProtectedUncategorized: Story = {
     args: {
         sections: [
             {
-                id: 'section-archived',
-                name: 'Archived',
+                id: 'section-other',
+                name: 'Other',
                 color: 'secondary',
-                isArchived: true,
+                isSystem: true,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
-                categories: [archivedCategory],
+                categories: [
+                    {
+                        id: 'category-uncategorized',
+                        name: 'Uncategorized',
+                        icon: 'coins',
+                        sectionId: 'section-other',
+                        isSystem: true,
+                        createdAt: '2026-01-01T00:00:00.000Z',
+                        updatedAt: '2026-01-01T00:00:00.000Z',
+                    },
+                ],
             },
         ],
         initialValues: {
-            categoryId: archivedCategory.id,
+            categoryId: 'category-uncategorized',
             budgetSectionId: 'budget-section-household',
             month: '2026-06',
             amount: '25.50',

@@ -14,7 +14,6 @@ const checkingAccount: Account = {
     goal: null,
     color: 'primary',
     icon: 'wallet',
-    isArchived: false,
     createdAt: '',
     updatedAt: '',
 }
@@ -100,7 +99,7 @@ describe('TransactionFilters', () => {
                         id: 'section-1',
                         name: 'Living',
                         color: 'primary',
-                        isArchived: false,
+                        isSystem: false,
                         createdAt: '',
                         updatedAt: '',
                         categories: [
@@ -109,7 +108,7 @@ describe('TransactionFilters', () => {
                                 name: 'Groceries',
                                 icon: 'shopping-cart',
                                 sectionId: 'section-1',
-                                isArchived: false,
+                                isSystem: false,
                                 createdAt: '',
                                 updatedAt: '',
                             },
@@ -138,7 +137,7 @@ describe('TransactionFilters', () => {
                         id: 'section-1',
                         name: 'Living',
                         color: 'primary',
-                        isArchived: false,
+                        isSystem: false,
                         createdAt: '',
                         updatedAt: '',
                         categories: [
@@ -147,7 +146,7 @@ describe('TransactionFilters', () => {
                                 name: 'Groceries',
                                 icon: 'shopping-cart',
                                 sectionId: 'section-1',
-                                isArchived: false,
+                                isSystem: false,
                                 createdAt: '',
                                 updatedAt: '',
                             },

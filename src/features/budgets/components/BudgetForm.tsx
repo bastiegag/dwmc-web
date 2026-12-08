@@ -25,7 +25,7 @@ type Props = {
     existingBudgets?: Budget[]
     editingBudgetId?: string
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     isCategoriesLoading?: boolean
     isBudgetsFetching?: boolean
     isBudgetsError?: boolean
@@ -35,7 +35,7 @@ type Props = {
     onRetryBudgets?: () => void
     onRetryBudgetSections?: () => void
     errorMessage?: string | null
-    onArchive?: () => void
+    onDelete?: () => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
 }
 
@@ -49,7 +49,7 @@ export const BudgetForm = ({
     existingBudgets,
     editingBudgetId,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
     isCategoriesLoading = false,
     isBudgetsFetching = false,
     isBudgetsError = false,
@@ -59,7 +59,7 @@ export const BudgetForm = ({
     onRetryBudgets,
     onRetryBudgetSections,
     errorMessage,
-    onArchive,
+    onDelete,
     onSubmit,
 }: Props) => {
     const {
@@ -91,7 +91,7 @@ export const BudgetForm = ({
             categories: section.categories.filter(
                 (category) =>
                     category.id === initialValues.categoryId ||
-                    (!category.isArchived && !budgetedCategoryIds.has(category.id)),
+                    !budgetedCategoryIds.has(category.id),
             ),
         }))
         .filter((section) => section.categories.length > 0)
@@ -99,7 +99,7 @@ export const BudgetForm = ({
     const isSelectedCategoryAvailable = selectableCategories.some(
         (category) => category.id === selectedCategoryId,
     )
-    const isDisabled = isPending || isSubmitting || isArchivePending
+    const isDisabled = isPending || isSubmitting || isDeletePending
     const isBudgetQueryPending = isBudgetsFetching && !hasBudgetData
     const hasBudgetQueryError = isBudgetsError && !hasBudgetData && !isBudgetQueryPending
     const isBudgetSectionsQueryPending =
@@ -290,7 +290,7 @@ export const BudgetForm = ({
                     >
                         {submitLabel}
                     </Button>
-                    {onArchive ? (
+                    {onDelete ? (
                         <div className="border-t border-border/60 pt-4">
                             <Button
                                 type="button"
@@ -298,11 +298,11 @@ export const BudgetForm = ({
                                 variant="outlined"
                                 className="w-full"
                                 disabled={isDisabled}
-                                isLoading={isArchivePending}
-                                loadingText="Archiving..."
-                                onClick={onArchive}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
+                                onClick={onDelete}
                             >
-                                Archive budget
+                                Delete budget
                             </Button>
                         </div>
                     ) : null}

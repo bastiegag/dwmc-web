@@ -11,13 +11,8 @@ export const BudgetsLayout = () => {
     const location = useLocation()
     const { month } = useSelectedMonth()
     const monthlyData = useBudgetMonthData(month)
-    const {
-        budgetsQuery,
-        budgetSectionsQuery,
-        activeBudgets,
-        hasBudgetsData,
-        hasBudgetSectionsData,
-    } = monthlyData
+    const { budgetsQuery, budgetSectionsQuery, budgets, hasBudgetsData, hasBudgetSectionsData } =
+        monthlyData
     const navigationItems = [
         { name: 'Plan', to: { pathname: '/budgets', search: location.search } },
         { name: 'Remaining', to: { pathname: '/budgets/remaining', search: location.search } },
@@ -46,7 +41,7 @@ export const BudgetsLayout = () => {
             <QueryState
                 isLoading={
                     hasBudgetsData &&
-                    activeBudgets.length === 0 &&
+                    budgets.length === 0 &&
                     budgetSectionsQuery.isLoading &&
                     !hasBudgetSectionsData
                 }

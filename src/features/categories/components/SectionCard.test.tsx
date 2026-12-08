@@ -45,10 +45,10 @@ describe('SectionCard', () => {
         expect(onAddCategory).toHaveBeenCalledWith(section.id)
     })
 
-    it('keeps section and category edit actions available for archived entities', async () => {
+    it('protects system section and category records while keeping category creation available', async () => {
         const user = userEvent.setup()
-        const category = createCategory({ isArchived: true })
-        const section = createSectionWithCategories([category], { isArchived: true })
+        const category = createCategory({ isSystem: true })
+        const section = createSectionWithCategories([category], { isSystem: true })
         const onEditSection = vi.fn()
         const onAddCategory = vi.fn()
         const onEditCategory = vi.fn()
@@ -62,15 +62,16 @@ describe('SectionCard', () => {
             />,
         )
 
-        expect(screen.getAllByText('Archived')).toHaveLength(2)
-        await user.click(screen.getByRole('button', { name: 'Edit section Food' }))
-        await user.click(screen.getByRole('button', { name: 'Edit category Groceries (archived)' }))
-        expect(onEditSection).toHaveBeenCalledWith(section)
-        expect(onEditCategory).toHaveBeenCalledWith(category)
-        expect(onAddCategory).not.toHaveBeenCalled()
+        expect(screen.getByText('Protected section')).toBeInTheDocument()
+        expect(screen.getByText('Groceries is a protected category.')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Edit section Food' })).not.toBeInTheDocument()
         expect(
-            screen.queryByRole('button', { name: 'Add category to Food' }),
+            screen.queryByRole('button', { name: 'Edit category Groceries' }),
         ).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
+        expect(onAddCategory).toHaveBeenCalledWith(section.id)
+        expect(onEditSection).not.toHaveBeenCalled()
+        expect(onEditCategory).not.toHaveBeenCalled()
         expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     })
 })

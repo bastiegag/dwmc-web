@@ -15,14 +15,13 @@ export const TransactionItem = ({
     showDate = true,
 }: TransactionItemProps) => {
     const { type } = transaction
-    const accountLabel =
-        transaction.account?.name ?? (transaction.accountId ? 'Account unavailable' : 'No account')
+    const accountLabel = transaction.account?.name ?? 'Deleted account'
     const categoryLabel =
         transaction.category?.name ??
         (transaction.categoryId ? 'Category unavailable' : 'Uncategorized')
     const secondaryText =
         type === 'TRANSFER'
-            ? `${transaction.fromAccount?.name ?? 'From'} → ${transaction.toAccount?.name ?? 'To'}`
+            ? `${transaction.fromAccount?.name ?? 'Deleted account'} → ${transaction.toAccount?.name ?? 'Deleted account'}`
             : `${categoryLabel} · ${accountLabel}`
     const description =
         transaction.merchant ??

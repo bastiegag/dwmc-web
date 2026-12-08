@@ -18,16 +18,12 @@ describe('accounts API', () => {
         vi.mocked(apiClient).mockReset()
     })
 
-    it('supports includeArchived without sending obsolete account-type filters', async () => {
+    it('lists accounts without obsolete filters', async () => {
         vi.mocked(apiClient).mockResolvedValue({ data: [] })
 
-        await expect(getAccounts({ includeArchived: true })).resolves.toEqual([])
-        await expect(getAccounts({})).resolves.toEqual([])
         await expect(getAccounts()).resolves.toEqual([])
 
-        expect(apiClient).toHaveBeenNthCalledWith(1, '/accounts?includeArchived=true')
-        expect(apiClient).toHaveBeenNthCalledWith(2, '/accounts')
-        expect(apiClient).toHaveBeenNthCalledWith(3, '/accounts')
+        expect(apiClient).toHaveBeenCalledWith('/accounts')
     })
 
     it('unwraps account responses and sends CRUD requests', async () => {

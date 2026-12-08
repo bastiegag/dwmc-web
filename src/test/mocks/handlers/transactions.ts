@@ -33,7 +33,6 @@ export const transactionHandlers = [
             fromAccountId: null,
             toAccountId: null,
             categoryId: null,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
             account: {
@@ -51,7 +50,6 @@ export const transactionHandlers = [
         const created = {
             id: 'transaction-created',
             ...body,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
         }

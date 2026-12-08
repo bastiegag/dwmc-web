@@ -50,7 +50,7 @@ describe('BudgetSectionCard', () => {
         expect(card.querySelectorAll('.rounded-xl')).toHaveLength(0)
     })
 
-    it('offers add budget for an empty active section and preserves archived budget records', async () => {
+    it('offers add budget for an empty section and renders any remaining budget', async () => {
         const user = userEvent.setup()
         const activeSection = createBudgetSection({
             id: 'section-empty',
@@ -72,34 +72,32 @@ describe('BudgetSectionCard', () => {
         expect(onAddCategory).toHaveBeenCalledWith(activeSection.id)
         expect(screen.getByText('No budgets in this section yet.')).toBeInTheDocument()
 
-        const archivedBudget = createBudget({
-            budgetSectionId: 'section-archived',
+        const existingBudget = createBudget({
+            budgetSectionId: 'section-other',
             budgetSection: {
-                id: 'section-archived',
-                name: 'Archived section',
+                id: 'section-other',
+                name: 'Other section',
                 month: '2026-06',
             },
             category: {
                 ...createBudget().category,
                 section: {
-                    id: 'archived-category-section',
-                    name: 'Archived category section',
+                    id: 'other-category-section',
+                    name: 'Other category section',
                     color: 'warning',
                 },
             },
         })
         rerender(
             <BudgetSectionCard
-                section={groupBudgetsBySection([archivedBudget])[0]}
+                section={groupBudgetsBySection([existingBudget])[0]}
                 onEdit={vi.fn()}
                 onAddCategory={onAddCategory}
             />,
         )
 
-        expect(screen.getByRole('heading', { name: /Archived section/ })).toBeInTheDocument()
-        expect(
-            screen.getByRole('button', { name: /Add category to Archived section/ }),
-        ).toBeEnabled()
+        expect(screen.getByRole('heading', { name: /Other section/ })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Add category to Other section/ })).toBeEnabled()
         expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
     })
 })

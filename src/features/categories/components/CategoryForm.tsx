@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { Archive } from 'lucide-react'
 import { IconPickerField, FormError, SelectField, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import {
@@ -16,10 +15,10 @@ type CategoryFormProps = {
     initialValues?: CategoryFormValues
     submitLabel: string
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     onSubmit: (values: CategoryFormSubmitValues) => Promise<void> | void
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 const defaultValues: CategoryFormValues = {
@@ -33,10 +32,10 @@ export const CategoryForm = ({
     initialValues,
     submitLabel,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
     errorMessage,
     onSubmit,
-    onArchive,
+    onDelete,
 }: CategoryFormProps) => {
     const {
         register,
@@ -54,23 +53,14 @@ export const CategoryForm = ({
         reset(initialValues ?? defaultValues)
     }, [initialValues, reset])
 
-    const isBusy = isPending || isSubmitting || isArchivePending
-    const selectableSections = sections.filter(
-        (section) => !section.isArchived || section.id === initialValues?.sectionId,
-    )
-
-    const submit = async (values: CategoryFormValues) => {
-        const currentSection = sections.find((section) => section.id === initialValues?.sectionId)
-        if (currentSection?.isArchived && values.sectionId === initialValues?.sectionId) {
-            await onSubmit({ name: values.name, icon: values.icon })
-            return
-        }
-
-        await onSubmit(values)
-    }
+    const isBusy = isPending || isSubmitting || isDeletePending
 
     return (
-        <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit(submit)} noValidate>
+        <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={handleSubmit(async (values) => await onSubmit(values))}
+            noValidate
+        >
             <fieldset
                 disabled={isBusy}
                 className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
@@ -122,25 +112,18 @@ export const CategoryForm = ({
                                     onValueChange={(value) => field.onChange(value ?? '')}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
-                                    disabled={isBusy || selectableSections.length === 0}
+                                    disabled={isBusy || sections.length === 0}
                                     error={fieldState.error?.message}
                                     description={
-                                        selectableSections.length === 0
-                                            ? 'No active sections are available. Create a section before adding a category.'
+                                        sections.length === 0
+                                            ? 'No sections are available. Create a section before adding a category.'
                                             : undefined
                                     }
                                     placeholder="Select a section"
-                                    valueLabel={
-                                        selectedSection
-                                            ? `${selectedSection.name}${selectedSection.isArchived ? ' (archived)' : ''}`
-                                            : undefined
-                                    }
+                                    valueLabel={selectedSection?.name}
                                     options={sections.map((section) => ({
                                         value: section.id,
-                                        label: `${section.name}${section.isArchived ? ' (archived)' : ''}`,
-                                        disabled:
-                                            section.isArchived &&
-                                            section.id !== initialValues?.sectionId,
+                                        label: section.name,
                                     }))}
                                 />
                             )
@@ -149,18 +132,18 @@ export const CategoryForm = ({
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
                     <FormError message={errorMessage} />
-                    {onArchive ? (
+                    {onDelete ? (
                         <Button
                             type="button"
                             variant="outlined"
                             color="destructive"
                             className="w-full"
-                            isLoading={isArchivePending}
-                            loadingText="Archiving..."
-                            onClick={onArchive}
+                            disabled={isBusy}
+                            isLoading={isDeletePending}
+                            loadingText="Deleting..."
+                            onClick={onDelete}
                         >
-                            <Archive aria-hidden="true" />
-                            Archive category
+                            Delete category
                         </Button>
                     ) : null}
                     <Button

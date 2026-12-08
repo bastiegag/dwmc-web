@@ -15,7 +15,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
         id: 'section-1',
         name: 'Food',
         color: 'success',
-        isArchived: false,
+        isSystem: false,
         categories: [],
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
@@ -25,10 +25,12 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
         name: 'Groceries',
         icon: 'shopping-cart',
         sectionId: section.id,
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     }
+    let sectionExists = true
+    let categoryExists = false
 
     await page.route(/\/api\/v1\/sections(?:\?.*)?$/, async (route) => {
         if (route.request().method() === 'GET') {
@@ -36,14 +38,9 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify({
-                    data: section.isArchived
-                        ? []
-                        : [
-                              {
-                                  ...section,
-                                  categories: category.isArchived ? [] : [category],
-                              },
-                          ],
+                    data: sectionExists
+                        ? [{ ...section, categories: categoryExists ? [category] : [] }]
+                        : [],
                     nextCursor: null,
                 }),
             })
@@ -52,6 +49,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
         if (route.request().method() === 'POST') {
             const body = (await route.request().postDataJSON()) as { name: string; color: string }
             section = { ...section, name: body.name, color: body.color }
+            sectionExists = true
             return route.fulfill({
                 status: 201,
                 contentType: 'application/json',
@@ -69,29 +67,20 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
             })
         }
 
-        section = { ...section, isArchived: true }
-        category = { ...category, isArchived: true }
-        return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: section }),
-        })
+        return route.fulfill({ status: 405 })
     })
 
     await page.route(/\/api\/v1\/sections\/[^/]+$/, async (route) => {
-        section = { ...section, isArchived: true }
-        category = { ...category, isArchived: true }
-        return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: section }),
-        })
+        sectionExists = false
+        return route.fulfill({ status: 204 })
     })
 
     await page.route(/\/api\/v1\/categories(?:\?.*)?$/, async (route) => {
         if (route.request().method() === 'POST') {
             const body = (await route.request().postDataJSON()) as Partial<typeof category>
-            category = { ...category, ...body, isArchived: false }
+            category = { ...category, ...body, isSystem: false }
+            categoryExists = true
+
             return route.fulfill({
                 status: 201,
                 contentType: 'application/json',
@@ -102,7 +91,7 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
         return route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify({ data: [category], nextCursor: null }),
+            body: JSON.stringify({ data: categoryExists ? [category] : [], nextCursor: null }),
         })
     })
 
@@ -110,15 +99,16 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
         if (route.request().method() === 'PATCH') {
             const body = (await route.request().postDataJSON()) as Partial<typeof category>
             category = { ...category, ...body }
-        } else if (route.request().method() === 'DELETE') {
-            category = { ...category, isArchived: true }
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ data: category }),
+            })
         }
 
-        return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: category }),
-        })
+        categoryExists = false
+        section = { ...section, categories: [] }
+        return route.fulfill({ status: 204 })
     })
 
     const loginPage = new LoginPage(page)
@@ -142,15 +132,15 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     await expect(page.getByText('Weekly groceries')).toBeVisible()
 
     await page.getByRole('button', { name: 'Edit category Weekly groceries' }).click()
-    await page.getByRole('button', { name: 'Archive category' }).click()
+    await page.getByRole('button', { name: 'Delete category' }).click()
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation.locator(':focus')).toBeVisible()
     await confirmation.getByRole('button', { name: 'Cancel' }).click()
     await expect(confirmation).not.toBeVisible()
-    await expect(page.getByRole('button', { name: 'Archive category' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Delete category' })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Archive category' }).click()
-    await confirmation.getByRole('button', { name: 'Archive' }).click()
+    await page.getByRole('button', { name: 'Delete category' }).click()
+    await confirmation.getByRole('button', { name: 'Delete category' }).click()
     await expect(
         page
             .getByRole('list', { name: 'Categories list' })
@@ -158,8 +148,8 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     ).not.toBeVisible()
 
     await page.getByRole('button', { name: 'Edit section Food' }).click()
-    await page.getByRole('button', { name: 'Archive section' }).click()
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
+    await page.getByRole('button', { name: 'Delete section' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete section' }).click()
     await expect(page.getByRole('heading', { name: 'Food' })).not.toBeVisible()
 })
 
@@ -177,7 +167,7 @@ test('a new user can create a section and then organize a category inside it', a
                 id: 'section-new',
                 name: body.name,
                 color: body.color,
-                isArchived: false,
+                isSystem: false,
                 categories: category ? [category] : [],
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
@@ -206,7 +196,7 @@ test('a new user can create a section and then organize a category inside it', a
             category = {
                 id: 'category-new',
                 ...body,
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             }
@@ -274,14 +264,12 @@ test('category layout and dialogs adapt across responsive viewports', async ({ p
         id: 'section-responsive',
         name: sectionName,
         color: 'success',
-        isArchived: false,
         categories: [
             {
                 id: 'category-responsive',
                 name: categoryName,
                 icon: 'shopping-cart',
                 sectionId: 'section-responsive',
-                isArchived: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },

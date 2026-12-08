@@ -37,9 +37,15 @@ Unit-test pure month/date utilities, formatters, storage helpers, schemas, and t
 Date-only values use the shared local-calendar helpers in `src/shared/date`; test local date formatting, month boundaries, and remembered transaction dates without parsing `YYYY-MM-DD` strings as UTC timestamps.
 Dashboard tests should verify that the current local month drives summary data regardless of URL month parameters, that obsolete Dashboard month parameters are removed without dropping unrelated parameters, and that month rollover updates without polling.
 
-Category and Section tests should also cover cursor-page consumption, archived Category preservation in historical Transaction and Budget edits, disabled archived options for new selections, contextual category creation from active Sections, keyboard focus management for edit dialogs and archive confirmations, and archive actions being available only from active-entity edit forms.
+Category and Section tests should also cover cursor-page consumption,
+protected system records, reassignment when deleting categories or sections,
+contextual category creation, keyboard focus management for edit dialogs and
+delete confirmations, and delete actions being available only from edit forms.
 
-Transaction form tests should cover archived Account preservation when editing a historical record. Archived accounts may remain selected for existing transactions, but must be disabled for new account selections.
+Transaction form tests should cover deleted account relations in historical
+transactions, including transfers with one or both account relations missing.
+The form should retain unchanged missing relations during edits without
+requiring users to select a replacement.
 
 Account form tests should cover positive, negative, and zero current balances;
 metadata-only edits that omit the balance; optional positive goals on any

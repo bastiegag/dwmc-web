@@ -16,8 +16,6 @@ export const calculateAccountsSummary = (accounts: Account[]): AccountsSummaryVa
     let eligibleGoalCents = 0n
 
     for (const account of accounts) {
-        if (account.isArchived) continue
-
         const balanceCents = toMoneyCents(account.currentBalance)
         netBalanceCents += balanceCents
 

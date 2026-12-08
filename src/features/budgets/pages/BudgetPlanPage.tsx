@@ -76,11 +76,11 @@ export const BudgetPlanPage = () => {
                 isBudgetSectionsError={plan.dialogBudgetSectionsQuery.isError}
                 onRetryBudgetSections={() => void plan.dialogBudgetSectionsQuery.refetch()}
                 isPending={plan.isPending}
-                isArchivePending={plan.isArchivePending}
+                isDeletePending={plan.isDeletePending}
                 errorMessage={plan.formError}
                 onOpenChange={plan.handleDialogOpenChange}
                 onSubmit={plan.handleSubmit}
-                onArchive={plan.activeBudget ? plan.handleArchive : undefined}
+                onDelete={plan.activeBudget ? plan.handleDelete : undefined}
             />
 
             <BudgetSectionDialog

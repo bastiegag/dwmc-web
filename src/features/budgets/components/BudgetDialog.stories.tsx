@@ -13,7 +13,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-needs',
         name: 'Needs',
         color: 'secondary',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -22,7 +22,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -78,7 +78,7 @@ export const Edit: Story = {
         mode: 'edit',
         initialValues: editValues,
         categoryName: 'Groceries',
-        onArchive: fn(),
+        onDelete: fn(),
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
@@ -88,38 +88,18 @@ export const MobileEdit: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
-export const ArchivedCategoryEdit: Story = {
-    args: {
-        mode: 'edit',
-        initialValues: editValues,
-        categoryName: 'Archived category with an existing budget',
-        sections: [
-            {
-                ...sections[0],
-                isArchived: true,
-                categories: sections[0].categories.map((category) => ({
-                    ...category,
-                    id: editValues.categoryId,
-                    name: 'Groceries',
-                    isArchived: true,
-                })),
-            },
-        ],
-    },
-}
-
-export const ArchiveConfirmation: Story = {
+export const DeleteConfirmation: Story = {
     args: {
         mode: 'edit',
         initialValues: editValues,
         categoryName: 'Groceries',
-        onArchive: fn(),
+        onDelete: fn(),
     },
     play: async () => {
         const canvas = within(document.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Archive budget' }))
+        await userEvent.click(canvas.getByRole('button', { name: 'Delete budget' }))
         await waitFor(() =>
-            expect(canvas.getByRole('alertdialog', { name: 'Archive budget?' })).toBeVisible(),
+            expect(canvas.getByRole('alertdialog', { name: 'Delete budget?' })).toBeVisible(),
         )
     },
 }

@@ -18,7 +18,7 @@ export const Edit: Story = {
     args: {
         initialValues: { name: 'Needs', color: 'secondary' },
         submitLabel: 'Save changes',
-        onArchive: fn(),
+        onDelete: fn(),
     },
 }
 
@@ -30,11 +30,11 @@ export const ValidationErrors: Story = {
 
 export const Pending: Story = { args: { isPending: true } }
 
-export const Archiving: Story = {
+export const Deleting: Story = {
     args: {
         ...Edit.args,
-        isArchivePending: true,
-        onArchive: fn(),
+        isDeletePending: true,
+        onDelete: fn(),
     },
 }
 

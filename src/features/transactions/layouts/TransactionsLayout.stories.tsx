@@ -24,7 +24,6 @@ const storyTransaction: Transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: null,
-    isArchived: false,
     createdAt: '2026-11-18T12:00:00.000Z',
     updatedAt: '2026-11-18T12:00:00.000Z',
     account: {
@@ -50,11 +49,8 @@ const createStoryQueryClient = () => {
     }
 
     queryClient.setQueryData(authSessionQueryKey, null)
-    queryClient.setQueryData(accountQueryKeys.list({ includeArchived: false }), [])
-    queryClient.setQueryData(
-        sectionQueryKeys.list({ includeCategories: true, includeArchived: false }),
-        [],
-    )
+    queryClient.setQueryData(accountQueryKeys.list(), [])
+    queryClient.setQueryData(sectionQueryKeys.list({ includeCategories: true }), [])
     queryClient.setQueryData(
         transactionQueryKeys.list({
             ...toTransactionRequestParams(month, filters, 1),

@@ -144,24 +144,25 @@ describe('CategoriesPage', () => {
         )
     })
 
-    it('shows contextual creation for each active section and hides it for archived sections', async () => {
+    it('shows contextual creation for regular and protected sections', async () => {
         const user = userEvent.setup()
-        const archivedSection = createSectionWithCategories([], {
-            id: 'section-archived',
-            name: 'Archived',
-            isArchived: true,
+        const otherSection = createSectionWithCategories([], {
+            id: 'section-other',
+            name: 'Other',
+            isSystem: true,
         })
-        sectionsData = [createSectionWithCategories([], { name: 'Food' }), archivedSection]
+        sectionsData = [createSectionWithCategories([], { name: 'Food' }), otherSection]
 
         render(<CategoriesPage />)
 
         expect(screen.getByRole('button', { name: 'Add category to Food' })).toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: 'Add category to Archived' }),
-        ).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Add category to Other' })).toBeInTheDocument()
 
         await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
         expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Food')
+        await user.click(screen.getByRole('button', { name: 'Close category dialog' }))
+        await user.click(screen.getByRole('button', { name: 'Add category to Other' }))
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Other')
     })
 
     it('resets the contextual section when creation moves between sections', async () => {
@@ -190,20 +191,18 @@ describe('CategoriesPage', () => {
         expect(screen.getByRole('dialog', { name: 'Create section' })).toBeVisible()
     })
 
-    it('shows an error when archiving a category fails', async () => {
+    it('shows an error when deleting a category fails', async () => {
         const user = userEvent.setup()
-        deleteCategoryMock.mockRejectedValueOnce(new Error('Category archive failed'))
+        deleteCategoryMock.mockRejectedValueOnce(new Error('Category delete failed'))
         sectionsData = [createSectionWithCategories()]
         render(<CategoriesPage />)
 
         await user.click(screen.getByRole('button', { name: 'Edit category Groceries' }))
-        await user.click(screen.getByRole('button', { name: 'Archive category' }))
+        await user.click(screen.getByRole('button', { name: 'Delete category' }))
         const dialog = await screen.findByRole('alertdialog')
-        await user.click(within(dialog).getByRole('button', { name: /Archive/i }))
+        await user.click(within(dialog).getByRole('button', { name: /Delete/i }))
 
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-            'Category archive failed',
-        )
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Category delete failed')
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     })
 })

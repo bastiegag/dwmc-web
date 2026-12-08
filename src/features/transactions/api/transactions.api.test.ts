@@ -33,14 +33,13 @@ describe('transactions API', () => {
                 startDate: '2026-06-01',
                 endDate: '2026-06-30',
                 search: 'market',
-                includeArchived: false,
                 page: 2,
                 pageSize: 10,
             }),
         ).resolves.toEqual(response)
 
         expect(apiClient).toHaveBeenCalledWith(
-            '/transactions?type=EXPENSE&accountId=account-1&categoryId=category-1&fromAccountId=account-2&toAccountId=account-3&month=2026-06&startDate=2026-06-01&endDate=2026-06-30&search=market&includeArchived=false&page=2&pageSize=10',
+            '/transactions?type=EXPENSE&accountId=account-1&categoryId=category-1&fromAccountId=account-2&toAccountId=account-3&month=2026-06&startDate=2026-06-01&endDate=2026-06-30&search=market&page=2&pageSize=10',
         )
     })
 

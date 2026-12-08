@@ -7,6 +7,8 @@ import { ConfirmDialog, FormDrawer } from '@/components/ui'
 import { useAccount } from '@/features/accounts/hooks'
 import type { Account } from '@/features/accounts/types/account.types'
 import { AccountForm } from './AccountForm'
+import { toMoneyCents } from '@/shared/money'
+import { getErrorMessage } from '@/shared/errors'
 
 type AccountDialogProps = {
     open: boolean
@@ -14,11 +16,11 @@ type AccountDialogProps = {
     account?: Account | null
     initialValues?: AccountFormValues
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     onOpenChange: (open: boolean) => void
     onSubmit: (values: AccountFormSubmission) => Promise<void> | void
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 export const AccountDialog = ({
@@ -27,16 +29,17 @@ export const AccountDialog = ({
     account = null,
     initialValues,
     isPending,
-    isArchivePending = false,
+    isDeletePending = false,
     errorMessage,
     onOpenChange,
     onSubmit,
-    onArchive,
+    onDelete,
 }: AccountDialogProps) => {
     const title = mode === 'create' ? 'Create account' : 'Edit account'
-    const [isArchiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
+    const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const accountQuery = useAccount(account?.id, open && mode === 'edit')
-    const latestAccount = accountQuery.data?.id === account?.id ? accountQuery.data : account
+    const hasLatestAccount = Boolean(account?.id && accountQuery.data?.id === account.id)
+    const latestAccount = hasLatestAccount ? accountQuery.data : account
     const formInitialValues = useMemo(() => {
         if (mode === 'edit' && latestAccount) {
             return {
@@ -49,17 +52,30 @@ export const AccountDialog = ({
         }
         return initialValues
     }, [initialValues, latestAccount, mode])
-    const isAnyActionPending = Boolean(isPending || isArchivePending)
+    const isAnyActionPending = Boolean(isPending || isDeletePending)
+    const isCheckingLatestBalance =
+        !accountQuery.isError && (!hasLatestAccount || accountQuery.isFetching)
+    const isBalanceNonZero =
+        hasLatestAccount && !isCheckingLatestBalance
+            ? toMoneyCents(accountQuery.data?.currentBalance ?? 0) !== 0n
+            : false
+    const deleteDisabledReason = accountQuery.isError
+        ? getErrorMessage(accountQuery.error, 'Unable to verify the latest account balance.')
+        : isCheckingLatestBalance
+          ? 'Checking the latest saved balance...'
+          : isBalanceNonZero
+            ? 'The account balance must be zero before deleting this account.'
+            : null
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && isAnyActionPending) return
         onOpenChange(nextOpen)
     }
 
-    const handleArchive = async () => {
-        if (!onArchive) return
-        await onArchive()
-        handleOpenChange(false)
+    const handleDelete = async () => {
+        if (!onDelete) return
+        await onDelete()
+        onOpenChange(false)
     }
 
     return (
@@ -78,24 +94,30 @@ export const AccountDialog = ({
                     initialValues={formInitialValues}
                     submitLabel={mode === 'create' ? 'Create account' : 'Save changes'}
                     isPending={Boolean(isPending)}
-                    isArchivePending={isArchivePending}
+                    isDeletePending={isDeletePending}
+                    deleteDisabledReason={onDelete ? deleteDisabledReason : undefined}
+                    onRetryDeleteCheck={
+                        onDelete && accountQuery.isError
+                            ? () => void accountQuery.refetch()
+                            : undefined
+                    }
                     errorMessage={errorMessage}
-                    onArchive={
-                        mode === 'edit' && onArchive ? () => setArchiveConfirmOpen(true) : undefined
+                    onDelete={
+                        mode === 'edit' && onDelete ? () => setDeleteConfirmOpen(true) : undefined
                     }
                     onSubmit={onSubmit}
                 />
             </FormDrawer>
             <ConfirmDialog
-                open={isArchiveConfirmOpen}
-                onOpenChange={setArchiveConfirmOpen}
-                title="Archive account?"
-                description="This will archive this account."
-                confirmLabel="Archive"
-                pendingLabel="Archiving..."
-                errorFallback="Unable to archive account. Please try again."
+                open={isDeleteConfirmOpen}
+                onOpenChange={setDeleteConfirmOpen}
+                title="Delete account?"
+                description="This account will be permanently deleted. Its transactions will remain in your history. This action cannot be undone."
+                confirmLabel="Delete account"
+                pendingLabel="Deleting..."
+                errorFallback="Unable to delete account. Please try again."
                 variant="destructive"
-                onConfirm={handleArchive}
+                onConfirm={handleDelete}
             />
         </>
     )

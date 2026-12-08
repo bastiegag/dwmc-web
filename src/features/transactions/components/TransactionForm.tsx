@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Archive, Check } from 'lucide-react'
+import { Check, Trash2 } from 'lucide-react'
 import {
     AccountSelectionField,
     CategorySelectionField,
@@ -17,7 +17,8 @@ import {
 } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter, RadioGroup, RadioGroupItem } from '@/components/ui'
 import {
-    transactionFormSchema,
+    createTransactionFormSchema,
+    type TransactionAccountField,
     type TransactionFormInput,
     type TransactionFormValues,
     defaultTransactionFormValues,
@@ -32,10 +33,10 @@ type TransactionFormProps = {
     sections: SectionWithCategories[]
     initialValues?: TransactionFormValues
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     optionsState?: ReactNode
-    onArchive?: () => void
+    onDelete?: () => void
     onSubmit: (values: TransactionFormValues) => Promise<void> | void
 }
 
@@ -44,12 +45,25 @@ export const TransactionForm = ({
     sections,
     initialValues,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
     errorMessage,
     optionsState,
-    onArchive,
+    onDelete,
     onSubmit,
 }: TransactionFormProps) => {
+    const allowMissingAccountFields = useMemo<TransactionAccountField[]>(() => {
+        if (!initialValues) return []
+        if (initialValues.type === 'TRANSFER') {
+            return (['fromAccountId', 'toAccountId'] as const).filter(
+                (field) => !initialValues[field],
+            )
+        }
+        return initialValues.accountId ? [] : ['accountId']
+    }, [initialValues])
+    const formSchema = useMemo(
+        () => createTransactionFormSchema(allowMissingAccountFields, initialValues?.type),
+        [allowMissingAccountFields, initialValues?.type],
+    )
     const {
         register,
         handleSubmit,
@@ -58,13 +72,23 @@ export const TransactionForm = ({
         setValue,
         formState: { errors, isSubmitting },
     } = useForm<TransactionFormInput, unknown, TransactionFormValues>({
-        resolver: zodResolver(transactionFormSchema),
+        resolver: zodResolver(formSchema),
         defaultValues: initialValues ?? defaultTransactionFormValues,
     })
 
     useEffect(() => reset(initialValues ?? defaultTransactionFormValues), [initialValues, reset])
 
     const type = useWatch({ control, name: 'type' })
+    const hasMissingOriginalAccount =
+        initialValues?.type === type && initialValues.accountId === null
+    const hasMissingOriginalSource =
+        initialValues?.type === 'TRANSFER' &&
+        type === 'TRANSFER' &&
+        initialValues.fromAccountId === null
+    const hasMissingOriginalDestination =
+        initialValues?.type === 'TRANSFER' &&
+        type === 'TRANSFER' &&
+        initialValues.toAccountId === null
 
     useEffect(() => {
         if (type === 'TRANSFER') {
@@ -202,8 +226,18 @@ export const TransactionForm = ({
                                 label="Account"
                                 name={field.name}
                                 accounts={accounts}
-                                required
+                                required={!hasMissingOriginalAccount}
                                 value={field.value ?? null}
+                                valueLabel={
+                                    hasMissingOriginalAccount && !field.value
+                                        ? 'Deleted account'
+                                        : undefined
+                                }
+                                description={
+                                    hasMissingOriginalAccount
+                                        ? 'The original account was deleted. Select an existing account to assign one.'
+                                        : undefined
+                                }
                                 onValueChange={field.onChange}
                                 onBlur={field.onBlur}
                                 ref={field.ref}
@@ -258,8 +292,18 @@ export const TransactionForm = ({
                                     label="From account"
                                     name={field.name}
                                     accounts={accounts}
-                                    required
+                                    required={!hasMissingOriginalSource}
                                     value={field.value ?? null}
+                                    valueLabel={
+                                        hasMissingOriginalSource && !field.value
+                                            ? 'Deleted account'
+                                            : undefined
+                                    }
+                                    description={
+                                        hasMissingOriginalSource
+                                            ? 'The original account was deleted. Select an existing account to assign one.'
+                                            : undefined
+                                    }
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
@@ -277,8 +321,18 @@ export const TransactionForm = ({
                                     label="To account"
                                     name={field.name}
                                     accounts={accounts}
-                                    required
+                                    required={!hasMissingOriginalDestination}
                                     value={field.value ?? null}
+                                    valueLabel={
+                                        hasMissingOriginalDestination && !field.value
+                                            ? 'Deleted account'
+                                            : undefined
+                                    }
+                                    description={
+                                        hasMissingOriginalDestination
+                                            ? 'The original account was deleted. Select an existing account to assign one.'
+                                            : undefined
+                                    }
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
@@ -301,25 +355,25 @@ export const TransactionForm = ({
                 <FormError message={errorMessage} />
             </DrawerBody>
             <DrawerFooter className="mt-0 flex-row gap-3 pt-3">
-                {onArchive ? (
+                {onDelete ? (
                     <Button
                         type="button"
                         color="destructive"
                         variant="outlined"
                         className="h-11 min-w-0 flex-1"
-                        disabled={isPending || isSubmitting || isArchivePending}
-                        isLoading={isArchivePending}
-                        loadingText="Archiving..."
-                        aria-label="Archive transaction"
-                        onClick={onArchive}
+                        disabled={isPending || isSubmitting || isDeletePending}
+                        isLoading={isDeletePending}
+                        loadingText="Deleting..."
+                        aria-label="Delete transaction"
+                        onClick={onDelete}
                     >
-                        <Archive aria-hidden="true" />
-                        <span>Archive</span>
+                        <Trash2 aria-hidden="true" />
+                        <span>Delete</span>
                     </Button>
                 ) : null}
                 <Button
                     type="submit"
-                    className={onArchive ? 'h-11 min-w-0 flex-[1.4]' : 'h-11 w-full'}
+                    className={onDelete ? 'h-11 min-w-0 flex-[1.4]' : 'h-11 w-full'}
                     isLoading={isPending || isSubmitting}
                     loadingText="Saving..."
                 >

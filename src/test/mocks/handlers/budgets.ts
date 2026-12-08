@@ -38,12 +38,10 @@ export const budgetHandlers = [
     http.get(`${API_URL}/budgets`, ({ request }) => {
         const url = new URL(request.url)
         const params = url.searchParams
-        const includeArchived = params.get('includeArchived') === 'true'
         const month = params.get('month')
         const categoryId = params.get('categoryId')
         const data = [mockBudget, julyBudget, augustBudget].filter(
             (budget) =>
-                (includeArchived || !budget.isArchived) &&
                 (!month || budget.month === month) &&
                 (!categoryId || budget.category.id === categoryId),
         )
@@ -105,7 +103,6 @@ export const budgetHandlers = [
             progress: 0,
             isOverBudget: false,
             transactionCount: 0,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
             category: body.categoryId === mockBudget.category.id ? mockBudget.category : null,

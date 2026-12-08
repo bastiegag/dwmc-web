@@ -24,7 +24,6 @@ const account = {
     goal: null,
     color: 'primary',
     icon: 'wallet',
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 }
@@ -33,7 +32,6 @@ const category = {
     name: 'Groceries',
     icon: 'shopping-cart',
     sectionId: 'section-needs',
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 }
@@ -41,7 +39,6 @@ const section = {
     id: 'section-needs',
     name: 'Household Needs',
     color: 'primary',
-    isArchived: false,
     categories: [
         category,
         {
@@ -65,7 +62,6 @@ const transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: category.id,
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
     account: {
@@ -210,7 +206,6 @@ const loginWithPopulatedData = async (page: Page) => {
                         progress: 150,
                         isOverBudget: true,
                         transactionCount: 1,
-                        isArchived: false,
                         createdAt: timestamp,
                         updatedAt: timestamp,
                         category: {
@@ -364,20 +359,18 @@ test('account create and validation states have no automated accessibility viola
     await expect(createAccountDialog).not.toBeVisible()
 })
 
-test('category archive confirmation has no automated accessibility violations', async ({
-    page,
-}) => {
+test('category delete confirmation has no automated accessibility violations', async ({ page }) => {
     await loginWithPopulatedData(page)
     await page.goto('/categories')
     await page.getByRole('button', { name: `Edit category ${category.name}` }).click()
     const categoryDialog = page.getByRole('dialog', { name: 'Edit category' })
     await waitForDrawerAnimation(categoryDialog)
-    const archiveButton = categoryDialog.getByRole('button', { name: 'Archive category' })
-    await archiveButton.focus()
-    await expect(archiveButton).toBeFocused()
+    const deleteButton = categoryDialog.getByRole('button', { name: 'Delete category' })
+    await deleteButton.focus()
+    await expect(deleteButton).toBeFocused()
     await page.keyboard.press('Enter')
-    const archiveDialog = page.getByRole('alertdialog')
-    await expect(archiveDialog).toBeVisible()
-    await expect(archiveDialog).toHaveCSS('opacity', '1')
-    await expectNoAccessibilityViolations(page, 'category archive confirmation')
+    const deleteDialog = page.getByRole('alertdialog')
+    await expect(deleteDialog).toBeVisible()
+    await expect(deleteDialog).toHaveCSS('opacity', '1')
+    await expectNoAccessibilityViolations(page, 'category delete confirmation')
 })

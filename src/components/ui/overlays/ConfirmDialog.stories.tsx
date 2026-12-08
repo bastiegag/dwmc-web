@@ -65,13 +65,13 @@ export const Default: Story = {
 export const Destructive: Story = {
     render: () => (
         <ConfirmationExample
-            title="Archive account?"
+            title="Delete account?"
             description={
                 <>
-                    This will archive <strong>Daily checking</strong>.
+                    This will delete <strong>Daily checking</strong>.
                 </>
             }
-            confirmLabel="Archive"
+            confirmLabel="Delete"
             variant="destructive"
         />
     ),
@@ -80,9 +80,9 @@ export const Destructive: Story = {
 export const AsyncPending: Story = {
     render: () => (
         <ConfirmationExample
-            title="Archive account?"
+            title="Delete account?"
             description="Confirm to see the pending state. This demo intentionally remains pending."
-            confirmLabel="Archive"
+            confirmLabel="Delete"
             variant="destructive"
             onConfirm={pendingConfirmation}
         />
@@ -92,9 +92,9 @@ export const AsyncPending: Story = {
 export const AsyncSuccess: Story = {
     render: () => (
         <ConfirmationExample
-            title="Archive account?"
+            title="Delete account?"
             description="The confirmation closes after the operation succeeds."
-            confirmLabel="Archive"
+            confirmLabel="Delete"
             variant="destructive"
             onConfirm={async () => undefined}
         />
@@ -104,12 +104,12 @@ export const AsyncSuccess: Story = {
 export const AsyncError: Story = {
     render: () => (
         <ConfirmationExample
-            title="Archive account?"
+            title="Delete account?"
             description="The operation fails, so the dialog remains open."
-            confirmLabel="Archive"
+            confirmLabel="Delete"
             variant="destructive"
             onConfirm={async () => {
-                throw new Error('The account could not be archived.')
+                throw new Error('The account could not be deleted.')
             }}
         />
     ),
@@ -118,15 +118,15 @@ export const AsyncError: Story = {
 export const LongDescription: Story = {
     render: () => (
         <ConfirmationExample
-            title="Archive category?"
+            title="Delete category?"
             description={
                 <>
-                    This will archive <strong>Household essentials</strong>. Existing transactions
+                    This will delete <strong>Household essentials</strong>. Existing transactions
                     and budgets will remain associated with this category and continue to appear in
                     historical views.
                 </>
             }
-            confirmLabel="Archive"
+            confirmLabel="Delete"
             variant="destructive"
         />
     ),

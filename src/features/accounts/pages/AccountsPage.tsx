@@ -41,8 +41,6 @@ export const AccountsPage = () => {
     })
 
     const accounts = accountsQuery.data ?? []
-    const activeAccounts = accounts.filter((account) => !account.isArchived)
-
     const initialValues = useMemo(() => {
         if (!activeAccount) return undefined
         return {
@@ -73,7 +71,7 @@ export const AccountsPage = () => {
         }
     }
 
-    const handleArchive = async (account: Account) => {
+    const handleDelete = async (account: Account) => {
         await deleteMutation.mutateAsync(account.id)
     }
 
@@ -114,15 +112,15 @@ export const AccountsPage = () => {
                 />
             ) : null}
 
-            {!accountsQuery.isLoading && hasAccountsData && activeAccounts.length === 0 ? (
+            {!accountsQuery.isLoading && hasAccountsData && accounts.length === 0 ? (
                 <EmptyAccountsState onCreate={openCreate} />
             ) : null}
 
-            {!accountsQuery.isLoading && hasAccountsData && activeAccounts.length > 0 ? (
+            {!accountsQuery.isLoading && hasAccountsData && accounts.length > 0 ? (
                 <>
                     <AccountsSummary accounts={accounts} />
                     <AccountList
-                        accounts={activeAccounts}
+                        accounts={accounts}
                         onEdit={(a) => {
                             setActiveAccount(a)
                             setFormError(null)
@@ -138,13 +136,13 @@ export const AccountsPage = () => {
                 account={activeAccount}
                 initialValues={initialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
-                isArchivePending={deleteMutation.isPending}
+                isDeletePending={deleteMutation.isPending}
                 errorMessage={formError}
                 onOpenChange={(open) => {
                     if (!open) closeDialog()
                 }}
                 onSubmit={handleSubmit}
-                onArchive={activeAccount ? () => handleArchive(activeAccount) : undefined}
+                onDelete={activeAccount ? () => handleDelete(activeAccount) : undefined}
             />
         </section>
     )

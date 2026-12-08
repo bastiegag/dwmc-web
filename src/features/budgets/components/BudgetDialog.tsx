@@ -19,7 +19,7 @@ type Props = {
     existingBudgets?: Budget[]
     editingBudgetId?: string
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     isCategoriesLoading?: boolean
     isBudgetsFetching?: boolean
     isBudgetsError?: boolean
@@ -31,7 +31,7 @@ type Props = {
     errorMessage?: string | null
     onOpenChange: (open: boolean) => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 export const BudgetDialog = ({
@@ -46,7 +46,7 @@ export const BudgetDialog = ({
     existingBudgets,
     editingBudgetId,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
     isCategoriesLoading,
     isBudgetsFetching,
     isBudgetsError,
@@ -58,9 +58,9 @@ export const BudgetDialog = ({
     errorMessage,
     onOpenChange,
     onSubmit,
-    onArchive,
+    onDelete,
 }: Props) => {
-    const [isArchiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
+    const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const title = mode === 'create' ? 'New Budget' : (categoryName ?? 'Edit budget')
 
     const values = useMemo(
@@ -75,7 +75,7 @@ export const BudgetDialog = ({
     )
 
     const handleOpenChange = (nextOpen: boolean) => {
-        if (!nextOpen && (isPending || isArchivePending)) return
+        if (!nextOpen && (isPending || isDeletePending)) return
         onOpenChange(nextOpen)
     }
 
@@ -84,7 +84,7 @@ export const BudgetDialog = ({
             <FormDrawer
                 open={open}
                 onOpenChange={handleOpenChange}
-                preventClose={isPending || isArchivePending}
+                preventClose={isPending || isDeletePending}
                 title={title}
                 description={
                     mode === 'edit' && categoryName
@@ -104,7 +104,7 @@ export const BudgetDialog = ({
                     existingBudgets={existingBudgets}
                     editingBudgetId={editingBudgetId}
                     isPending={isPending}
-                    isArchivePending={isArchivePending}
+                    isDeletePending={isDeletePending}
                     isCategoriesLoading={isCategoriesLoading}
                     isBudgetsFetching={isBudgetsFetching}
                     isBudgetsError={isBudgetsError}
@@ -114,26 +114,21 @@ export const BudgetDialog = ({
                     onRetryBudgets={onRetryBudgets}
                     onRetryBudgetSections={onRetryBudgetSections}
                     errorMessage={errorMessage}
-                    onArchive={onArchive ? () => setArchiveConfirmOpen(true) : undefined}
+                    onDelete={onDelete ? () => setDeleteConfirmOpen(true) : undefined}
                     onSubmit={onSubmit}
                 />
             </FormDrawer>
-            {onArchive ? (
+            {onDelete ? (
                 <ConfirmDialog
-                    open={isArchiveConfirmOpen}
-                    onOpenChange={setArchiveConfirmOpen}
-                    title="Archive budget?"
-                    description={
-                        <>
-                            This will archive the budget for <strong>{categoryName}</strong> (
-                            {values.month}).
-                        </>
-                    }
-                    confirmLabel="Archive"
-                    pendingLabel="Archiving..."
-                    errorFallback="Unable to archive budget. Please try again."
+                    open={isDeleteConfirmOpen}
+                    onOpenChange={setDeleteConfirmOpen}
+                    title="Delete budget?"
+                    description="This budget will be permanently deleted. Your transactions will not be affected."
+                    confirmLabel="Delete budget"
+                    pendingLabel="Deleting..."
+                    errorFallback="Unable to delete budget. Please try again."
                     variant="destructive"
-                    onConfirm={onArchive}
+                    onConfirm={onDelete}
                 />
             ) : null}
         </>

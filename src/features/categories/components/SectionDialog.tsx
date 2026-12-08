@@ -8,31 +8,31 @@ type SectionDialogProps = {
     open: boolean
     mode: 'create' | 'edit'
     initialValues?: SectionFormValues
-    archiveEntity?: SectionWithCategories
+    deleteEntity?: SectionWithCategories
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     onOpenChange: (open: boolean) => void
     onSubmit: (values: SectionFormValues) => Promise<void> | void
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 export const SectionDialog = ({
     open,
     mode,
     initialValues,
-    archiveEntity,
+    deleteEntity,
     isPending,
-    isArchivePending = false,
+    isDeletePending = false,
     errorMessage,
     onOpenChange,
     onSubmit,
-    onArchive,
+    onDelete,
 }: SectionDialogProps) => {
-    const [isArchiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
+    const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const title = mode === 'create' ? 'Create section' : 'Edit section'
-    const canArchive = mode === 'edit' && archiveEntity && !archiveEntity.isArchived && onArchive
-    const preventClose = Boolean(isPending || isArchivePending)
+    const canDelete = mode === 'edit' && deleteEntity && !deleteEntity.isSystem && onDelete
+    const preventClose = Boolean(isPending || isDeletePending)
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && preventClose) return
@@ -54,30 +54,24 @@ export const SectionDialog = ({
                     initialValues={initialValues}
                     submitLabel={mode === 'create' ? 'Create section' : 'Save changes'}
                     isPending={isPending}
-                    isArchivePending={isArchivePending}
+                    isDeletePending={isDeletePending}
                     errorMessage={errorMessage}
                     onSubmit={onSubmit}
-                    onArchive={canArchive ? () => setArchiveConfirmOpen(true) : undefined}
+                    onDelete={canDelete ? () => setDeleteConfirmOpen(true) : undefined}
                 />
             </FormDrawer>
-            {open && canArchive ? (
+            {open && canDelete ? (
                 <ConfirmDialog
-                    key={archiveEntity.id}
-                    open={isArchiveConfirmOpen}
-                    onOpenChange={setArchiveConfirmOpen}
-                    title="Archive section?"
-                    description={
-                        <>
-                            This will archive <strong>{archiveEntity.name}</strong> and all
-                            categories in it. Existing transactions and budgets will remain
-                            associated with those categories.
-                        </>
-                    }
-                    confirmLabel="Archive"
-                    pendingLabel="Archiving..."
-                    errorFallback="Unable to archive section. Please try again."
+                    key={deleteEntity.id}
+                    open={isDeleteConfirmOpen}
+                    onOpenChange={setDeleteConfirmOpen}
+                    title="Delete section?"
+                    description="Categories in this section will be moved to Other. This action cannot be undone."
+                    confirmLabel="Delete section"
+                    pendingLabel="Deleting..."
+                    errorFallback="Unable to delete section. Please try again."
                     variant="destructive"
-                    onConfirm={onArchive}
+                    onConfirm={onDelete}
                 />
             ) : null}
         </>

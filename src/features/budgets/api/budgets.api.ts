@@ -11,8 +11,6 @@ const buildQuery = (params?: GetBudgetsParams) => {
     const qs = new URLSearchParams()
     if (params.month) qs.set('month', params.month)
     if (params.categoryId) qs.set('categoryId', params.categoryId)
-    if (typeof params.includeArchived === 'boolean')
-        qs.set('includeArchived', String(params.includeArchived))
     const s = qs.toString()
     return s ? `?${s}` : ''
 }

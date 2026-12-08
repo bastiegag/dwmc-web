@@ -20,13 +20,13 @@ const renderConfirmDialog = (
                 <ConfirmDialog
                     open={open}
                     onOpenChange={setOpen}
-                    title="Archive account?"
+                    title="Delete account?"
                     description={
                         <>
-                            This will archive <strong>Daily checking</strong>.
+                            This will delete <strong>Daily checking</strong>.
                         </>
                     }
-                    confirmLabel="Archive"
+                    confirmLabel="Delete"
                     pendingLabel="Archiving..."
                     errorFallback={errorFallback}
                     variant="destructive"
@@ -59,8 +59,8 @@ describe('ConfirmDialog', () => {
         const trigger = renderConfirmDialog()
         const dialog = await openDialog(user, trigger)
 
-        expect(dialog).toHaveAccessibleName('Archive account?')
-        expect(dialog).toHaveAccessibleDescription('This will archive Daily checking.')
+        expect(dialog).toHaveAccessibleName('Delete account?')
+        expect(dialog).toHaveAccessibleDescription('This will delete Daily checking.')
     })
 
     it('closes on cancel and restores focus to the opener', async () => {
@@ -80,7 +80,7 @@ describe('ConfirmDialog', () => {
         const trigger = renderConfirmDialog(onConfirm)
         const dialog = await openDialog(user, trigger)
 
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
 
         await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
         expect(onConfirm).toHaveBeenCalledTimes(1)
@@ -94,7 +94,7 @@ describe('ConfirmDialog', () => {
         const trigger = renderConfirmDialog(onConfirm)
         const dialog = await openDialog(user, trigger)
 
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
         expect(within(dialog).getByRole('button', { name: 'Archiving...' })).toBeDisabled()
 
         deferred.resolve()
@@ -104,15 +104,15 @@ describe('ConfirmDialog', () => {
 
     it('keeps the dialog open and announces confirmation failures', async () => {
         const user = userEvent.setup()
-        const onConfirm = vi.fn().mockRejectedValue(new Error('Archive unavailable'))
+        const onConfirm = vi.fn().mockRejectedValue(new Error('Delete unavailable'))
         const trigger = renderConfirmDialog(onConfirm)
         const dialog = await openDialog(user, trigger)
 
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
 
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive unavailable')
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Delete unavailable')
         expect(dialog).toBeInTheDocument()
-        expect(within(dialog).getByRole('button', { name: 'Archive' })).toBeEnabled()
+        expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeEnabled()
     })
 
     it('uses the supplied fallback for errors without a message', async () => {
@@ -121,14 +121,14 @@ describe('ConfirmDialog', () => {
         const trigger = renderConfirmDialog(
             onConfirm,
             false,
-            'Unable to archive this account. Please try again.',
+            'Unable to delete this account. Please try again.',
         )
         const dialog = await openDialog(user, trigger)
 
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
 
         expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-            'Unable to archive this account. Please try again.',
+            'Unable to delete this account. Please try again.',
         )
     })
 
@@ -138,7 +138,7 @@ describe('ConfirmDialog', () => {
         const onConfirm = vi.fn(() => deferred.promise)
         const trigger = renderConfirmDialog(onConfirm)
         const dialog = await openDialog(user, trigger)
-        const confirm = within(dialog).getByRole('button', { name: 'Archive' })
+        const confirm = within(dialog).getByRole('button', { name: 'Delete' })
         const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
 
         await user.click(confirm)
@@ -163,13 +163,13 @@ describe('ConfirmDialog', () => {
         const user = userEvent.setup()
         const onConfirm = vi
             .fn()
-            .mockRejectedValueOnce(new Error('Archive unavailable'))
+            .mockRejectedValueOnce(new Error('Delete unavailable'))
             .mockResolvedValue(undefined)
         const trigger = renderConfirmDialog(onConfirm)
         const dialog = await openDialog(user, trigger)
 
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive unavailable')
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Delete unavailable')
         await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
         await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
 

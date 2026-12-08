@@ -13,7 +13,7 @@ type Category = {
     name: string
     icon: string
     sectionId: string
-    isArchived: boolean
+    isSystem: boolean
     createdAt: string
     updatedAt: string
 }
@@ -22,7 +22,7 @@ type Section = {
     id: string
     name: string
     color: string
-    isArchived: boolean
+    isSystem: boolean
     categories: Category[]
     createdAt: string
     updatedAt: string
@@ -34,7 +34,6 @@ type Budget = {
     budgetSectionId: string
     month: string
     amount: number
-    isArchived: boolean
     createdAt: string
     updatedAt: string
 }
@@ -59,7 +58,6 @@ type Transaction = {
     fromAccountId: null
     toAccountId: null
     categoryId: string
-    isArchived: boolean
     createdAt: string
     updatedAt: string
 }
@@ -78,7 +76,6 @@ const createBudget = (
     budgetSectionId,
     month: budgetMonth,
     amount,
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 })
@@ -98,7 +95,6 @@ const createTransaction = (
     fromAccountId: null,
     toAccountId: null,
     categoryId,
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
     ...overrides,
@@ -111,7 +107,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         id: 'section-food',
         name: 'Food',
         color: 'success',
-        isArchived: false,
+        isSystem: false,
         categories: [],
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -234,7 +230,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
                 name: body.name,
                 icon: body.icon,
                 sectionId: body.sectionId,
-                isArchived: false,
+                isSystem: false,
                 createdAt: timestamp,
                 updatedAt: timestamp,
             }
@@ -253,7 +249,6 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
                 goal: null,
                 color: 'primary',
                 icon: 'wallet',
-                isArchived: false,
                 createdAt: timestamp,
                 updatedAt: timestamp,
             },
@@ -285,7 +280,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         const url = new URL(route.request().url())
         const month = url.searchParams.get('month')
         const data = budgets
-            .filter((budget) => !budget.isArchived && (!month || budget.month === month))
+            .filter((budget) => !month || budget.month === month)
             .map((budget) => buildBudgetResponse(budget, sections, budgetSections, transactions))
         return fulfill(route, data).then(() => undefined)
     })
@@ -300,7 +295,8 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
                 updatedAt: timestamp,
             })
         } else if (route.request().method() === 'DELETE') {
-            budget.isArchived = true
+            budgets.splice(budgets.indexOf(budget), 1)
+            return route.fulfill({ status: 204 })
         }
 
         return fulfill(
@@ -338,8 +334,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         const url = new URL(route.request().url())
         const month = url.searchParams.get('month')
         const data = transactions.filter(
-            (transaction) =>
-                !transaction.isArchived && (!month || monthOf(transaction.date) === month),
+            (transaction) => !month || monthOf(transaction.date) === month,
         )
         return route.fulfill({
             status: 200,
@@ -366,7 +361,8 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
                 updatedAt: timestamp,
             })
         } else if (route.request().method() === 'DELETE') {
-            transaction.isArchived = true
+            transactions.splice(transactions.indexOf(transaction), 1)
+            return route.fulfill({ status: 204 })
         }
 
         return fulfill(route, transaction).then(() => undefined)
@@ -386,7 +382,6 @@ const buildBudgetResponse = (
         .find((item) => item.id === budget.categoryId)
     const qualifyingTransactions = transactions.filter(
         (transaction) =>
-            !transaction.isArchived &&
             transaction.type === 'EXPENSE' &&
             transaction.categoryId === budget.categoryId &&
             monthOf(transaction.date) === budget.month,
@@ -481,7 +476,7 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
         name: 'Groceries',
         icon: 'shopping-cart',
         sectionId: sections[0].id,
-        isArchived: false,
+        isSystem: false,
         createdAt: timestamp,
         updatedAt: timestamp,
     }
@@ -553,7 +548,7 @@ const expectBudgetValues = async (
     )
 }
 
-test('keeps a selected-month Budget synchronized with expense create, month move, and archive', async ({
+test('keeps a selected-month Budget synchronized with expense create, month move, and deletion', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -616,24 +611,22 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await selectDate(page, secondTransactionDialog, '2026-06-20')
     await chooseOption(page, 'Account', 'Checking')
     await chooseOption(page, 'Category (optional)', 'Groceries')
-    await secondTransactionDialog.getByLabel('Merchant (optional)').fill('Archived groceries')
+    await secondTransactionDialog.getByLabel('Merchant (optional)').fill('Deleted groceries')
     await secondTransactionDialog.getByRole('button', { name: 'Save' }).click()
-    await expect(page.getByText('Archived groceries')).toBeVisible()
+    await expect(page.getByText('Deleted groceries')).toBeVisible()
 
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 10, 90)
 
     await page.goto('/transactions/list?month=2026-06')
-    const archivedTransaction = page
-        .getByText('Archived groceries')
-        .locator('xpath=ancestor::li[1]')
-    await archivedTransaction.getByRole('button', { name: /Archived groceries/ }).click()
+    const deletedTransaction = page.getByText('Deleted groceries').locator('xpath=ancestor::li[1]')
+    await deletedTransaction.getByRole('button', { name: /Deleted groceries/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
-        .getByRole('button', { name: 'Archive transaction' })
+        .getByRole('button', { name: 'Delete transaction' })
         .click()
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
-    await expect(page.getByText('Archived groceries')).not.toBeVisible()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete transaction' }).click()
+    await expect(page.getByText('Deleted groceries')).not.toBeVisible()
 
     await page.goto('/budgets?month=2026-06')
     await expectBudgetValues(page, 0, 100)
@@ -740,7 +733,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
         await expect(progress).toHaveAttribute('aria-valuetext', '0% used')
 
         await expect(categoryRow).toBeEnabled()
-        await expect(card.getByRole('button', { name: `Archive ${categoryName}` })).toHaveCount(0)
+        await expect(card.getByRole('button', { name: `Delete ${categoryName}` })).toHaveCount(0)
 
         if (width < 1024) {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
@@ -761,7 +754,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
     await expect(editDialog.getByText('Budget month')).toBeVisible()
-    await expect(editDialog.getByRole('button', { name: 'Archive budget' })).toBeVisible()
+    await expect(editDialog.getByRole('button', { name: 'Delete budget' })).toBeVisible()
 
     const editDialogBox = await editDialog.boundingBox()
     const editDialogScrolls = await editDialog.evaluate(

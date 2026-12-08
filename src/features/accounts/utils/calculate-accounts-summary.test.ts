@@ -20,20 +20,19 @@ describe('calculateAccountsSummary', () => {
         })
     })
 
-    it('excludes archived accounts from every total', () => {
+    it('includes every returned account in totals and weighted goal progress', () => {
         const activeAccount = createAccount({ currentBalance: 15.25, goal: 100 })
-        const archivedGoal = createAccount({
-            id: 'archived-goal',
+        const additionalGoal = createAccount({
+            id: 'second-goal',
             currentBalance: 500,
             goal: 1000,
-            isArchived: true,
         })
 
-        expect(calculateAccountsSummary([activeAccount, archivedGoal])).toEqual({
-            netBalance: 15.25,
-            positiveBalances: 15.25,
+        expect(calculateAccountsSummary([activeAccount, additionalGoal])).toEqual({
+            netBalance: 515.25,
+            positiveBalances: 515.25,
             negativeBalances: 0,
-            savingsGoalProgress: 15.25,
+            savingsGoalProgress: 46.84,
         })
     })
 

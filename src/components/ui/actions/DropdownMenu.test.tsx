@@ -12,14 +12,14 @@ import {
     DropdownMenuTrigger,
 } from './DropdownMenu'
 
-const renderBasicMenu = (onRename = vi.fn(), onArchive = vi.fn()) =>
+const renderBasicMenu = (onRename = vi.fn(), onDelete = vi.fn()) =>
     render(
         <DropdownMenu>
             <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={onRename}>Rename</DropdownMenuItem>
-                <DropdownMenuItem disabled onClick={onArchive}>
-                    Archive
+                <DropdownMenuItem disabled onClick={onDelete}>
+                    Delete
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>,
@@ -55,15 +55,15 @@ describe('DropdownMenu', () => {
 
     it('marks disabled actions and does not invoke them', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn()
-        renderBasicMenu(vi.fn(), onArchive)
+        const onDelete = vi.fn()
+        renderBasicMenu(vi.fn(), onDelete)
 
         await user.click(screen.getByRole('button', { name: 'Actions' }))
-        const archive = await screen.findByRole('menuitem', { name: 'Archive' })
+        const deleteItem = await screen.findByRole('menuitem', { name: 'Delete' })
 
-        expect(archive).toHaveAttribute('aria-disabled', 'true')
-        await user.click(archive)
-        expect(onArchive).not.toHaveBeenCalled()
+        expect(deleteItem).toHaveAttribute('aria-disabled', 'true')
+        await user.click(deleteItem)
+        expect(onDelete).not.toHaveBeenCalled()
     })
 
     it('toggles checkbox items and reports the new checked state', async () => {
@@ -82,7 +82,7 @@ describe('DropdownMenu', () => {
                                 setChecked(next)
                             }}
                         >
-                            Show archived
+                            Show deleted
                         </DropdownMenuCheckboxItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -91,7 +91,7 @@ describe('DropdownMenu', () => {
         render(<Controlled />)
 
         await user.click(screen.getByRole('button', { name: 'View' }))
-        const item = await screen.findByRole('menuitemcheckbox', { name: 'Show archived' })
+        const item = await screen.findByRole('menuitemcheckbox', { name: 'Show deleted' })
         expect(item).toHaveAttribute('aria-checked', 'false')
 
         await user.click(item)

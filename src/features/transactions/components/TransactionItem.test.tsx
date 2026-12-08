@@ -19,7 +19,10 @@ describe('TransactionItem', () => {
             screen.queryByRole('button', { name: /Actions for transaction/ }),
         ).not.toBeInTheDocument()
         expect(
-            screen.queryByRole('menuitem', { name: /Archive transaction/ }),
+            screen.queryByRole('menuitem', { name: /Delete transaction/ }),
+        ).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole('menuitem', { name: /Delete transaction/ }),
         ).not.toBeInTheDocument()
         await user.click(row)
         expect(onEdit).toHaveBeenCalledTimes(1)
@@ -38,7 +41,7 @@ describe('TransactionItem', () => {
         expect(onEdit).toHaveBeenCalledTimes(1)
     })
 
-    it('renders fallback descriptions and transfer account labels', () => {
+    it('renders a neutral fallback for both missing transfer account relations', () => {
         const transaction = createTransaction({
             type: 'TRANSFER',
             date: 'not-a-date',
@@ -53,9 +56,24 @@ describe('TransactionItem', () => {
 
         expect(screen.getByText('not-a-date')).toBeInTheDocument()
         expect(screen.getByText('Transfer')).toBeInTheDocument()
-        expect(screen.getByText('From → To')).toBeInTheDocument()
+        expect(screen.getByText('Deleted account → Deleted account')).toBeInTheDocument()
         expect(screen.getByRole('button', { name: /Transfer/ })).toBeInTheDocument()
     })
+
+    it.each(['INCOME', 'EXPENSE'] as const)(
+        'shows the deleted account fallback for %s transactions',
+        (type) => {
+            const transaction = createTransaction({
+                type,
+                accountId: null,
+                account: null,
+            })
+
+            render(<TransactionItem transaction={transaction} onEdit={vi.fn()} />)
+
+            expect(screen.getByText(/· Deleted account/)).toBeInTheDocument()
+        },
+    )
 
     it.each([
         ['INCOME', 'INCOME', 1250.5],

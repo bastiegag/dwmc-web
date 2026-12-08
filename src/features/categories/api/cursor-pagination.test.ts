@@ -19,15 +19,13 @@ describe('category API pagination', () => {
             .mockResolvedValueOnce({ data: [{ id: 'one' }], nextCursor: 'cursor-1' })
             .mockResolvedValueOnce({ data: [{ id: 'two' }], nextCursor: null })
 
-        await expect(
-            fetchAllCursorPages<{ id: string }>('/categories', { includeArchived: 'true' }),
-        ).resolves.toEqual([{ id: 'one' }, { id: 'two' }])
+        await expect(fetchAllCursorPages<{ id: string }>('/categories')).resolves.toEqual([
+            { id: 'one' },
+            { id: 'two' },
+        ])
 
-        expect(apiClientMock).toHaveBeenNthCalledWith(1, '/categories?includeArchived=true')
-        expect(apiClientMock).toHaveBeenNthCalledWith(
-            2,
-            '/categories?includeArchived=true&cursor=cursor-1',
-        )
+        expect(apiClientMock).toHaveBeenNthCalledWith(1, '/categories')
+        expect(apiClientMock).toHaveBeenNthCalledWith(2, '/categories?cursor=cursor-1')
     })
 
     it('stops after an empty final page', async () => {
@@ -37,26 +35,17 @@ describe('category API pagination', () => {
         expect(apiClientMock).toHaveBeenCalledTimes(1)
     })
 
-    it('requests active Sections with nested Categories by default', async () => {
+    it('requests Sections with nested Categories', async () => {
         apiClientMock.mockResolvedValueOnce({ data: [], nextCursor: null })
 
         await expect(getSections()).resolves.toEqual([])
         expect(apiClientMock).toHaveBeenCalledWith('/sections?includeCategories=true')
     })
 
-    it('requests archived Sections when explicitly enabled', async () => {
+    it('requests Categories without unsupported filters', async () => {
         apiClientMock.mockResolvedValueOnce({ data: [], nextCursor: null })
 
-        await expect(getSections({ includeArchived: true })).resolves.toEqual([])
-        expect(apiClientMock).toHaveBeenCalledWith(
-            '/sections?includeCategories=true&includeArchived=true',
-        )
-    })
-
-    it('requests archived Categories when explicitly enabled', async () => {
-        apiClientMock.mockResolvedValueOnce({ data: [], nextCursor: null })
-
-        await expect(getCategories({ includeArchived: true })).resolves.toEqual([])
-        expect(apiClientMock).toHaveBeenCalledWith('/categories?includeArchived=true')
+        await expect(getCategories()).resolves.toEqual([])
+        expect(apiClientMock).toHaveBeenCalledWith('/categories')
     })
 })

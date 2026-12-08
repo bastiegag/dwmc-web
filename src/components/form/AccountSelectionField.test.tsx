@@ -13,7 +13,6 @@ const accounts: Account[] = [
         goal: null,
         color: 'primary',
         icon: 'wallet',
-        isArchived: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
@@ -24,25 +23,23 @@ const accounts: Account[] = [
         goal: null,
         color: 'success',
         icon: 'piggy-bank',
-        isArchived: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
     {
-        id: 'archived',
+        id: 'deleted',
         name: 'Old account',
         currentBalance: 0,
         goal: null,
         color: 'secondary',
         icon: 'wallet',
-        isArchived: true,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
 ]
 
 describe('AccountSelectionField', () => {
-    it('searches and selects an account in a mobile drawer while locking archived choices', async () => {
+    it('searches and selects all returned accounts in a mobile drawer', async () => {
         const restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()
         const onValueChange = vi.fn()
@@ -61,7 +58,7 @@ describe('AccountSelectionField', () => {
 
         await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Select account' })
-        expect(screen.getByRole('radio', { name: 'Old account (archived)' })).toBeDisabled()
+        expect(screen.getByRole('radio', { name: 'Old account' })).not.toBeDisabled()
         expect(
             screen.getByRole('radio', { name: 'Savings' }).querySelector('.lucide-piggy-bank'),
         ).toBeInTheDocument()

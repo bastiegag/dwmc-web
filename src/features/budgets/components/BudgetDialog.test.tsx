@@ -68,9 +68,9 @@ describe('BudgetDialog', () => {
         )
     })
 
-    it('offers archive confirmation only in edit mode and reports archive errors in place', async () => {
+    it('offers delete confirmation only in edit mode and reports delete errors in place', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn().mockRejectedValue(new Error('Archive denied'))
+        const onDelete = vi.fn().mockRejectedValue(new Error('Delete denied'))
         const initialValues: BudgetFormInput = {
             categoryId: 'cat-1',
             budgetSectionId: 'budget-section-1',
@@ -88,14 +88,14 @@ describe('BudgetDialog', () => {
                 categoryName="Groceries"
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive budget' }))
-        const confirmation = screen.getByRole('alertdialog', { name: 'Archive budget?' })
-        await user.click(within(confirmation).getByRole('button', { name: 'Archive' }))
-        expect(await within(confirmation).findByRole('alert')).toHaveTextContent('Archive denied')
+        await user.click(screen.getByRole('button', { name: 'Delete budget' }))
+        const confirmation = screen.getByRole('alertdialog', { name: 'Delete budget?' })
+        await user.click(within(confirmation).getByRole('button', { name: 'Delete budget' }))
+        expect(await within(confirmation).findByRole('alert')).toHaveTextContent('Delete denied')
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
         expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
 
@@ -111,9 +111,7 @@ describe('BudgetDialog', () => {
             />,
         )
         await waitFor(() =>
-            expect(
-                screen.queryByRole('button', { name: 'Archive budget' }),
-            ).not.toBeInTheDocument(),
+            expect(screen.queryByRole('button', { name: 'Delete budget' })).not.toBeInTheDocument(),
         )
     })
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { http, HttpResponse } from 'msw'
 import { expect, fn, userEvent, within } from 'storybook/test'
+import { waitFor } from '@testing-library/react'
 import { AccountDialog } from './AccountDialog'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
 import type { Account } from '@/features/accounts/types/account.types'
@@ -23,9 +24,13 @@ const account: Account = {
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
-    isArchived: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
+}
+const zeroBalanceAccount: Account = {
+    ...account,
+    id: 'account-zero-balance',
+    currentBalance: 0,
 }
 
 const meta = {
@@ -42,7 +47,11 @@ const meta = {
     parameters: {
         msw: {
             handlers: [
-                http.get('*/api/v1/accounts/:id', () => HttpResponse.json({ data: account })),
+                http.get('*/api/v1/accounts/:id', ({ params }) =>
+                    HttpResponse.json({
+                        data: params.id === zeroBalanceAccount.id ? zeroBalanceAccount : account,
+                    }),
+                ),
             ],
         },
         docs: {
@@ -63,12 +72,12 @@ export const Create: Story = {
 }
 
 export const Edit: Story = {
-    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
+    args: { mode: 'edit', account, initialValues: editValues, onDelete: fn() },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
 export const MobileEdit: Story = {
-    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
+    args: { mode: 'edit', account, initialValues: editValues, onDelete: fn() },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
@@ -82,53 +91,58 @@ export const EditBalance: Story = {
     },
 }
 
-export const ArchiveConfirmation: Story = {
-    args: { mode: 'edit', account, initialValues: editValues, onArchive: fn() },
+export const DeleteConfirmation: Story = {
+    args: {
+        mode: 'edit',
+        account: zeroBalanceAccount,
+        initialValues: { ...editValues, currentBalance: 0 },
+        onDelete: fn(),
+    },
     play: async () => {
-        await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive account' }),
-        )
-        await within(document.body).findByRole('alertdialog', { name: 'Archive account?' })
+        const deleteButton = within(document.body).getByRole('button', { name: 'Delete account' })
+        await waitFor(() => expect(deleteButton).toBeEnabled())
+        await userEvent.click(deleteButton)
+        await within(document.body).findByRole('alertdialog', { name: 'Delete account?' })
     },
 }
 
-export const ArchiveError: Story = {
+export const DeleteError: Story = {
     args: {
         mode: 'edit',
-        account,
-        initialValues: editValues,
-        onArchive: async () => {
-            throw new Error('Archive unavailable.')
+        account: zeroBalanceAccount,
+        initialValues: { ...editValues, currentBalance: 0 },
+        onDelete: async () => {
+            throw new Error('Delete unavailable.')
         },
     },
     play: async () => {
-        await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive account' }),
-        )
+        const deleteButton = within(document.body).getByRole('button', { name: 'Delete account' })
+        await waitFor(() => expect(deleteButton).toBeEnabled())
+        await userEvent.click(deleteButton)
         const confirmation = within(document.body).getByRole('alertdialog', {
-            name: 'Archive account?',
+            name: 'Delete account?',
         })
-        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete account' }))
         await within(confirmation).findByRole('alert')
     },
 }
 
-export const PendingArchive: Story = {
+export const PendingDelete: Story = {
     args: {
         mode: 'edit',
-        account,
-        initialValues: editValues,
-        onArchive: () => new Promise<void>(() => {}),
+        account: zeroBalanceAccount,
+        initialValues: { ...editValues, currentBalance: 0 },
+        onDelete: () => new Promise<void>(() => {}),
     },
     play: async () => {
-        await userEvent.click(
-            within(document.body).getByRole('button', { name: 'Archive account' }),
-        )
+        const deleteButton = within(document.body).getByRole('button', { name: 'Delete account' })
+        await waitFor(() => expect(deleteButton).toBeEnabled())
+        await userEvent.click(deleteButton)
         const confirmation = within(document.body).getByRole('alertdialog', {
-            name: 'Archive account?',
+            name: 'Delete account?',
         })
-        await userEvent.click(within(confirmation).getByRole('button', { name: 'Archive' }))
-        await within(confirmation).findByRole('button', { name: 'Archiving...' })
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete account' }))
+        await within(confirmation).findByRole('button', { name: 'Deleting...' })
     },
 }
 

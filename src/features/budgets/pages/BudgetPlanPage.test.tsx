@@ -233,23 +233,22 @@ describe('BudgetPlanPage', () => {
         expect(screen.getByRole('dialog', { name: 'Add budget section' })).toBeInTheDocument()
     })
 
-    it('renames empty sections and shows deletion conflicts without deleting budgets', async () => {
+    it('renames a budget section without exposing deletion while budgets remain', async () => {
         const user = userEvent.setup()
         const section = createBudgetSection({
-            id: 'budget-section-archived',
-            name: 'Archived expenses',
+            id: 'budget-section-existing',
+            name: 'Existing expenses',
             month: '2026-06',
         })
-        const archivedBudget = createBudget({
-            id: 'archived-budget',
+        const existingBudget = createBudget({
+            id: 'existing-budget',
             budgetSectionId: section.id,
             budgetSection: { id: section.id, name: section.name, month: section.month },
-            isArchived: true,
         })
         let currentSection = section
         server.use(
             http.get('http://localhost:8787/budgets*', () =>
-                HttpResponse.json({ data: [archivedBudget] }),
+                HttpResponse.json({ data: [existingBudget] }),
             ),
             http.get('http://localhost:8787/budget-sections*', () =>
                 HttpResponse.json({ data: [currentSection], nextCursor: null }),
@@ -259,19 +258,13 @@ describe('BudgetPlanPage', () => {
                 currentSection = { ...currentSection, name: body.name }
                 return HttpResponse.json({ data: currentSection })
             }),
-            http.delete('http://localhost:8787/budget-sections/:id', () =>
-                HttpResponse.json(
-                    { error: { message: 'This section still contains archived budgets.' } },
-                    { status: 409 },
-                ),
-            ),
         )
 
         render(<BudgetRouteHarness />, { initialEntries: ['/budgets?month=2026-06'] })
-        const oldCard = await screen.findByRole('region', { name: 'Archived expenses' })
+        const oldCard = await screen.findByRole('region', { name: 'Existing expenses' })
         await user.click(
             within(oldCard).getByRole('button', {
-                name: 'Edit Archived expenses budget section',
+                name: 'Edit Existing expenses budget section',
             }),
         )
         const name = screen.getByRole('textbox', { name: 'Section name' })
@@ -285,17 +278,9 @@ describe('BudgetPlanPage', () => {
                 name: 'Edit Old expenses budget section',
             }),
         )
-        await user.click(screen.getByRole('button', { name: 'Delete section' }))
-        const confirmation = screen.getByRole('alertdialog', { name: 'Delete budget section?' })
-        await user.click(within(confirmation).getByRole('button', { name: 'Delete section' }))
-
-        expect(await within(confirmation).findByRole('alert')).toHaveTextContent(
-            'This section still contains archived budgets.',
-        )
-        await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
+        expect(screen.queryByRole('button', { name: 'Delete section' })).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Cancel' }))
         expect(screen.getByRole('region', { name: 'Old expenses' })).toBeInTheDocument()
-        expect(archivedBudget.isArchived).toBe(true)
     })
 
     it('keeps entered values after a failed create and closes after a successful retry', async () => {
@@ -381,27 +366,27 @@ describe('BudgetPlanPage', () => {
         ])
     })
 
-    it('keeps archive failures inside the edit drawer confirmation', async () => {
+    it('keeps delete failures inside the edit drawer confirmation', async () => {
         const user = userEvent.setup()
         server.use(
             http.get('http://localhost:8787/budgets*', () =>
                 HttpResponse.json({ data: [createBudget()] }),
             ),
             http.delete('http://localhost:8787/budgets/budget-1', () =>
-                HttpResponse.json({ error: { message: 'Archive denied' } }, { status: 500 }),
+                HttpResponse.json({ error: { message: 'Delete denied' } }, { status: 500 }),
             ),
         )
 
         render(<BudgetRouteHarness />)
 
         await user.click(await screen.findByRole('button', { name: /Groceries/ }))
-        await user.click(screen.getByRole('button', { name: 'Archive budget' }))
+        await user.click(screen.getByRole('button', { name: 'Delete budget' }))
         const dialog = screen.getByRole('alertdialog')
-        await user.click(screen.getByRole('button', { name: /^Archive$/ }))
+        await user.click(screen.getByRole('button', { name: 'Delete budget' }))
 
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive denied')
+        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Delete denied')
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(screen.queryByText('Archive failed')).not.toBeInTheDocument()
+        expect(screen.queryByText('Delete failed')).not.toBeInTheDocument()
     })
 
     it('allows categories from unrelated category sections and uses the selected budget section', async () => {

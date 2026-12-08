@@ -61,13 +61,11 @@ describe('BudgetForm', () => {
         })
     })
 
-    it('preserves a selected archived category when editing', () => {
-        const archivedCategory = createCategory({ isArchived: true })
-        const archivedSection = createSectionWithCategories([archivedCategory], {
-            isArchived: true,
-        })
+    it('shows the selected category when editing', () => {
+        const category = createCategory()
+        const section = createSectionWithCategories([category])
         const initialValues: BudgetFormInput = {
-            categoryId: archivedCategory.id,
+            categoryId: category.id,
             budgetSectionId: 'budget-section-1',
             month: '2026-06',
             amount: '25',
@@ -75,7 +73,7 @@ describe('BudgetForm', () => {
 
         render(
             <BudgetForm
-                sections={[archivedSection]}
+                sections={[section]}
                 budgetSections={budgetSections}
                 initialValues={initialValues}
                 existingBudgets={[createBudget({ id: 'editing-budget' })]}
@@ -85,14 +83,13 @@ describe('BudgetForm', () => {
             />,
         )
 
-        expect(screen.getByRole('combobox', { name: /category/i })).toHaveTextContent(
-            'Groceries (archived)',
-        )
+        expect(screen.getByRole('combobox', { name: /category/i })).toHaveTextContent('Groceries')
     })
 
-    it('disables archived category options for new budgets', () => {
-        const archivedCategory = createCategory({ isArchived: true })
-        const section = createSectionWithCategories([archivedCategory], { isArchived: true })
+    it('allows categories returned by the API to be selected for new budgets', async () => {
+        const user = userEvent.setup()
+        const category = createCategory()
+        const section = createSectionWithCategories([category])
 
         render(
             <BudgetForm
@@ -110,18 +107,13 @@ describe('BudgetForm', () => {
             />,
         )
 
-        expect(screen.getByRole('combobox', { name: /category/i })).toBeDisabled()
-        expect(
-            screen.queryByRole('option', { name: /groceries \(archived\)/i }),
-        ).not.toBeInTheDocument()
-        expect(
-            screen.getByText(
-                'No available categories for this month. Add a category in Categories.',
-            ),
-        ).toBeInTheDocument()
+        const categoryField = screen.getByRole('combobox', { name: /category/i })
+        expect(categoryField).toBeEnabled()
+        await user.click(categoryField)
+        expect(await screen.findByRole('option', { name: 'Groceries' })).toBeEnabled()
     })
 
-    it('excludes categories already budgeted in another section, including archived budgets', async () => {
+    it('excludes categories already budgeted in another section', async () => {
         const user = userEvent.setup()
         const groceries = createCategory({ id: 'cat-1', name: 'Groceries' })
         const transit = createCategory({ id: 'cat-transit', name: 'Transit' })
@@ -140,7 +132,6 @@ describe('BudgetForm', () => {
                     createBudget({
                         id: 'groceries-budget',
                         budgetSectionId: 'another-budget-section',
-                        isArchived: true,
                     }),
                 ]}
                 submitLabel="Create budget"

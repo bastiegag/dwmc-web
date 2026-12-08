@@ -126,10 +126,10 @@ describe('category dialogs accessibility', () => {
         expect(screen.getByRole('dialog', { name: 'Create category' })).toBeInTheDocument()
     })
 
-    it('keeps unsaved category values when archive confirmation is cancelled', async () => {
+    it('keeps unsaved category values when delete confirmation is cancelled', async () => {
         const user = userEvent.setup()
         const category = createCategory()
-        const onArchive = vi.fn().mockResolvedValue(undefined)
+        const onDelete = vi.fn().mockResolvedValue(undefined)
 
         render(
             <CategoryDialog
@@ -141,8 +141,8 @@ describe('category dialogs accessibility', () => {
                     icon: category.icon,
                     sectionId: category.sectionId,
                 }}
-                archiveEntity={category}
-                onArchive={onArchive}
+                deleteEntity={category}
+                onDelete={onDelete}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
             />,
@@ -151,19 +151,21 @@ describe('category dialogs accessibility', () => {
         const nameInput = screen.getByLabelText(/category name/i)
         await user.clear(nameInput)
         await user.type(nameInput, 'Renamed locally')
-        await user.click(screen.getByRole('button', { name: 'Archive category' }))
+        await user.click(screen.getByRole('button', { name: 'Delete category' }))
 
         const confirmation = await screen.findByRole('alertdialog')
-        expect(confirmation).toHaveTextContent('Existing transactions and budgets')
+        expect(confirmation).toHaveTextContent(
+            'Transactions using this category will be moved to Uncategorized.',
+        )
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
 
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
         expect(nameInput).toHaveValue('Renamed locally')
-        expect(onArchive).not.toHaveBeenCalled()
+        expect(onDelete).not.toHaveBeenCalled()
     })
 
-    it('does not expose archive for create mode or archived entities', () => {
-        const archivedCategory = createCategory({ isArchived: true })
+    it('does not expose delete for create mode or protected entities', () => {
+        const systemCategory = createCategory({ isSystem: true })
 
         const { rerender } = render(
             <CategoryDialog
@@ -172,27 +174,27 @@ describe('category dialogs accessibility', () => {
                 sections={sections}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={vi.fn()}
+                onDelete={vi.fn()}
             />,
         )
-        expect(screen.queryByRole('button', { name: 'Archive category' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Delete category' })).not.toBeInTheDocument()
 
         rerender(
             <CategoryDialog
                 open
                 mode="edit"
                 sections={sections}
-                archiveEntity={archivedCategory}
+                deleteEntity={systemCategory}
                 initialValues={{
-                    name: archivedCategory.name,
-                    icon: archivedCategory.icon,
-                    sectionId: archivedCategory.sectionId,
+                    name: systemCategory.name,
+                    icon: systemCategory.icon,
+                    sectionId: systemCategory.sectionId,
                 }}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={vi.fn()}
+                onDelete={vi.fn()}
             />,
         )
-        expect(screen.queryByRole('button', { name: 'Archive category' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Delete category' })).not.toBeInTheDocument()
     })
 })

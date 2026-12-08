@@ -5,7 +5,7 @@ export type Section = {
     id: string
     name: string
     color: SemanticColor
-    isArchived: boolean
+    isSystem: boolean
     createdAt: string
     updatedAt: string
 }

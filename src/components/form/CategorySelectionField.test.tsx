@@ -10,7 +10,7 @@ const sections: SectionWithCategories[] = [
         id: 'food',
         name: 'Food',
         color: 'warning',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -19,16 +19,16 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'food',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
             {
-                id: 'archived-dining',
-                name: 'Old dining',
+                id: 'uncategorized',
+                name: 'Uncategorized',
                 icon: 'utensils',
                 sectionId: 'food',
-                isArchived: true,
+                isSystem: true,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -38,7 +38,7 @@ const sections: SectionWithCategories[] = [
         id: 'travel',
         name: 'Travel',
         color: 'info',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -47,7 +47,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Transit',
                 icon: 'car',
                 sectionId: 'travel',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -99,7 +99,7 @@ describe('CategorySelectionField', () => {
 
         await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Select category' })
-        expect(screen.getByRole('radio', { name: 'Old dining (archived)' })).toBeDisabled()
+        expect(screen.getByRole('radio', { name: 'Uncategorized' })).not.toBeDisabled()
         expect(screen.getByRole('radio', { name: 'Groceries' })).toHaveClass('border-0', 'min-h-11')
         expect(
             screen.getByRole('radio', { name: 'Groceries' }).querySelector('.lucide-shopping-cart'),

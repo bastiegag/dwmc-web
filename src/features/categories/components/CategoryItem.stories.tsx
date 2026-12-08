@@ -9,7 +9,7 @@ const category: Category = {
     name: 'Groceries',
     icon: 'shopping-cart',
     sectionId: 'section-needs',
-    isArchived: false,
+    isSystem: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
 }
@@ -39,8 +39,8 @@ export const HomeIcon: Story = {
     args: { category: { ...category, icon: 'house' } },
 }
 
-export const Archived: Story = {
-    args: { category: { ...category, isArchived: true } },
+export const ProtectedCategory: Story = {
+    args: { category: { ...category, isSystem: true } },
 }
 
 export const Actions: Story = { args: { onEdit: fn() } }

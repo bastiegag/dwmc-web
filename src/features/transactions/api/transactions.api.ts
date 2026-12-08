@@ -19,8 +19,6 @@ const buildQuery = (params?: GetTransactionsParams) => {
     if (params.startDate) qs.set('startDate', params.startDate)
     if (params.endDate) qs.set('endDate', params.endDate)
     if (params.search) qs.set('search', params.search)
-    if (typeof params.includeArchived === 'boolean')
-        qs.set('includeArchived', String(params.includeArchived))
     if (typeof params.page === 'number') qs.set('page', String(params.page))
     if (typeof params.pageSize === 'number') qs.set('pageSize', String(params.pageSize))
     const s = qs.toString()

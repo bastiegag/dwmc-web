@@ -14,7 +14,7 @@ type TransactionDialogProps = {
     sections: SectionWithCategories[]
     initialValues?: TransactionFormValues | null
     isPending?: boolean
-    isArchivePending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     detailsLoading?: boolean
     detailsError?: string | null
@@ -22,7 +22,7 @@ type TransactionDialogProps = {
     optionsState?: ReactNode
     onOpenChange: (open: boolean) => void
     onSubmit: (values: TransactionFormValues) => Promise<void> | void
-    onArchive?: () => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 export const TransactionDialog = ({
@@ -32,7 +32,7 @@ export const TransactionDialog = ({
     sections,
     initialValues,
     isPending = false,
-    isArchivePending = false,
+    isDeletePending = false,
     errorMessage,
     detailsLoading = false,
     detailsError,
@@ -40,18 +40,18 @@ export const TransactionDialog = ({
     optionsState,
     onOpenChange,
     onSubmit,
-    onArchive,
+    onDelete,
 }: TransactionDialogProps) => {
     const title = mode === 'create' ? 'New Transaction' : 'Edit transaction'
-    const [isArchiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
+    const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const handleOpenChange = (nextOpen: boolean) => {
-        if (!nextOpen && (isPending || isArchivePending)) return
+        if (!nextOpen && (isPending || isDeletePending)) return
         onOpenChange(nextOpen)
     }
-    const handleArchive = async () => {
-        if (!onArchive) return
-        await onArchive()
-        handleOpenChange(false)
+    const handleDelete = async () => {
+        if (!onDelete) return
+        await onDelete()
+        onOpenChange(false)
     }
 
     return (
@@ -59,7 +59,7 @@ export const TransactionDialog = ({
             <FormDrawer
                 open={open}
                 onOpenChange={handleOpenChange}
-                preventClose={isPending || isArchivePending}
+                preventClose={isPending || isDeletePending}
                 title={title}
                 description="Enter the transaction details and submit the form."
                 closeLabel="Close transaction dialog"
@@ -84,12 +84,12 @@ export const TransactionDialog = ({
                         sections={sections}
                         initialValues={initialValues ?? undefined}
                         isPending={isPending}
-                        isArchivePending={isArchivePending}
+                        isDeletePending={isDeletePending}
                         errorMessage={errorMessage}
                         optionsState={optionsState}
-                        onArchive={
-                            mode === 'edit' && onArchive
-                                ? () => setArchiveConfirmOpen(true)
+                        onDelete={
+                            mode === 'edit' && onDelete
+                                ? () => setDeleteConfirmOpen(true)
                                 : undefined
                         }
                         onSubmit={onSubmit}
@@ -97,15 +97,15 @@ export const TransactionDialog = ({
                 )}
             </FormDrawer>
             <ConfirmDialog
-                open={isArchiveConfirmOpen}
-                onOpenChange={setArchiveConfirmOpen}
-                title="Archive transaction?"
-                description="This will archive this transaction."
-                confirmLabel="Archive"
-                pendingLabel="Archiving..."
-                errorFallback="Unable to archive transaction. Please try again."
+                open={isDeleteConfirmOpen}
+                onOpenChange={setDeleteConfirmOpen}
+                title="Delete transaction?"
+                description="This transaction will be permanently deleted and the affected account balances will be updated. This action cannot be undone."
+                confirmLabel="Delete transaction"
+                pendingLabel="Deleting..."
+                errorFallback="Unable to delete transaction. Please try again."
                 variant="destructive"
-                onConfirm={handleArchive}
+                onConfirm={handleDelete}
             />
         </>
     )

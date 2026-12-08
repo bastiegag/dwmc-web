@@ -24,17 +24,15 @@ describe('CategoryItem', () => {
         expect(onEdit).toHaveBeenCalledWith(category)
     })
 
-    it('marks archived categories while keeping the row edit action available', async () => {
-        const user = userEvent.setup()
-        const category = createCategory({ isArchived: true })
+    it('renders protected categories without an edit action', () => {
+        const category = createCategory({ isSystem: true })
         const onEdit = vi.fn()
 
         render(<CategoryItem category={category} sectionColor="success" onEdit={onEdit} />)
 
-        expect(screen.getByText('Archived')).toBeInTheDocument()
-        await user.click(
-            screen.getByRole('button', { name: `Edit category ${category.name} (archived)` }),
-        )
-        expect(onEdit).toHaveBeenCalledWith(category)
+        expect(screen.getByText(`${category.name} is a protected category.`)).toBeInTheDocument()
+        expect(
+            screen.queryByRole('button', { name: `Edit category ${category.name}` }),
+        ).not.toBeInTheDocument()
     })
 })

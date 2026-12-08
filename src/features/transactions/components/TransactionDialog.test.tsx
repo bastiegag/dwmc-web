@@ -63,9 +63,9 @@ describe('TransactionDialog', () => {
         expect(onOpenChange).toHaveBeenCalledWith(false)
     })
 
-    it('hides archive in create mode and requires confirmation in edit mode', async () => {
+    it('hides delete in create mode and requires confirmation in edit mode', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn().mockResolvedValue(undefined)
+        const onDelete = vi.fn().mockResolvedValue(undefined)
         const onOpenChange = vi.fn()
 
         const { rerender } = render(
@@ -76,12 +76,10 @@ describe('TransactionDialog', () => {
                 sections={[]}
                 onOpenChange={onOpenChange}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
-        expect(
-            screen.queryByRole('button', { name: 'Archive transaction' }),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Delete transaction' })).not.toBeInTheDocument()
 
         rerender(
             <TransactionDialog
@@ -92,37 +90,39 @@ describe('TransactionDialog', () => {
                 initialValues={initialValues}
                 onOpenChange={onOpenChange}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
 
-        const archiveButton = screen.getByRole('button', { name: 'Archive transaction' })
-        await user.click(archiveButton)
+        const deleteButton = screen.getByRole('button', { name: 'Delete transaction' })
+        await user.click(deleteButton)
         const confirmation = await screen.findByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        expect(onArchive).not.toHaveBeenCalled()
+        expect(onDelete).not.toHaveBeenCalled()
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
-        expect(onArchive).not.toHaveBeenCalled()
-        expect(archiveButton).toHaveFocus()
+        expect(onDelete).not.toHaveBeenCalled()
+        expect(deleteButton).toHaveFocus()
         expect(screen.getByLabelText('Merchant (optional)')).toHaveValue('Neighbourhood Market')
 
-        await user.click(archiveButton)
+        await user.click(deleteButton)
         const reopenedConfirmation = screen.getByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        await user.click(within(reopenedConfirmation).getByRole('button', { name: 'Archive' }))
-        expect(onArchive).toHaveBeenCalledTimes(1)
+        await user.click(
+            within(reopenedConfirmation).getByRole('button', { name: 'Delete transaction' }),
+        )
+        expect(onDelete).toHaveBeenCalledTimes(1)
         expect(onOpenChange).toHaveBeenCalledWith(false)
     })
 
-    it('announces archive errors and prevents duplicate pending requests', async () => {
+    it('announces delete errors and prevents duplicate pending requests', async () => {
         const user = userEvent.setup()
-        let resolveArchive: (() => void) | undefined
-        const onArchive = vi.fn(
+        let resolveDelete: (() => void) | undefined
+        const onDelete = vi.fn(
             () =>
                 new Promise<void>((resolve) => {
-                    resolveArchive = resolve
+                    resolveDelete = resolve
                 }),
         )
 
@@ -135,33 +135,35 @@ describe('TransactionDialog', () => {
                 initialValues={initialValues}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive transaction' }))
+        await user.click(screen.getByRole('button', { name: 'Delete transaction' }))
         const confirmation = await screen.findByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        const confirmButton = within(confirmation).getByRole('button', { name: 'Archive' })
+        const confirmButton = within(confirmation).getByRole('button', {
+            name: 'Delete transaction',
+        })
         await user.click(confirmButton)
         await waitFor(() =>
             expect(
-                within(confirmation).getByRole('button', { name: 'Archiving...' }),
+                within(confirmation).getByRole('button', { name: 'Deleting...' }),
             ).toBeDisabled(),
         )
         await user.click(confirmButton)
         await user.keyboard('{Escape}')
 
-        expect(onArchive).toHaveBeenCalledTimes(1)
+        expect(onDelete).toHaveBeenCalledTimes(1)
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        resolveArchive?.()
+        resolveDelete?.()
         await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     })
 
-    it('keeps archive failures visible for retry', async () => {
+    it('keeps delete failures visible for retry', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn().mockRejectedValue(new Error('Archive request failed'))
+        const onDelete = vi.fn().mockRejectedValue(new Error('Delete request failed'))
 
         render(
             <TransactionDialog
@@ -172,17 +174,17 @@ describe('TransactionDialog', () => {
                 initialValues={initialValues}
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
-                onArchive={onArchive}
+                onDelete={onDelete}
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive transaction' }))
+        await user.click(screen.getByRole('button', { name: 'Delete transaction' }))
         const confirmation = await screen.findByRole('alertdialog', {
-            name: 'Archive transaction?',
+            name: 'Delete transaction?',
         })
-        await user.click(within(confirmation).getByRole('button', { name: 'Archive' }))
+        await user.click(within(confirmation).getByRole('button', { name: 'Delete transaction' }))
         expect(await within(confirmation).findByRole('alert')).toHaveTextContent(
-            'Archive request failed',
+            'Delete request failed',
         )
         expect(screen.getByRole('alertdialog')).toBeInTheDocument()
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))

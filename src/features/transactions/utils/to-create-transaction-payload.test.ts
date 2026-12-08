@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { toCreateTransactionPayload } from '@/features/transactions/utils/to-create-transaction-payload'
+import {
+    toCreateTransactionPayload,
+    toUpdateTransactionPayload,
+} from '@/features/transactions/utils/to-create-transaction-payload'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 
 const values = (overrides: Partial<TransactionFormValues>): TransactionFormValues => ({
@@ -27,7 +30,42 @@ describe('toCreateTransactionPayload', () => {
             date: '2026-05-15',
         })
     })
+})
 
+describe('toUpdateTransactionPayload', () => {
+    it('omits missing historical account relations from updates', () => {
+        expect(toUpdateTransactionPayload(values({ accountId: null }))).toEqual({
+            type: 'EXPENSE',
+            amount: 12.5,
+            date: '2026-05-15',
+            merchant: null,
+            note: null,
+            categoryId: null,
+        })
+    })
+
+    it('omits missing transfer account relations from updates', () => {
+        expect(
+            toUpdateTransactionPayload(
+                values({
+                    type: 'TRANSFER',
+                    accountId: null,
+                    fromAccountId: null,
+                    toAccountId: 'account-2',
+                }),
+            ),
+        ).toEqual({
+            type: 'TRANSFER',
+            amount: 12.5,
+            date: '2026-05-15',
+            merchant: null,
+            note: null,
+            toAccountId: 'account-2',
+        })
+    })
+})
+
+describe('toCreateTransactionPayload transfers', () => {
     it('maps transfers without unrelated fields', () => {
         expect(
             toCreateTransactionPayload(

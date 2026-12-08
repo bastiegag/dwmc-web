@@ -31,9 +31,7 @@ describe('AccountForm', () => {
         expect(accountFormSchema.safeParse({ ...validAccount, color: '#3b82f6' }).success).toBe(
             false,
         )
-        expect(accountFormSchema.safeParse({ ...validAccount, icon: 'archive' }).success).toBe(
-            false,
-        )
+        expect(accountFormSchema.safeParse({ ...validAccount, icon: 'delete' }).success).toBe(false)
     })
 
     it.each([

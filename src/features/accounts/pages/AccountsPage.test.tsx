@@ -98,7 +98,7 @@ describe('AccountsPage', () => {
         expect(matches.length).toBeGreaterThanOrEqual(1)
     })
 
-    it('shows the signed summary before active account cards and excludes archived accounts', () => {
+    it('shows the signed summary before every returned account', () => {
         const checking = createAccount({
             name: 'Active checking',
             currentBalance: 100.1,
@@ -108,13 +108,12 @@ describe('AccountsPage', () => {
             name: 'Negative balance',
             currentBalance: -25,
         })
-        const archivedAccount = createAccount({
-            id: 'archived-account',
-            name: 'Archived account',
+        const additionalAccount = createAccount({
+            id: 'deleted-account',
+            name: 'Additional account',
             currentBalance: 500,
-            isArchived: true,
         })
-        accountsData = [checking, creditCard, archivedAccount]
+        accountsData = [checking, creditCard, additionalAccount]
 
         render(<AccountsPage />)
 
@@ -123,10 +122,10 @@ describe('AccountsPage', () => {
             name: '1 of 4: Total net balance',
         })
         expect(netBalanceSlide.textContent?.replace(/\s/g, ' ')).toContain(
-            formatCurrency(75.1).replace(/\s/g, ' '),
+            formatCurrency(575.1).replace(/\s/g, ' '),
         )
         expect(screen.getByRole('heading', { name: 'Active checking' })).toBeInTheDocument()
-        expect(screen.queryByRole('heading', { name: 'Archived account' })).toBeNull()
+        expect(screen.getByRole('heading', { name: 'Additional account' })).toBeInTheDocument()
         expect(
             summary.compareDocumentPosition(
                 screen.getByRole('heading', { name: 'Active checking' }),

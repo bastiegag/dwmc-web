@@ -69,21 +69,21 @@ const sections = groupBudgetsBySection(budgets)
 const withEmptySections = groupBudgetsBySection(budgets, [
     createBudgetSection({ id: 'section-empty', name: 'Household' }),
 ])
-const archivedBudget = createBudget({
-    budgetSectionId: 'section-archived',
+const otherBudget = createBudget({
+    budgetSectionId: 'section-other',
     budgetSection: {
-        id: 'section-archived',
-        name: 'Historical categories',
+        id: 'section-other',
+        name: 'Other expenses',
         month: '2026-06',
     },
     category: {
         ...createBudget().category,
-        section: { id: 'section-archived', name: 'Archived section', color: 'warning' },
+        section: { id: 'section-other', name: 'Other', color: 'warning' },
     },
 })
-const archivedSection = createBudgetSection({
-    id: 'section-archived',
-    name: 'Historical categories',
+const otherSection = createBudgetSection({
+    id: 'section-other',
+    name: 'Other expenses',
 })
 
 const meta = {
@@ -120,9 +120,9 @@ export const EmptySections: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
-export const HistoricalCategorySection: Story = {
+export const OtherCategorySection: Story = {
     args: {
-        sections: groupBudgetsBySection([archivedBudget], [archivedSection]),
+        sections: groupBudgetsBySection([otherBudget], [otherSection]),
         view: 'plan',
         onEdit: fn(),
         onAddCategory: fn(),

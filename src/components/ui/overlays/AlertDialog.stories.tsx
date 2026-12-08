@@ -121,7 +121,7 @@ export const ControlledWithoutTrigger: Story = {
                 <AlertDialog open={open} onOpenChange={setOpen}>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm archive?</AlertDialogTitle>
+                            <AlertDialogTitle>Confirm delete?</AlertDialogTitle>
                             <AlertDialogDescription>
                                 This dialog is controlled by its parent and has no primitive
                                 trigger.
@@ -132,7 +132,7 @@ export const ControlledWithoutTrigger: Story = {
                                 Cancel
                             </AlertDialogCancel>
                             <AlertDialogAction render={<Button color="destructive" />}>
-                                Archive
+                                Delete
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

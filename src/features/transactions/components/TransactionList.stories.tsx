@@ -14,7 +14,6 @@ const baseTransaction: Transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: 'category-groceries',
-    isArchived: false,
     createdAt: '2026-10-02T12:00:00.000Z',
     updatedAt: '2026-10-02T12:00:00.000Z',
     account: { id: 'account-chequing', name: 'Chequing', color: 'destructive', icon: 'wallet' },

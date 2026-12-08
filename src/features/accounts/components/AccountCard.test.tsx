@@ -21,7 +21,7 @@ describe('AccountCard', () => {
         expect(badge).toHaveClass(getSemanticColorClassName(account.color) ?? '')
         expect(badge).not.toHaveClass('rounded-full')
         expect(screen.getByText(/1\s*250,75/)).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /Archive/ })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
         expect(screen.queryByText(/^Edit$/)).not.toBeInTheDocument()
 
         await user.click(trigger)

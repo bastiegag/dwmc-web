@@ -52,7 +52,7 @@ export const DisabledItem: Story = {
             <DropdownMenuTrigger render={<Button>Actions</Button>}></DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={fn()}>Rename</DropdownMenuItem>
-                <DropdownMenuItem disabled>Archive (unavailable)</DropdownMenuItem>
+                <DropdownMenuItem disabled>Delete (unavailable)</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     ),
@@ -60,7 +60,7 @@ export const DisabledItem: Story = {
 
 export const CheckboxItem: Story = {
     render: function CheckboxItemRender() {
-        const [showArchived, setShowArchived] = useState(false)
+        const [showOptionalItems, setShowOptionalItems] = useState(false)
         const [showHidden, setShowHidden] = useState(true)
         return (
             <DropdownMenu>
@@ -69,10 +69,10 @@ export const CheckboxItem: Story = {
                 ></DropdownMenuTrigger>
                 <DropdownMenuContent>
                     <DropdownMenuCheckboxItem
-                        checked={showArchived}
-                        onCheckedChange={setShowArchived}
+                        checked={showOptionalItems}
+                        onCheckedChange={setShowOptionalItems}
                     >
-                        Show archived
+                        Show optional items
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem checked={showHidden} onCheckedChange={setShowHidden}>
                         Show hidden

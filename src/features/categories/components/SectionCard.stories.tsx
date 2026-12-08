@@ -10,7 +10,7 @@ const categories: Category[] = [
         name: 'Groceries',
         icon: 'shopping-cart',
         sectionId: 'section-needs',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
@@ -19,7 +19,7 @@ const categories: Category[] = [
         name: 'Dining out',
         icon: 'utensils',
         sectionId: 'section-needs',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
@@ -29,7 +29,7 @@ const section: SectionWithCategories = {
     id: 'section-needs',
     name: 'Needs',
     color: 'secondary',
-    isArchived: false,
+    isSystem: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     categories,
@@ -82,12 +82,12 @@ export const LongName: Story = {
     },
 }
 
-export const Archived: Story = {
+export const ProtectedDefaults: Story = {
     args: {
         section: {
             ...section,
-            isArchived: true,
-            categories: categories.map((category) => ({ ...category, isArchived: true })),
+            isSystem: true,
+            categories: categories.map((category) => ({ ...category, isSystem: true })),
         },
     },
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { PageHeader, SectionNavigation } from '@/components/layout'
@@ -13,7 +13,10 @@ import {
     useTransactionOptions,
 } from '@/features/transactions/hooks'
 import { useTransactionUrlState } from '@/features/transactions/hooks/use-transaction-url-state'
-import { toCreateTransactionPayload } from '@/features/transactions/utils/to-create-transaction-payload'
+import {
+    toCreateTransactionPayload,
+    toUpdateTransactionPayload,
+} from '@/features/transactions/utils/to-create-transaction-payload'
 import {
     getTransactionNavigationSearch,
     getTransactionUrlStateKey,
@@ -51,9 +54,7 @@ export const TransactionsLayout = () => {
     const [activeTransaction, setActiveTransaction] = useState<Transaction | null>(null)
     const [formError, setFormError] = useState<string | null>(null)
 
-    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions(
-        Boolean(activeTransaction),
-    )
+    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions()
     const createMutation = useCreateTransaction()
     const updateMutation = useUpdateTransaction()
     const deleteMutation = useDeleteTransaction()
@@ -72,8 +73,36 @@ export const TransactionsLayout = () => {
 
     usePrimaryAction({ label: 'Add transaction', onClick: openCreate })
 
-    const accounts = accountsQuery.data ?? []
-    const sections = sectionsQuery.data ?? []
+    const accounts = useMemo(() => accountsQuery.data ?? [], [accountsQuery.data])
+    const sections = useMemo(() => sectionsQuery.data ?? [], [sectionsQuery.data])
+    useEffect(() => {
+        const accountIdIsMissing =
+            accountsQuery.isSuccess &&
+            filters.accountId !== undefined &&
+            !accounts.some(({ id }) => id === filters.accountId)
+        const categoryIds = new Set(
+            sections.flatMap((section) => section.categories.map(({ id }) => id)),
+        )
+        const categoryIdIsMissing =
+            sectionsQuery.isSuccess &&
+            filters.categoryId !== undefined &&
+            !categoryIds.has(filters.categoryId)
+
+        if (accountIdIsMissing || categoryIdIsMissing) {
+            updateFilters({
+                ...filters,
+                ...(accountIdIsMissing ? { accountId: undefined } : {}),
+                ...(categoryIdIsMissing ? { categoryId: undefined } : {}),
+            })
+        }
+    }, [
+        accounts,
+        accountsQuery.isSuccess,
+        filters,
+        sections,
+        sectionsQuery.isSuccess,
+        updateFilters,
+    ])
     const transactionOptionsState = (
         <TransactionOptionsState
             accounts={{
@@ -125,7 +154,10 @@ export const TransactionsLayout = () => {
     const handleSubmit = async (values: TransactionFormValues) => {
         try {
             if (activeTransaction) {
-                await updateMutation.mutateAsync({ id: activeTransaction.id, input: values })
+                await updateMutation.mutateAsync({
+                    id: activeTransaction.id,
+                    input: toUpdateTransactionPayload(values),
+                })
             } else {
                 await createMutation.mutateAsync(toCreateTransactionPayload(values))
                 rememberTransactionDate(user?.id, values.date.slice(0, 7), values.date)
@@ -136,7 +168,7 @@ export const TransactionsLayout = () => {
         }
     }
 
-    const handleArchive = () => {
+    const handleDelete = () => {
         if (!activeTransaction) return
         return deleteMutation.mutateAsync(activeTransaction.id)
     }
@@ -233,11 +265,11 @@ export const TransactionsLayout = () => {
                 optionsState={transactionOptionsState}
                 initialValues={dialogInitialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
-                isArchivePending={deleteMutation.isPending}
+                isDeletePending={deleteMutation.isPending}
                 errorMessage={formError}
                 onOpenChange={openDialogChange}
                 onSubmit={handleSubmit}
-                onArchive={activeTransaction ? handleArchive : undefined}
+                onDelete={activeTransaction ? handleDelete : undefined}
             />
         </section>
     )

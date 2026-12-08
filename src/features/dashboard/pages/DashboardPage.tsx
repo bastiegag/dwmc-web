@@ -19,6 +19,7 @@ import {
     useTransaction,
     useTransactionOptions,
     useUpdateTransaction,
+    toUpdateTransactionPayload,
     type TransactionFormValues,
     createTransactionFormValues,
     getRememberedTransactionDate,
@@ -36,9 +37,7 @@ export const DashboardPage = () => {
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
-    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions(
-        Boolean(activeTransactionId),
-    )
+    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions()
     const createTransaction = useCreateTransaction()
     const updateTransaction = useUpdateTransaction()
     const deleteTransaction = useDeleteTransaction()
@@ -108,7 +107,7 @@ export const DashboardPage = () => {
                 }
                 await updateTransaction.mutateAsync({
                     id: transactionQuery.data.id,
-                    input: values,
+                    input: toUpdateTransactionPayload(values),
                 })
             } else if (dialogMode === 'create') {
                 await createTransaction.mutateAsync(toCreateTransactionPayload(values))
@@ -120,7 +119,7 @@ export const DashboardPage = () => {
         }
     }
 
-    const handleArchive = async () => {
+    const handleDelete = async () => {
         if (!transactionQuery.data) {
             throw new Error('Unable to load transaction details. Please retry.')
         }
@@ -222,7 +221,7 @@ export const DashboardPage = () => {
                 optionsState={transactionOptionsState}
                 initialValues={dialogInitialValues}
                 isPending={createTransaction.isPending || updateTransaction.isPending}
-                isArchivePending={deleteTransaction.isPending}
+                isDeletePending={deleteTransaction.isPending}
                 errorMessage={formError}
                 detailsLoading={dialogMode === 'edit' && transactionQuery.isLoading}
                 detailsError={
@@ -235,7 +234,7 @@ export const DashboardPage = () => {
                     if (!open) closeDialog()
                 }}
                 onSubmit={handleSubmit}
-                onArchive={dialogMode === 'edit' ? handleArchive : undefined}
+                onDelete={dialogMode === 'edit' ? handleDelete : undefined}
             />
         </>
     )

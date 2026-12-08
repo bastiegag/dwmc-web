@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 const API_URL = 'http://localhost:8787'
 
 describe('MSW API contracts', () => {
-    it('filters accounts and preserves the data envelope', async () => {
-        const response = await fetch(`${API_URL}/accounts?includeArchived=true`)
-        const body = (await response.json()) as { data: Array<{ id: string; isArchived: boolean }> }
+    it('lists accounts and preserves the data envelope', async () => {
+        const response = await fetch(`${API_URL}/accounts`)
+        const body = (await response.json()) as { data: Array<{ id: string; name: string }> }
 
         expect(response.ok).toBe(true)
         expect(body).toEqual({
@@ -17,18 +17,16 @@ describe('MSW API contracts', () => {
                     goal: null,
                     color: 'primary',
                     icon: 'wallet',
-                    isArchived: false,
                     createdAt: '2026-01-01T00:00:00.000Z',
                     updatedAt: '2026-01-01T00:00:00.000Z',
                 },
                 {
-                    id: 'account-archived',
-                    name: 'Archived account',
+                    id: 'account-secondary',
+                    name: 'Secondary account',
                     currentBalance: 500,
                     goal: null,
                     color: 'secondary',
                     icon: 'wallet',
-                    isArchived: true,
                     createdAt: '2026-01-01T00:00:00.000Z',
                     updatedAt: '2026-01-01T00:00:00.000Z',
                 },

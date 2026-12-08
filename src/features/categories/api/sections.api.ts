@@ -7,10 +7,9 @@ import type {
 } from '@/features/categories/types'
 import { fetchAllCursorPages } from './cursor-pagination'
 
-export const getSections = async (options: { includeArchived?: boolean } = {}) => {
+export const getSections = async () => {
     return fetchAllCursorPages<SectionWithCategories>('/sections', {
         includeCategories: 'true',
-        ...(options.includeArchived ? { includeArchived: 'true' } : {}),
     })
 }
 

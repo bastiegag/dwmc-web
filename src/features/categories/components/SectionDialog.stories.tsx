@@ -38,8 +38,8 @@ export const Edit: Story = {
     args: {
         mode: 'edit',
         initialValues: { name: 'Needs', color: 'secondary' },
-        archiveEntity: section,
-        onArchive: fn(),
+        deleteEntity: section,
+        onDelete: fn(),
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
@@ -74,11 +74,11 @@ export const Pending: Story = {
     },
 }
 
-export const Archiving: Story = {
+export const Deleting: Story = {
     args: {
         ...Edit.args,
-        isArchivePending: true,
-        onArchive: fn(),
+        isDeletePending: true,
+        onDelete: fn(),
     },
 }
 

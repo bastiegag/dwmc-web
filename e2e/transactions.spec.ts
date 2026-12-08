@@ -14,7 +14,6 @@ type Transaction = {
     fromAccountId: string | null
     toAccountId: string | null
     categoryId: string | null
-    isArchived: boolean
     createdAt: string
     updatedAt: string
     account?: {
@@ -32,7 +31,6 @@ type Account = {
     goal: number | null
     color: string
     icon: string
-    isArchived: boolean
     createdAt: string
     updatedAt: string
 }
@@ -46,7 +44,6 @@ const createAccount = (id: string, name: string, currentBalance: number): Accoun
     goal: null,
     color: 'primary',
     icon: 'wallet',
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 })
@@ -62,7 +59,6 @@ const createTransaction = (id: string, overrides: Partial<Transaction> = {}): Tr
     fromAccountId: null,
     toAccountId: null,
     categoryId: null,
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
     ...overrides,
@@ -75,9 +71,9 @@ const setupTransactionApi = async (
     initialTransactions: Transaction[] = [],
     options: {
         failCreate?: boolean
-        failArchive?: boolean
-        archivePending?: Promise<void>
-        onArchiveRequest?: () => void
+        failDelete?: boolean
+        deletePending?: Promise<void>
+        onDeleteRequest?: () => void
         checkingAccountName?: string
     } = {},
 ) => {
@@ -91,7 +87,6 @@ const setupTransactionApi = async (
     const getBalance = (account: Account) => {
         let balance = account.currentBalance
         for (const transaction of transactions) {
-            if (transaction.isArchived) continue
             if (transaction.type === 'INCOME' && transaction.accountId === account.id)
                 balance += transaction.amount
             if (transaction.type === 'EXPENSE' && transaction.accountId === account.id)
@@ -137,7 +132,7 @@ const setupTransactionApi = async (
         const month = url.searchParams.get('month') ?? '2026-01'
         const [year, monthNumber] = month.split('-').map(Number)
         const monthTransactions = transactions.filter(
-            (transaction) => !transaction.isArchived && monthOf(transaction.date) === month,
+            (transaction) => monthOf(transaction.date) === month,
         )
         const total = (type: Transaction['type']) =>
             monthTransactions
@@ -201,7 +196,7 @@ const setupTransactionApi = async (
             }
             const body = (await route.request().postDataJSON()) as Omit<
                 Transaction,
-                'id' | 'isArchived' | 'createdAt' | 'updatedAt'
+                'id' | 'createdAt' | 'updatedAt'
             >
             const transaction = createTransaction(`transaction-${nextId++}`, body)
             transactions.push(transaction)
@@ -224,7 +219,6 @@ const setupTransactionApi = async (
         const pageSize = Number(url.searchParams.get('pageSize') ?? 25)
         const filteredTransactions = transactions.filter(
             (transaction) =>
-                !transaction.isArchived &&
                 (!month || monthOf(transaction.date) === month) &&
                 (!startDate || transaction.date >= startDate) &&
                 (!endDate || transaction.date <= endDate) &&
@@ -268,7 +262,8 @@ const setupTransactionApi = async (
 
     await page.route(/\/api\/v1\/transactions\/[^/]+$/, async (route) => {
         const id = route.request().url().split('/').pop() as string
-        const transaction = transactions.find((item) => item.id === id)
+        const transactionIndex = transactions.findIndex((item) => item.id === id)
+        const transaction = transactions[transactionIndex]
         if (!transaction) return route.fulfill({ status: 404 })
 
         if (route.request().method() === 'PATCH') {
@@ -276,21 +271,22 @@ const setupTransactionApi = async (
                 updatedAt: timestamp,
             })
         } else if (route.request().method() === 'DELETE') {
-            options.onArchiveRequest?.()
-            if (options.failArchive) {
+            options.onDeleteRequest?.()
+            if (options.failDelete) {
                 return route.fulfill({
                     status: 500,
                     contentType: 'application/json',
                     body: JSON.stringify({
                         error: {
                             code: 'INTERNAL_ERROR',
-                            message: 'Unable to archive transaction',
+                            message: 'Unable to delete transaction',
                         },
                     }),
                 })
             }
-            if (options.archivePending) await options.archivePending
-            transaction.isArchived = true
+            if (options.deletePending) await options.deletePending
+            transactions.splice(transactionIndex, 1)
+            return route.fulfill({ status: 204 })
         }
 
         return route.fulfill({
@@ -426,7 +422,7 @@ test('month navigation supports browser back and forward', async ({ page }) => {
     await expect(page).toHaveURL('/transactions?month=2026-12&search=coffee&type=EXPENSE')
 })
 
-test('creates and archives an expense while keeping the account balance synchronized', async ({
+test('creates and deletes an expense while keeping the account balance synchronized', async ({
     page,
 }) => {
     await page.clock.install({ time: new Date(2026, 0, 15, 12) })
@@ -455,9 +451,9 @@ test('creates and archives an expense while keeping the account balance synchron
     await page.getByRole('button', { name: /Coffee shop/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
-        .getByRole('button', { name: 'Archive transaction' })
+        .getByRole('button', { name: 'Delete transaction' })
         .click()
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete transaction' }).click()
     await expect(page.getByText('Coffee shop')).not.toBeVisible()
 
     await page.goto('/dashboard?month=2026-01')
@@ -510,40 +506,40 @@ test('shows an understandable API error without closing the transaction form', a
     )
 })
 
-test('keeps the archive confirmation open and reports archive failures', async ({ page }) => {
+test('keeps the delete confirmation open and reports delete failures', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
-    await setupTransactionApi(page, [createTransaction('transaction-1')], { failArchive: true })
+    await setupTransactionApi(page, [createTransaction('transaction-1')], { failDelete: true })
     await login(page)
 
     await page.goto('/transactions/list?month=2026-01')
     await page.getByRole('button', { name: /Test transaction/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
-        .getByRole('button', { name: 'Archive transaction' })
+        .getByRole('button', { name: 'Delete transaction' })
         .click()
 
     const confirmation = page.getByRole('alertdialog')
-    const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
+    const confirmButton = confirmation.getByRole('button', { name: 'Delete transaction' })
     await confirmButton.click()
 
     await expect(confirmation).toBeVisible()
-    await expect(page.getByRole('alert')).toContainText('Unable to archive transaction')
+    await expect(page.getByRole('alert')).toContainText('Unable to delete transaction')
     await expect(confirmButton).toBeEnabled()
 })
 
-test('keeps archive confirmation pending and prevents duplicate confirmation', async ({ page }) => {
+test('keeps delete confirmation pending and prevents duplicate confirmation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
-    let archiveRequestCount = 0
-    let releaseArchive!: () => void
-    const archivePending = new Promise<void>((resolve) => {
-        releaseArchive = resolve
+    let deleteRequestCount = 0
+    let releaseDelete!: () => void
+    const deletePending = new Promise<void>((resolve) => {
+        releaseDelete = resolve
     })
     await setupTransactionApi(page, [createTransaction('transaction-1')], {
-        archivePending,
-        onArchiveRequest: () => {
-            archiveRequestCount += 1
+        deletePending,
+        onDeleteRequest: () => {
+            deleteRequestCount += 1
         },
     })
     await login(page)
@@ -552,13 +548,13 @@ test('keeps archive confirmation pending and prevents duplicate confirmation', a
     await page.getByRole('button', { name: /Test transaction/ }).click()
     await page
         .getByRole('dialog', { name: 'Edit transaction' })
-        .getByRole('button', { name: 'Archive transaction' })
+        .getByRole('button', { name: 'Delete transaction' })
         .click()
     const confirmation = page.getByRole('alertdialog')
-    const confirmButton = confirmation.getByRole('button', { name: 'Archive' })
+    const confirmButton = confirmation.getByRole('button', { name: 'Delete transaction' })
     await confirmButton.click()
 
-    const pendingButton = confirmation.getByRole('button', { name: 'Archiving...' })
+    const pendingButton = confirmation.getByRole('button', { name: 'Deleting...' })
     await expect(pendingButton).toBeDisabled()
     await expect(confirmation.getByRole('button', { name: 'Cancel' })).toBeDisabled()
     await page.keyboard.press('Escape')
@@ -567,11 +563,11 @@ test('keeps archive confirmation pending and prevents duplicate confirmation', a
     await expect(confirmation).toBeVisible()
     await expect(confirmation).toHaveCSS('opacity', '1')
     await expect(pendingButton.click({ timeout: 1000 })).rejects.toThrow()
-    await expect.poll(() => archiveRequestCount).toBe(1)
+    await expect.poll(() => deleteRequestCount).toBe(1)
 
-    releaseArchive()
+    releaseDelete()
     await expect(confirmation).not.toBeVisible()
-    expect(archiveRequestCount).toBe(1)
+    expect(deleteRequestCount).toBe(1)
 })
 
 test('creates a transfer and synchronizes both account balances', async ({ page }) => {

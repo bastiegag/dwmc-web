@@ -11,7 +11,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-needs',
         name: 'Needs',
         color: 'secondary',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -20,7 +20,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -30,7 +30,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-wants',
         name: 'Wants',
         color: 'warning',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -39,7 +39,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Dining out',
                 icon: 'utensils',
                 sectionId: 'section-wants',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -64,16 +64,16 @@ type Story = StoryObj<typeof meta>
 
 export const MultipleSections: Story = { args: {} }
 
-export const MixedArchivedStates: Story = {
+export const ProtectedDefaults: Story = {
     args: {
         sections: [
             sections[0],
             {
                 ...sections[1],
-                isArchived: true,
+                isSystem: true,
                 categories: sections[1].categories.map((category) => ({
                     ...category,
-                    isArchived: true,
+                    isSystem: true,
                 })),
             },
         ],

@@ -6,10 +6,10 @@ import { BudgetRemainingSummary } from '@/features/budgets/components/BudgetRema
 import { useBudgetsLayoutContext } from '@/features/budgets/layouts/budgets-layout-context'
 
 export const BudgetRemainingPage = () => {
-    const { activeBudgets, groupedSections, hasNoBudgets, hasPlanData, month, remainingSections } =
+    const { budgets, groupedSections, hasNoBudgets, hasPlanData, month, remainingSections } =
         useBudgetsLayoutContext()
     const [detailsBudgetId, setDetailsBudgetId] = useState<string | null>(null)
-    const detailsBudget = activeBudgets.find((budget) => budget.id === detailsBudgetId) ?? null
+    const detailsBudget = budgets.find((budget) => budget.id === detailsBudgetId) ?? null
 
     return (
         <section className="space-y-4" aria-label="Budget remaining page">

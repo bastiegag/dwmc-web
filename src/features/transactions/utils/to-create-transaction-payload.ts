@@ -1,5 +1,8 @@
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
-import type { CreateTransactionPayload } from '@/features/transactions/types/transaction.types'
+import type {
+    CreateTransactionPayload,
+    UpdateTransactionPayload,
+} from '@/features/transactions/types/transaction.types'
 
 const required = (value: string | null | undefined, field: string): string => {
     if (!value) throw new Error(`${field} is required`)
@@ -31,4 +34,26 @@ export const toCreateTransactionPayload = (
                 note: values.note ?? undefined,
             }
     }
+}
+
+export const toUpdateTransactionPayload = (
+    values: TransactionFormValues,
+): UpdateTransactionPayload => {
+    const payload: UpdateTransactionPayload = {
+        type: values.type,
+        amount: values.amount,
+        date: values.date,
+        merchant: values.merchant ?? null,
+        note: values.note ?? null,
+    }
+
+    if (values.type === 'TRANSFER') {
+        if (values.fromAccountId) payload.fromAccountId = values.fromAccountId
+        if (values.toAccountId) payload.toAccountId = values.toAccountId
+        return payload
+    }
+
+    if (values.accountId) payload.accountId = values.accountId
+    payload.categoryId = values.categoryId ?? null
+    return payload
 }

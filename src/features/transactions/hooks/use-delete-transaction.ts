@@ -10,11 +10,14 @@ export const useDeleteTransaction = () => {
 
     const mutation = useMutation({
         mutationFn: (id: string) => deleteTransaction(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() })
-            queryClient.invalidateQueries({ queryKey: accountQueryKeys.all })
-            queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() })
-            queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() })
+        onSuccess: async (_data, id) => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: accountQueryKeys.all }),
+                queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
+            ])
+            queryClient.removeQueries({ queryKey: transactionQueryKeys.detail(id), exact: true })
         },
     })
 

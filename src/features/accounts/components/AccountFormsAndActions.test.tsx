@@ -16,11 +16,16 @@ let accountsData: Account[] = []
 
 vi.mock('@/features/accounts/hooks', () => ({
     useAccounts: () => ({ data: accountsData, isLoading: false, isError: false, error: null }),
-    useAccount: () => ({
-        data: undefined,
-        isFetching: false,
-        refetch: vi.fn().mockResolvedValue({ isError: false, data: createAccount() }),
-    }),
+    useAccount: (id?: string) => {
+        const data = accountsData.find((account) => account.id === id)
+        return {
+            data,
+            isSuccess: Boolean(data),
+            isFetching: false,
+            isError: false,
+            refetch: vi.fn().mockResolvedValue({ isError: false, data }),
+        }
+    },
     useCreateAccount: () => ({ mutateAsync: createMock, isPending: false }),
     useUpdateAccount: () => ({ mutateAsync: updateMock, isPending: false }),
     useDeleteAccount: () => ({ mutateAsync: deleteMock, isPending: false }),
@@ -37,24 +42,25 @@ describe('accounts forms and actions', () => {
         deleteMock.mockClear()
     })
 
-    it('archives an account only after confirming from its edit dialog', async () => {
+    it('deletes a zero-balance account only after confirmation', async () => {
+        accountsData = [createAccount({ currentBalance: 0 })]
         render(<AccountsPage />)
         const user = userEvent.setup()
 
         await user.click(screen.getByRole('button', { name: 'Edit Checking' }))
         const editDialog = screen.getByRole('dialog', { name: 'Edit account' })
-        expect(
-            within(editDialog).queryByRole('button', { name: 'Archive' }),
-        ).not.toBeInTheDocument()
+        expect(within(editDialog).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
 
-        await user.click(within(editDialog).getByRole('button', { name: 'Archive account' }))
-        const confirmation = await screen.findByRole('alertdialog', { name: 'Archive account?' })
+        await user.click(within(editDialog).getByRole('button', { name: 'Delete account' }))
+        const confirmation = await screen.findByRole('alertdialog', { name: 'Delete account?' })
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
         expect(deleteMock).not.toHaveBeenCalled()
 
-        await user.click(within(editDialog).getByRole('button', { name: 'Archive account' }))
-        const reopenedConfirmation = screen.getByRole('alertdialog', { name: 'Archive account?' })
-        await user.click(within(reopenedConfirmation).getByRole('button', { name: 'Archive' }))
+        await user.click(within(editDialog).getByRole('button', { name: 'Delete account' }))
+        const reopenedConfirmation = screen.getByRole('alertdialog', { name: 'Delete account?' })
+        await user.click(
+            within(reopenedConfirmation).getByRole('button', { name: 'Delete account' }),
+        )
         await waitFor(() => expect(deleteMock).toHaveBeenCalledWith('a1'))
         expect(screen.getByRole('button', { name: 'Edit Checking' })).toHaveFocus()
     })

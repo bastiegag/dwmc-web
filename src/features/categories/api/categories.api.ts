@@ -6,10 +6,8 @@ import type {
 } from '@/features/categories/types'
 import { fetchAllCursorPages } from './cursor-pagination'
 
-export const getCategories = async (options: { includeArchived?: boolean } = {}) => {
-    return fetchAllCursorPages<Category>('/categories', {
-        ...(options.includeArchived ? { includeArchived: 'true' } : {}),
-    })
+export const getCategories = async () => {
+    return fetchAllCursorPages<Category>('/categories')
 }
 
 export const createCategory = async (input: CreateCategoryInput): Promise<Category> => {

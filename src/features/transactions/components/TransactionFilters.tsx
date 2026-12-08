@@ -66,7 +66,7 @@ export const TransactionFilters = ({
                 options={[
                     { value: ALL_FILTERS_VALUE, label: 'All accounts' },
                     ...accounts.map((account) => {
-                        const textValue = `${account.name}${account.isArchived ? ' (archived)' : ''}`
+                        const textValue = account.name
 
                         return {
                             value: account.id,

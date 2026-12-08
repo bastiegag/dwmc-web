@@ -33,7 +33,7 @@ export const useBudgetPlan = () => {
     const [isSectionDialogOpen, setSectionDialogOpen] = useState(false)
     const [sectionFormError, setSectionFormError] = useState<string | null>(null)
 
-    const categorySectionsQuery = useSections({ includeArchived: true })
+    const categorySectionsQuery = useSections()
     const createMutation = useCreateBudget()
     const updateMutation = useUpdateBudget()
     const deleteMutation = useDeleteBudget()
@@ -42,7 +42,7 @@ export const useBudgetPlan = () => {
     const deleteSectionMutation = useDeleteBudgetSection()
 
     const dialogMonthQuery = useBudgets(
-        { month: dialogMonth, includeArchived: true },
+        { month: dialogMonth },
         isDialogOpen && dialogMonth !== month,
     )
     const dialogBudgetsQuery = dialogMonth === month ? budgetsQuery : dialogMonthQuery
@@ -116,7 +116,7 @@ export const useBudgetPlan = () => {
         }
     }
 
-    const handleArchive = async () => {
+    const handleDelete = async () => {
         if (!activeBudget) return
         await deleteMutation.mutateAsync({ id: activeBudget.id, month: activeBudget.month })
         setDialogOpen(false)
@@ -196,12 +196,7 @@ export const useBudgetPlan = () => {
     const dialogSectionName =
         dialogBudgetSections.find((section) => section.id === dialogInitialValues?.budgetSectionId)
             ?.name ?? activeBudget?.budgetSection.name
-    const dialogCategorySections = (categorySectionsQuery.data ?? []).filter((section) => {
-        if (activeBudget) {
-            return !section.isArchived || section.id === activeBudget.category.sectionId
-        }
-        return !section.isArchived
-    })
+    const dialogCategorySections = categorySectionsQuery.data ?? []
     const sectionInitialValues = useMemo(
         () => ({
             name: activeSection?.name ?? '',
@@ -242,7 +237,7 @@ export const useBudgetPlan = () => {
         dialogMonth,
         dialogSectionName,
         formError,
-        handleArchive,
+        handleDelete,
         handleDeleteSection,
         handleDialogOpenChange,
         handleSectionDialogOpenChange,
@@ -251,7 +246,7 @@ export const useBudgetPlan = () => {
         isDialogOpen,
         isSectionDialogOpen,
         isPending: createMutation.isPending || updateMutation.isPending,
-        isArchivePending: deleteMutation.isPending,
+        isDeletePending: deleteMutation.isPending,
         isSectionPending: createSectionMutation.isPending || updateSectionMutation.isPending,
         isDeleteSectionPending: deleteSectionMutation.isPending,
         openAddSection,

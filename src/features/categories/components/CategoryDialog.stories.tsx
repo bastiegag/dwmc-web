@@ -9,7 +9,7 @@ const sections: SectionWithCategories[] = [
         id: 'section-needs',
         name: 'Needs',
         color: 'secondary',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [],
@@ -21,7 +21,7 @@ const category: Category = {
     name: 'Groceries',
     icon: 'shopping-cart',
     sectionId: 'section-needs',
-    isArchived: false,
+    isSystem: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
 }
@@ -63,8 +63,8 @@ export const Edit: Story = {
             icon: 'shopping-cart',
             sectionId: 'section-needs',
         },
-        archiveEntity: category,
-        onArchive: fn(),
+        deleteEntity: category,
+        onDelete: fn(),
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
@@ -123,11 +123,11 @@ export const Pending: Story = {
     },
 }
 
-export const Archiving: Story = {
+export const Deleting: Story = {
     args: {
         ...Edit.args,
-        isArchivePending: true,
-        onArchive: fn(),
+        isDeletePending: true,
+        onDelete: fn(),
     },
 }
 

@@ -72,7 +72,7 @@ describe('category and section mutations', () => {
         })
     })
 
-    it('invalidates category and section lists after category delete', async () => {
+    it('invalidates dependent lists after category delete', async () => {
         const { result, qc } = renderHookWithQuery(() => useDeleteCategory())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
@@ -80,7 +80,9 @@ describe('category and section mutations', () => {
 
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: categoryQueryKeys.lists() })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.all })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.all })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.all })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })
     })
@@ -120,7 +122,7 @@ describe('category and section mutations', () => {
         })
     })
 
-    it('invalidates the sections list after section delete', async () => {
+    it('invalidates dependent lists after section delete', async () => {
         const { result, qc } = renderHookWithQuery(() => useDeleteSection())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
@@ -128,7 +130,9 @@ describe('category and section mutations', () => {
 
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: categoryQueryKeys.lists() })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.all })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.all })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.all })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })
     })

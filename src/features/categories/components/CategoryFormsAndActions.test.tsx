@@ -167,23 +167,23 @@ describe('categories forms and actions', () => {
         })
     })
 
-    it('preserves an existing archived section when editing a category', async () => {
+    it('edits a category after its old section has been reassigned', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
-        const sectionId = 'section-archived'
-        const archivedCategory = createCategory({ sectionId })
-        const archivedSection = createSectionWithCategories([archivedCategory], {
+        const sectionId = 'section-other'
+        const reassignedCategory = createCategory({ sectionId })
+        const otherSection = createSectionWithCategories([reassignedCategory], {
             id: sectionId,
-            name: 'Archived section',
-            isArchived: true,
+            name: 'Other',
+            isSystem: true,
         })
 
         render(
             <CategoryForm
-                sections={[archivedSection]}
+                sections={[otherSection]}
                 initialValues={{
-                    name: archivedCategory.name,
-                    icon: archivedCategory.icon,
+                    name: reassignedCategory.name,
+                    icon: reassignedCategory.icon,
                     sectionId,
                 }}
                 submitLabel="Save changes"
@@ -191,50 +191,49 @@ describe('categories forms and actions', () => {
             />,
         )
 
-        expect(screen.getByRole('combobox', { name: /section/i })).toHaveTextContent(
-            'Archived section (archived)',
-        )
+        expect(screen.getByRole('combobox', { name: /section/i })).toHaveTextContent('Other')
         await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
         await waitFor(() => {
             expect(onSubmit).toHaveBeenCalledWith({
-                name: archivedCategory.name,
-                icon: archivedCategory.icon,
+                name: reassignedCategory.name,
+                icon: reassignedCategory.icon,
+                sectionId,
             })
         })
     })
 
-    it('disables archived sections for new category assignments', async () => {
+    it('allows categories to be assigned to the protected Other section', async () => {
         const user = userEvent.setup()
         const activeSection = createSectionWithCategories([], {
             id: 'section-active',
             name: 'Active',
         })
-        const archivedSection = createSectionWithCategories([], {
-            id: 'section-archived',
-            name: 'Archived',
-            isArchived: true,
+        const otherSection = createSectionWithCategories([], {
+            id: 'section-other',
+            name: 'Other',
+            isSystem: true,
         })
 
         render(
             <CategoryForm
-                sections={[activeSection, archivedSection]}
+                sections={[activeSection, otherSection]}
                 submitLabel="Create category"
                 onSubmit={vi.fn()}
             />,
         )
 
         await user.click(screen.getByRole('combobox', { name: /section/i }))
-        expect(await screen.findByRole('option', { name: 'Archived (archived)' })).toHaveAttribute(
+        expect(await screen.findByRole('option', { name: 'Other' })).not.toHaveAttribute(
             'aria-disabled',
             'true',
         )
     })
 
-    it('renders archive actions without submitting or validating forms', async () => {
+    it('renders delete actions without submitting or validating forms', async () => {
         const user = userEvent.setup()
-        const onArchiveCategory = vi.fn()
-        const onArchiveSection = vi.fn()
+        const onDeleteCategory = vi.fn()
+        const onDeleteSection = vi.fn()
 
         render(
             <>
@@ -242,7 +241,7 @@ describe('categories forms and actions', () => {
                     initialValues={{ name: 'Food', color: 'success' }}
                     submitLabel="Save changes"
                     onSubmit={vi.fn()}
-                    onArchive={onArchiveSection}
+                    onDelete={onDeleteSection}
                 />
                 <CategoryForm
                     sections={sectionsData}
@@ -253,16 +252,16 @@ describe('categories forms and actions', () => {
                     }}
                     submitLabel="Save changes"
                     onSubmit={vi.fn()}
-                    onArchive={onArchiveCategory}
+                    onDelete={onDeleteCategory}
                 />
             </>,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive section' }))
-        await user.click(screen.getByRole('button', { name: 'Archive category' }))
+        await user.click(screen.getByRole('button', { name: 'Delete section' }))
+        await user.click(screen.getByRole('button', { name: 'Delete category' }))
 
-        expect(onArchiveSection).toHaveBeenCalledTimes(1)
-        expect(onArchiveCategory).toHaveBeenCalledTimes(1)
+        expect(onDeleteSection).toHaveBeenCalledTimes(1)
+        expect(onDeleteCategory).toHaveBeenCalledTimes(1)
         expect(screen.queryByText(/section name is required/i)).not.toBeInTheDocument()
         expect(screen.queryByText(/category name is required/i)).not.toBeInTheDocument()
     })

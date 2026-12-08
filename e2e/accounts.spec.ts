@@ -11,7 +11,6 @@ type Account = {
     goal: number | null
     color: string
     icon: string
-    isArchived: boolean
     createdAt: string
     updatedAt: string
 }
@@ -43,7 +42,6 @@ test('authenticated users can create an account with a balance and record an exp
                 goal: body.goal ?? null,
                 color: body.color,
                 icon: body.icon,
-                isArchived: false,
                 createdAt: timestamp,
                 updatedAt: timestamp,
             }
@@ -103,7 +101,6 @@ test('authenticated users can create an account with a balance and record an exp
                         fromAccountId: null,
                         toAccountId: null,
                         categoryId: null,
-                        isArchived: false,
                         createdAt: timestamp,
                         updatedAt: timestamp,
                     },
@@ -172,7 +169,6 @@ test('manual balance edits use the account PATCH request', async ({ page }) => {
         goal: null,
         color: 'primary',
         icon: 'wallet',
-        isArchived: false,
         createdAt: timestamp,
         updatedAt: timestamp,
     }
@@ -244,7 +240,6 @@ test('keeps long account content and dialogs within responsive viewports', async
         goal: null,
         color: 'destructive',
         icon: 'wallet',
-        isArchived: false,
         createdAt: timestamp,
         updatedAt: timestamp,
     }
