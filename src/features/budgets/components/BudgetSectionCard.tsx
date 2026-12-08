@@ -24,25 +24,19 @@ export const BudgetSectionCard = ({
         <Card className="min-w-0">
             <section aria-labelledby={`budget-section-${section.sectionId}`}>
                 <header className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                        <span
-                            className="mt-1.5 size-3 shrink-0 rounded-full bg-muted"
-                            aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                            <h2
-                                id={`budget-section-${section.sectionId}`}
-                                className="break-words text-base font-semibold leading-6"
-                            >
-                                {section.sectionName}
-                            </h2>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                {section.budgets.length}{' '}
-                                {section.budgets.length === 1
-                                    ? 'budgeted category'
-                                    : 'budgeted categories'}
-                            </p>
-                        </div>
+                    <div className="min-w-0">
+                        <h2
+                            id={`budget-section-${section.sectionId}`}
+                            className="break-words text-base font-semibold leading-6"
+                        >
+                            {section.sectionName}
+                        </h2>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {section.budgets.length}{' '}
+                            {section.budgets.length === 1
+                                ? 'budgeted category'
+                                : 'budgeted categories'}
+                        </p>
                     </div>
                     {onEditSection ? (
                         <Button

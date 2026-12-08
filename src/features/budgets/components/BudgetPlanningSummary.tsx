@@ -3,10 +3,13 @@ import { Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
 import { fromMoneyCents, toMoneyCents } from '@/shared/money'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
+import { getBudgetSectionColorMap } from './budget-planning-summary-colors'
 
 type BudgetPlanningSummaryProps = {
     sections: BudgetSectionGroup[]
 }
+
+const NEUTRAL_SECTION_COLOR = 'var(--muted-foreground)'
 
 const percentageFormatter = new Intl.NumberFormat('en-CA', {
     minimumFractionDigits: 1,
@@ -23,6 +26,7 @@ export const BudgetPlanningSummary = ({ sections }: BudgetPlanningSummaryProps) 
         sections.flatMap((section) => section.budgets.map((budget) => budget.category.id)),
     ).size
     const chartSections = sections.filter((section) => section.totalPlanned > 0)
+    const colorsBySectionId = getBudgetSectionColorMap(sections)
     const distributionSummary =
         totalPlannedCents === 0n
             ? 'No planned spending to distribute by section.'
@@ -83,12 +87,12 @@ export const BudgetPlanningSummary = ({ sections }: BudgetPlanningSummaryProps) 
                                         stroke="none"
                                         isAnimationActive={false}
                                     >
-                                        {chartSections.map((section) => (
-                                            <Cell
-                                                key={section.sectionId}
-                                                fill="var(--color-muted-foreground)"
-                                            />
-                                        ))}
+                                        {chartSections.map((section) => {
+                                            const color =
+                                                colorsBySectionId.get(section.sectionId) ??
+                                                NEUTRAL_SECTION_COLOR
+                                            return <Cell key={section.sectionId} fill={color} />
+                                        })}
                                     </Pie>
                                     <Tooltip
                                         formatter={(value) =>
@@ -117,11 +121,22 @@ export const BudgetPlanningSummary = ({ sections }: BudgetPlanningSummaryProps) 
                                 <li
                                     key={section.sectionId}
                                     className="flex min-w-0 items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                                    data-section-id={section.sectionId}
                                 >
                                     <span className="flex min-w-0 items-center gap-2">
                                         <span
-                                            className="size-3 shrink-0 rounded-full bg-muted-foreground"
+                                            className="size-3 shrink-0 rounded-full"
                                             aria-hidden="true"
+                                            data-testid="budget-section-color-indicator"
+                                            data-color={
+                                                colorsBySectionId.get(section.sectionId) ??
+                                                NEUTRAL_SECTION_COLOR
+                                            }
+                                            style={{
+                                                backgroundColor:
+                                                    colorsBySectionId.get(section.sectionId) ??
+                                                    NEUTRAL_SECTION_COLOR,
+                                            }}
                                         />
                                         <span className="break-words text-sm font-medium">
                                             {section.sectionName}

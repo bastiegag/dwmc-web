@@ -1,9 +1,44 @@
-import { describe, expect, it } from 'vitest'
+import type { ReactNode } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { render, screen } from '@/test/utils/render'
 import { createBudget } from '@/test/fixtures/domain'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetPlanningSummary } from './BudgetPlanningSummary'
+import { getBudgetSectionColorMap } from './budget-planning-summary-colors'
+
+vi.mock('recharts', () => {
+    const Container = ({ children }: { children: ReactNode }) => <div>{children}</div>
+    const Cell = ({ fill }: { fill: string }) => (
+        <span data-testid="budget-chart-cell" data-color={fill} />
+    )
+
+    return {
+        Cell,
+        Pie: Container,
+        PieChart: Container,
+        ResponsiveContainer: Container,
+        Tooltip: () => null,
+    }
+})
+
+const createSectionBudgets = (specs: { id: string; name: string; amount: number }[]) =>
+    specs.map(({ id, name, amount }) =>
+        createBudget({
+            id: `budget-${id}`,
+            budgetSectionId: id,
+            budgetSection: { id, name, month: '2026-06' },
+            amount,
+            spent: 0,
+            remaining: amount,
+            progress: 0,
+            category: {
+                ...createBudget().category,
+                id: `category-${id}`,
+                name: `${name} category`,
+            },
+        }),
+    )
 
 describe('BudgetPlanningSummary', () => {
     it('shows decimal-safe planned totals, category count, section totals, and chart percentages', async () => {
@@ -62,9 +97,9 @@ describe('BudgetPlanningSummary', () => {
     })
 
     it('avoids misleading percentages when the total planned amount is zero', () => {
-        const sections = groupBudgetsBySection([
-            createBudget({ amount: 0, spent: 0, remaining: 0 }),
-        ])
+        const sections = groupBudgetsBySection(
+            createSectionBudgets([{ id: 'zero-section', name: 'Zero section', amount: 0 }]),
+        )
         render(
             <main>
                 <BudgetPlanningSummary sections={sections} />
@@ -76,5 +111,78 @@ describe('BudgetPlanningSummary', () => {
         )
         expect(screen.getByText('—')).toBeInTheDocument()
         expect(screen.queryByText('0.0%')).not.toBeInTheDocument()
+        expect(screen.queryByTestId('budget-chart-cell')).not.toBeInTheDocument()
+        expect(screen.getByTestId('budget-section-color-indicator')).toHaveAttribute(
+            'data-color',
+            'var(--muted-foreground)',
+        )
+    })
+
+    it('assigns deterministic tints only to sections with planned spending', () => {
+        const singleSection = groupBudgetsBySection(
+            createSectionBudgets([{ id: 'single', name: 'Only section', amount: 10 }]),
+        )
+        expect([...getBudgetSectionColorMap(singleSection)]).toEqual([['single', 'var(--primary)']])
+
+        const sections = groupBudgetsBySection(
+            createSectionBudgets([
+                { id: 'first', name: 'A first', amount: 100 },
+                { id: 'zero', name: 'B zero', amount: 0 },
+                { id: 'third', name: 'C third', amount: 50 },
+                { id: 'fourth', name: 'D fourth', amount: 25 },
+            ]),
+        )
+
+        const colors = getBudgetSectionColorMap(sections)
+        const colorsAgain = getBudgetSectionColorMap(sections)
+
+        expect([...colors]).toEqual([...colorsAgain])
+        expect([...colors.keys()]).toEqual(['first', 'third', 'fourth'])
+        expect(colors.get('first')).toBe('var(--primary)')
+        expect(colors.get('zero')).toBeUndefined()
+        const tintPercents = [...colors.values()].slice(1).map((color) => {
+            const percent = color.match(/var\(--primary\) (\d+)%/)?.[1]
+            return Number(percent)
+        })
+        expect(tintPercents).toEqual([74, 48])
+        expect(tintPercents[0]).toBeGreaterThan(tintPercents[1])
+        expect(tintPercents[1]).toBeGreaterThanOrEqual(48)
+    })
+
+    it('uses the same section colors for positive chart segments and legend indicators', () => {
+        const sections = groupBudgetsBySection(
+            createSectionBudgets([
+                { id: 'section-alpha', name: 'Alpha', amount: 100 },
+                { id: 'section-beta', name: 'Beta', amount: 0 },
+                { id: 'section-gamma', name: 'Gamma', amount: 50 },
+            ]),
+        )
+        render(
+            <main>
+                <BudgetPlanningSummary sections={sections} />
+            </main>,
+        )
+
+        const chartColors = screen
+            .getAllByTestId('budget-chart-cell')
+            .map((cell) => cell.getAttribute('data-color'))
+        const legend = screen.getByRole('list', { name: 'Planned spending by section' })
+        const positiveSections = sections.filter((section) => section.totalPlanned > 0)
+        const legendColors = positiveSections.map((section) => {
+            return (
+                legend
+                    .querySelector(
+                        `[data-section-id="${section.sectionId}"] [data-testid="budget-section-color-indicator"]`,
+                    )
+                    ?.getAttribute('data-color') ?? null
+            )
+        })
+
+        expect(chartColors).toEqual(legendColors)
+        expect(
+            legend.querySelector(
+                '[data-section-id="section-beta"] [data-testid="budget-section-color-indicator"]',
+            ),
+        ).toHaveAttribute('data-color', 'var(--muted-foreground)')
     })
 })

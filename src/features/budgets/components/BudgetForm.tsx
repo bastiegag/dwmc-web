@@ -122,7 +122,7 @@ export const BudgetForm = ({
           : hasBudgetQueryError
             ? 'Could not check existing budgets for this month.'
             : selectableCategories.length === 0
-              ? 'No available categories for this month. Add a category in Categories or choose another section.'
+              ? 'No available categories for this month. Add a category in Categories.'
               : undefined
 
     useEffect(() => {

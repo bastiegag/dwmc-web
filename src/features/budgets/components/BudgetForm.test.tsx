@@ -114,7 +114,11 @@ describe('BudgetForm', () => {
         expect(
             screen.queryByRole('option', { name: /groceries \(archived\)/i }),
         ).not.toBeInTheDocument()
-        expect(screen.getByText(/No available categories for this month/i)).toBeInTheDocument()
+        expect(
+            screen.getByText(
+                'No available categories for this month. Add a category in Categories.',
+            ),
+        ).toBeInTheDocument()
     })
 
     it('excludes categories already budgeted in another section, including archived budgets', async () => {

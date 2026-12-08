@@ -53,6 +53,7 @@ describe('BudgetSectionCard', () => {
         expect(screen.getByRole('list', { name: 'Food budget categories' })).toBeInTheDocument()
         expect(screen.getAllByRole('button', { name: /Groceries|Dining/ })).toHaveLength(2)
         const card = screen.getByRole('region', { name: 'Food' })
+        expect(card.querySelector('header span.rounded-full')).not.toBeInTheDocument()
         expect(card.querySelectorAll('.rounded-xl')).toHaveLength(0)
     })
 

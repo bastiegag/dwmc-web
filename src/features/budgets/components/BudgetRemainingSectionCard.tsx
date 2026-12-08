@@ -21,31 +21,22 @@ export const BudgetRemainingSectionCard = ({
         <Card className="flex h-full min-w-0 flex-col">
             <section aria-labelledby={`remaining-budget-section-${section.sectionId}`}>
                 <header className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                        <span
-                            className="mt-1.5 size-3 shrink-0 rounded-full bg-muted"
-                            aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                            <h2
-                                id={`remaining-budget-section-${section.sectionId}`}
-                                className="break-words text-base font-semibold leading-6"
-                            >
-                                {section.sectionName}
-                            </h2>
-                            {overBudgetCount > 0 ? (
-                                <p className="mt-1 flex items-center gap-1 text-xs font-medium text-destructive-border">
-                                    <AlertTriangle
-                                        className="size-3.5 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                    {overBudgetCount}{' '}
-                                    {overBudgetCount === 1
-                                        ? 'category over budget'
-                                        : 'categories over budget'}
-                                </p>
-                            ) : null}
-                        </div>
+                    <div className="min-w-0">
+                        <h2
+                            id={`remaining-budget-section-${section.sectionId}`}
+                            className="break-words text-base font-semibold leading-6"
+                        >
+                            {section.sectionName}
+                        </h2>
+                        {overBudgetCount > 0 ? (
+                            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-destructive-border">
+                                <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                                {overBudgetCount}{' '}
+                                {overBudgetCount === 1
+                                    ? 'category over budget'
+                                    : 'categories over budget'}
+                            </p>
+                        ) : null}
                     </div>
                     <div className="min-w-0 shrink-0 text-right">
                         <p className="text-xs text-muted-foreground">Section remaining</p>

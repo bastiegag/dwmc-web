@@ -37,6 +37,7 @@ describe('BudgetRemainingSectionCard', () => {
         render(<BudgetRemainingSectionCard section={section} onSelectBudget={onSelectBudget} />)
 
         const card = screen.getByRole('region', { name: 'Household' })
+        expect(card.querySelector('header span.rounded-full')).not.toBeInTheDocument()
         expect(within(card).getByText('Section remaining').parentElement).toHaveTextContent(
             formatCurrency(35).replace(/\u00a0/g, ' '),
         )

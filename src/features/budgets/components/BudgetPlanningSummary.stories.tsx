@@ -1,49 +1,48 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { createBudget } from '@/test/fixtures/domain'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetPlanningSummary } from './BudgetPlanningSummary'
 
-const summary = groupBudgetsBySection([
-    createBudget({
-        amount: 850,
-        spent: 450,
-        remaining: 400,
-        progress: 52.9,
-        category: {
-            ...createBudget().category,
-            id: 'category-needs',
-            section: { id: 'section-needs', name: 'Needs', color: 'secondary' },
-        },
-    }),
-    createBudget({
-        id: 'budget-wants',
-        amount: 425,
-        spent: 175,
-        remaining: 250,
-        progress: 41.2,
-        category: {
-            ...createBudget().category,
-            id: 'category-wants',
-            section: { id: 'section-wants', name: 'Wants', color: 'warning' },
-        },
-    }),
-    createBudget({
-        id: 'budget-savings',
-        amount: 225,
-        spent: 50,
-        remaining: 175,
-        progress: 22.2,
-        category: {
-            ...createBudget().category,
-            id: 'category-savings',
-            section: { id: 'section-savings', name: 'Savings', color: 'success' },
-        },
-    }),
-])
+const createSummary = (names: string[], amounts: number[] = []) =>
+    groupBudgetsBySection(
+        names.map((name, index) => {
+            const id = `budget-section-${index + 1}`
+            const amount = amounts[index] ?? 100 + index * 75
+            return createBudget({
+                id: `budget-${index + 1}`,
+                budgetSectionId: id,
+                budgetSection: { id, name, month: '2026-06' },
+                amount,
+                spent: 0,
+                remaining: amount,
+                progress: 0,
+                category: {
+                    ...createBudget().category,
+                    id: `category-${index + 1}`,
+                    name: `${name} category`,
+                },
+            })
+        }),
+    )
 
-const zeroSummary = groupBudgetsBySection([
-    createBudget({ amount: 0, spent: 0, remaining: 0, progress: 0, isOverBudget: false }),
+const oneSection = createSummary(['Household'])
+const twoSections = createSummary(['Needs', 'Wants'])
+const summary = createSummary(['Needs', 'Wants', 'Savings'])
+const manySections = createSummary([
+    'Section 1',
+    'Section 2',
+    'Section 3',
+    'Section 4',
+    'Section 5',
+    'Section 6',
+    'Section 7',
+    'Section 8',
 ])
+const zeroSummary = createSummary(['Zero amount'], [0])
+const emptySection = groupBudgetsBySection(
+    [],
+    [createBudgetSection({ id: 'empty-section', name: 'Empty section' })],
+)
 
 const meta = {
     title: 'Design System/Product/Budgets/Budget Planning Summary',
@@ -63,18 +62,26 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const PlannedDistribution: Story = {}
+export const OneSection: Story = { args: { sections: oneSection } }
+
+export const TwoSections: Story = { args: { sections: twoSections } }
+
+export const MultipleSections: Story = { args: { sections: summary } }
+
+export const ManySections: Story = { args: { sections: manySections } }
 
 export const ZeroPlannedAmounts: Story = {
     args: { sections: zeroSummary },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
+export const EmptySection: Story = { args: { sections: emptySection } }
+
 export const NoSections: Story = { args: { sections: [] } }
 
-export const Desktop: Story = {
+export const LightTheme: Story = {
     args: { sections: summary },
-    parameters: { viewport: { defaultViewport: 'desktop' } },
+    globals: { theme: 'light' },
 }
 
 export const DarkTheme: Story = {
