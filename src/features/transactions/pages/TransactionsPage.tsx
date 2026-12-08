@@ -10,11 +10,11 @@ import { toTransactionRequestParams } from '@/features/transactions/utils/transa
 import { useTransactionsLayoutContext } from '@/features/transactions/layouts/transactions-layout-context'
 
 export const TransactionsPage = () => {
-    const { period, filters, selectionKey, sectionColorsById, reportCount, openEdit } =
+    const { month, filters, selectionKey, sectionColorsById, reportCount, openEdit } =
         useTransactionsLayoutContext()
     const [paginationState, setPaginationState] = useState({ selectionKey: '', page: 1 })
     const page = paginationState.selectionKey === selectionKey ? paginationState.page : 1
-    const transactionsQuery = useTransactions(toTransactionRequestParams(period, filters, page))
+    const transactionsQuery = useTransactions(toTransactionRequestParams(month, filters, page))
     const transactions = transactionsQuery.data?.data ?? []
     const pagination = transactionsQuery.data?.meta
     const hasTransactionsData = transactionsQuery.data !== undefined

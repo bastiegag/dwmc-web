@@ -314,30 +314,35 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
     await page.waitForURL(/\/dashboard/)
 }
 
-test('shares period and filter state between Overview and History', async ({ page }) => {
+test('normalizes legacy links and shares month and filter state between Overview and History', async ({
+    page,
+}) => {
     await mockAuthenticatedSession(page)
     await setupTransactionApi(page)
     await login(page)
     await page.goto(
         '/transactions/list?period=weekly&week=2026-11-23&search=coffee&type=EXPENSE&page=3&source=test',
     )
+    await expect.poll(() => new URL(page.url()).searchParams.get('month')).toBe('2026-11')
+    const normalizedUrl = new URL(page.url())
+    expect(normalizedUrl.searchParams.has('period')).toBe(false)
+    expect(normalizedUrl.searchParams.has('week')).toBe(false)
+    expect(normalizedUrl.searchParams.has('page')).toBe(false)
 
     await expect(page.getByRole('navigation', { name: 'Transactions views' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'History' })).toHaveAttribute(
         'aria-current',
         'page',
     )
-    await expect(page.getByLabel('Go to previous period')).toBeVisible()
-    await expect(
-        page.getByRole('button', { name: 'Choose period: Nov 23 – Nov 29, 2026' }),
-    ).toBeVisible()
+    await expect(page.getByLabel('Go to previous month')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose month: November 2026' })).toBeVisible()
 
     await page
         .getByRole('navigation', { name: 'Transactions views' })
         .getByRole('link', { name: 'Overview' })
         .click()
     await expect(page).toHaveURL(
-        '/transactions?source=test&period=weekly&week=2026-11-23&search=coffee&type=EXPENSE',
+        '/transactions?source=test&month=2026-11&search=coffee&type=EXPENSE',
     )
     await expect(page.getByRole('heading', { name: 'Transaction insights' })).toBeVisible()
     await expect(page.getByText('0 transactions')).toBeVisible()
@@ -347,14 +352,12 @@ test('shares period and filter state between Overview and History', async ({ pag
         .getByRole('link', { name: 'History' })
         .click()
     await expect(page).toHaveURL(
-        '/transactions/list?source=test&period=weekly&week=2026-11-23&search=coffee&type=EXPENSE',
+        '/transactions/list?source=test&month=2026-11&search=coffee&type=EXPENSE',
     )
     await expect(page.getByText('No transactions found')).toBeVisible()
 })
 
-test('applies a weekly period and transaction filters together without draft requests', async ({
-    page,
-}) => {
+test('applies month and transaction filters together without draft requests', async ({ page }) => {
     await page.clock.install({ time: new Date(2026, 10, 30, 12) })
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
@@ -368,7 +371,7 @@ test('applies a weekly period and transaction filters together without draft req
             merchant: 'fuel',
         }),
         createTransaction('outside-match', {
-            date: '2026-11-30',
+            date: '2026-12-01',
             merchant: 'coffee shop',
         }),
     ])
@@ -381,13 +384,13 @@ test('applies a weekly period and transaction filters together without draft req
     })
     await login(page)
 
-    await page.goto('/transactions/list?period=weekly&week=2026-11-23')
+    await page.goto('/transactions/list?month=2026-11')
     await expect(page.getByText('coffee shop')).toBeVisible()
     await expect(page.getByText('fuel')).toBeVisible()
     expect(transactionRequests).toHaveLength(1)
 
-    await page.getByRole('button', { name: 'Choose period: Nov 23 – Nov 29, 2026' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Period & Filters' })
+    await page.getByRole('button', { name: 'Choose month: November 2026' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Month & Filters' })
     await dialog.getByRole('tab', { name: 'Filters' }).click()
     await chooseOption(page, 'Type', 'Expense')
     await dialog.getByLabel('Search').fill('coffee')
@@ -395,27 +398,25 @@ test('applies a weekly period and transaction filters together without draft req
     expect(transactionRequests).toHaveLength(1)
     await dialog.getByRole('button', { name: 'Apply' }).click()
 
-    await expect(page).toHaveURL(
-        '/transactions/list?period=weekly&week=2026-11-23&search=coffee&type=EXPENSE',
-    )
+    await expect(page).toHaveURL('/transactions/list?month=2026-11&search=coffee&type=EXPENSE')
     await expect(page.getByText('coffee shop')).toBeVisible()
     await expect(page.getByText('fuel')).not.toBeVisible()
     await expect(page.getByText('1 transaction')).toBeVisible()
     expect(transactionRequests).toHaveLength(2)
-    expect(transactionRequests[1]?.searchParams.get('startDate')).toBe('2026-11-23')
-    expect(transactionRequests[1]?.searchParams.get('endDate')).toBe('2026-11-29')
+    expect(transactionRequests[1]?.searchParams.get('month')).toBe('2026-11')
+    expect(transactionRequests[1]?.searchParams.has('startDate')).toBe(false)
+    expect(transactionRequests[1]?.searchParams.has('endDate')).toBe(false)
     expect(transactionRequests[1]?.searchParams.get('search')).toBe('coffee')
     expect(transactionRequests[1]?.searchParams.get('type')).toBe('EXPENSE')
-    expect(transactionRequests[1]?.searchParams.has('month')).toBe(false)
 })
 
-test('period navigation supports browser back and forward', async ({ page }) => {
+test('month navigation supports browser back and forward', async ({ page }) => {
     await mockAuthenticatedSession(page)
     await setupTransactionApi(page)
     await login(page)
 
     await page.goto('/transactions?month=2026-11')
-    await page.getByLabel('Go to next period').click()
+    await page.getByLabel('Go to next month').click()
     await expect(page).toHaveURL('/transactions?month=2026-12')
 
     await page.goBack()

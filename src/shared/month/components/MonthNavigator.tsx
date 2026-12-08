@@ -1,27 +1,27 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui'
 
-export type PeriodNavigatorProps = {
+export type MonthNavigatorProps = {
     label: string
     subtitle?: string
     isSubtitleLoading?: boolean
-    onPrevious?: () => void
-    onNext?: () => void
-    onPeriodClick?: () => void
-    previousDisabled?: boolean
-    nextDisabled?: boolean
+    onPreviousMonth?: () => void
+    onNextMonth?: () => void
+    onMonthClick?: () => void
+    previousMonthDisabled?: boolean
+    nextMonthDisabled?: boolean
 }
 
-export const PeriodNavigator = ({
+export const MonthNavigator = ({
     label,
     subtitle,
     isSubtitleLoading = false,
-    onPrevious,
-    onNext,
-    onPeriodClick,
-    previousDisabled = false,
-    nextDisabled = false,
-}: PeriodNavigatorProps) => {
+    onPreviousMonth,
+    onNextMonth,
+    onMonthClick,
+    previousMonthDisabled = false,
+    nextMonthDisabled = false,
+}: MonthNavigatorProps) => {
     const subtitleContent = isSubtitleLoading ? (
         <span role="status">Loading…</span>
     ) : subtitle ? (
@@ -34,21 +34,21 @@ export const PeriodNavigator = ({
                 variant="link"
                 className="size-10 rounded-full p-0 no-underline hover:bg-foreground/5 active:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 icon
-                aria-label="Go to previous period"
-                disabled={previousDisabled || !onPrevious}
-                onClick={onPrevious}
+                aria-label="Go to previous month"
+                disabled={previousMonthDisabled || !onPreviousMonth}
+                onClick={onPreviousMonth}
             >
                 <ChevronLeft aria-hidden="true" />
             </Button>
 
             <div className="min-w-0 flex-1 text-center">
-                {onPeriodClick ? (
+                {onMonthClick ? (
                     <div className="flex min-h-10 flex-col items-center justify-center">
                         <Button
                             variant="link"
                             className="h-auto max-w-full rounded-full px-2 py-1 text-foreground no-underline hover:bg-foreground/5 active:bg-foreground/10 whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                            aria-label={`Choose period: ${label}`}
-                            onClick={onPeriodClick}
+                            aria-label={`Choose month: ${label}`}
+                            onClick={onMonthClick}
                         >
                             <span className="block max-w-full truncate text-sm font-medium leading-5 sm:text-base">
                                 {label}
@@ -84,9 +84,9 @@ export const PeriodNavigator = ({
                 variant="link"
                 className="size-10 rounded-full p-0 no-underline hover:bg-foreground/5 active:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 icon
-                aria-label="Go to next period"
-                disabled={nextDisabled || !onNext}
-                onClick={onNext}
+                aria-label="Go to next month"
+                disabled={nextMonthDisabled || !onNextMonth}
+                onClick={onNextMonth}
             >
                 <ChevronRight aria-hidden="true" />
             </Button>

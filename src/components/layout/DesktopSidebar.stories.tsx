@@ -23,9 +23,7 @@ type Story = StoryObj<typeof meta>
 export const Dashboard: Story = {}
 
 export const TransactionsHistory: Story = {
-    render: () => (
-        <SidebarStory route="/transactions/list?period=weekly&week=2026-11-23&search=coffee" />
-    ),
+    render: () => <SidebarStory route="/transactions/list?month=2026-11&search=coffee" />,
 }
 
 export const DarkTheme: Story = {

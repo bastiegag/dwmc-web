@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { PrimaryActionButton } from '@/shared/primary-action'
 import { useSelectedMonth } from '@/shared/month'
-import { PeriodNavigator } from '@/shared/period'
+import { MonthNavigator } from '@/shared/month'
 import {
     fireEvent,
     screen,
@@ -25,9 +25,15 @@ import { formatCurrency } from '@/lib/format-currency'
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
 import { formatMonthLabel } from '@/shared/month'
 
-const MonthlyPeriodNavigator = () => {
+const MonthNavigatorForTest = () => {
     const { label, goToPreviousMonth, goToNextMonth } = useSelectedMonth()
-    return <PeriodNavigator label={label} onPrevious={goToPreviousMonth} onNext={goToNextMonth} />
+    return (
+        <MonthNavigator
+            label={label}
+            onPreviousMonth={goToPreviousMonth}
+            onNextMonth={goToNextMonth}
+        />
+    )
 }
 
 const SetSelectedMonth = ({ month }: { month: string }) => {
@@ -507,7 +513,7 @@ describe('BudgetsPage', () => {
 
         render(
             <>
-                <MonthlyPeriodNavigator />
+                <MonthNavigatorForTest />
                 <BudgetsPage />
             </>,
             { initialEntries: ['/budgets?month=2026-06'] },
@@ -519,7 +525,7 @@ describe('BudgetsPage', () => {
             formatCurrency(100).replace(/\u00a0/g, ' '),
         )
 
-        await user.click(screen.getByRole('button', { name: 'Go to next period' }))
+        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
         await waitFor(() => expect(requests).toContain('2026-07'))
         expect(screen.getByText(/Loading budgets/i)).toBeInTheDocument()
         expect(screen.queryByText('Total planned')).not.toBeInTheDocument()

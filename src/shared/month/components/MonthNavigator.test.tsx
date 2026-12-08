@@ -1,0 +1,95 @@
+import { describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { render, screen } from '@/test/utils/render'
+import { MonthNavigator } from './MonthNavigator'
+
+describe('MonthNavigator', () => {
+    it('renders a month label and optional subtitle', () => {
+        const { rerender } = render(
+            <MonthNavigator label="November 2026" subtitle="23 transactions" />,
+        )
+
+        expect(screen.getByText('November 2026')).toBeInTheDocument()
+        expect(screen.getByText('23 transactions')).toBeInTheDocument()
+
+        rerender(<MonthNavigator label="November 2026" />)
+        expect(screen.queryByText('23 transactions')).not.toBeInTheDocument()
+        expect(screen.getByText('November 2026')).toBeInTheDocument()
+    })
+
+    it('shows a loading subtitle without exposing a stale subtitle', () => {
+        render(
+            <MonthNavigator label="November 2026" subtitle="23 transactions" isSubtitleLoading />,
+        )
+
+        expect(screen.getByText('Loading…')).toHaveAttribute('role', 'status')
+        expect(screen.queryByText('23 transactions')).not.toBeInTheDocument()
+    })
+
+    it('calls previous and next month callbacks', async () => {
+        const user = userEvent.setup()
+        const onPreviousMonth = vi.fn()
+        const onNextMonth = vi.fn()
+        render(
+            <MonthNavigator
+                label="November 2026"
+                onPreviousMonth={onPreviousMonth}
+                onNextMonth={onNextMonth}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Go to previous month' }))
+        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+
+        expect(onPreviousMonth).toHaveBeenCalledOnce()
+        expect(onNextMonth).toHaveBeenCalledOnce()
+    })
+
+    it('offers the month selection callback as a keyboard-accessible button', async () => {
+        const user = userEvent.setup()
+        const onMonthClick = vi.fn()
+        render(
+            <MonthNavigator
+                label="November 2026"
+                onMonthClick={onMonthClick}
+                onPreviousMonth={vi.fn()}
+                onNextMonth={vi.fn()}
+            />,
+        )
+
+        const monthButton = screen.getByRole('button', {
+            name: 'Choose month: November 2026',
+        })
+        expect(monthButton.querySelector('button')).toBeNull()
+        await user.tab()
+        await user.tab()
+        expect(monthButton).toHaveFocus()
+        expect(monthButton).toHaveClass('focus-visible:ring-2')
+        await user.keyboard('{Enter}')
+        await user.keyboard(' ')
+
+        expect(onMonthClick).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps the label non-interactive when month selection is unavailable', () => {
+        render(<MonthNavigator label="November 2026" />)
+
+        expect(screen.queryByRole('button', { name: /choose month/i })).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Go to previous month' })).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Go to next month' })).toBeDisabled()
+    })
+
+    it('disables explicitly unavailable navigation controls', () => {
+        render(
+            <MonthNavigator
+                label="November 2026"
+                onPreviousMonth={vi.fn()}
+                onNextMonth={vi.fn()}
+                previousMonthDisabled
+            />,
+        )
+
+        expect(screen.getByRole('button', { name: 'Go to previous month' })).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Go to next month' })).toBeEnabled()
+    })
+})

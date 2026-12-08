@@ -5,14 +5,14 @@ import { toTransactionRequestParams } from '@/features/transactions/utils/transa
 import { useTransactionsLayoutContext } from '@/features/transactions/layouts/transactions-layout-context'
 
 export const TransactionsOverviewPage = () => {
-    const { period, filters, selectionKey, transactionSearch, reportCount } =
+    const { month, filters, selectionKey, transactionSearch, reportCount } =
         useTransactionsLayoutContext()
     const params = useMemo(
         () => ({
-            ...toTransactionRequestParams(period, filters, 1),
+            ...toTransactionRequestParams(month, filters, 1),
             pageSize: 1,
         }),
-        [period, filters],
+        [month, filters],
     )
     const transactionsQuery = useTransactions(params)
     const refetchTransactions = transactionsQuery.refetch

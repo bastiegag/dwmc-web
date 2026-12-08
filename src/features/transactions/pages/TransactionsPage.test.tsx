@@ -207,7 +207,7 @@ describe('TransactionsPage', () => {
         expect(screen.getByText('Cached transaction')).toBeInTheDocument()
     })
 
-    it('commits period and filters together and resets pagination after Apply', async () => {
+    it('commits month and filters together and resets pagination after Apply', async () => {
         const user = userEvent.setup()
         const requests: Array<{ page: string; type: string | null; month: string | null }> = []
         server.use(
@@ -236,7 +236,7 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByRole('button', { name: 'Next transaction page' }))
         expect(await screen.findByText('Page 2')).toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: 'Choose period: June 2026' }))
+        await user.click(screen.getByRole('button', { name: 'Choose month: June 2026' }))
         await user.click(screen.getByRole('tab', { name: 'Filters' }))
         await user.click(screen.getByRole('combobox', { name: 'Type' }))
         await user.click(await screen.findByRole('option', { name: 'Income' }))
@@ -265,7 +265,7 @@ describe('TransactionsPage', () => {
         ).toHaveTextContent('Page 1 of 2')
     })
 
-    it('uses the selected range for queries and displays the total result count', async () => {
+    it('normalizes a legacy period URL and requests its month with the total result count', async () => {
         const requests: URL[] = []
         server.use(
             http.get('http://localhost:8787/transactions*', ({ request }) => {
@@ -281,61 +281,50 @@ describe('TransactionsPage', () => {
 
         expect(await screen.findByText('One result')).toBeInTheDocument()
         expect(screen.getByText('9 transactions')).toBeInTheDocument()
-        expect(requests[0]?.searchParams.get('startDate')).toBe('2026-11-23')
-        expect(requests[0]?.searchParams.get('endDate')).toBe('2026-11-29')
-        expect(requests[0]?.searchParams.has('month')).toBe(false)
+        expect(requests[0]?.searchParams.get('month')).toBe('2026-11')
+        expect(requests[0]?.searchParams.has('startDate')).toBe(false)
+        expect(requests[0]?.searchParams.has('endDate')).toBe(false)
+        await waitFor(() => {
+            expect(screen.getByTestId('location-probe')).toHaveTextContent(
+                '/transactions/list?month=2026-11',
+            )
+        })
     })
 
     it('discards cancelled drafts and restores applied values when reopened', async () => {
         const user = userEvent.setup()
         renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE')
 
-        await user.click(screen.getByRole('button', { name: 'Choose period: November 2026' }))
-        await user.click(screen.getByRole('button', { name: 'Yearly' }))
+        await user.click(screen.getByRole('button', { name: 'Choose month: November 2026' }))
+        await user.click(screen.getByRole('button', { name: 'Next month' }))
         await user.click(screen.getByRole('button', { name: 'Cancel' }))
-        await user.click(screen.getByRole('button', { name: 'Choose period: November 2026' }))
+        await user.click(screen.getByRole('button', { name: 'Choose month: November 2026' }))
 
-        expect(screen.getByRole('button', { name: 'Monthly' })).toHaveAttribute(
-            'aria-pressed',
-            'true',
-        )
+        expect(screen.getByRole('combobox', { name: 'Month' })).toHaveTextContent('November')
         await user.click(screen.getByRole('tab', { name: 'Filters' }))
         expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Expense')
     })
 
-    it('closes on Escape and restores focus to the period trigger', async () => {
+    it('closes on Escape and restores focus to the month trigger', async () => {
         const user = userEvent.setup()
         renderTransactionsPage()
 
-        const trigger = screen.getByRole('button', { name: /^Choose period:/ })
+        const trigger = screen.getByRole('button', { name: /^Choose month:/ })
         await user.click(trigger)
-        expect(screen.getByRole('dialog', { name: 'Period & Filters' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Month & Filters' })).toBeInTheDocument()
 
         await user.keyboard('{Escape}')
 
-        expect(screen.queryByRole('dialog', { name: 'Period & Filters' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('dialog', { name: 'Month & Filters' })).not.toBeInTheDocument()
         expect(trigger).toHaveFocus()
     })
 
-    it('disables period arrows for custom ranges', async () => {
-        renderTransactionsPage(
-            null,
-            '/transactions/list?period=custom&startDate=2026-11-05&endDate=2026-11-22',
-        )
-
-        expect(screen.getByLabelText('Go to previous period')).toBeDisabled()
-        expect(screen.getByLabelText('Go to next period')).toBeDisabled()
-    })
-
-    it('defaults new transaction dates inside non-month periods', async () => {
+    it('defaults new transaction dates to the start of the selected month', async () => {
         const user = userEvent.setup()
-        renderTransactionsPage(
-            <PrimaryActionButton />,
-            '/transactions/list?period=custom&startDate=2026-05-10&endDate=2026-05-20',
-        )
+        renderTransactionsPage(<PrimaryActionButton />, '/transactions/list?month=2026-05')
 
         await user.click(screen.getByTestId('primary-action-button'))
 
-        expect(screen.getByLabelText(/Date/)).toHaveTextContent('May 10')
+        expect(screen.getByLabelText(/Date/)).toHaveTextContent('May 1')
     })
 })

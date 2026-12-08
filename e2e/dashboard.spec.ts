@@ -59,8 +59,8 @@ test('renders the current month summary with financial totals and recent activit
     await page.goto('/dashboard?month=2026-05')
     await expect(page).toHaveURL('/dashboard')
     await expect.poll(() => requestedMonths).toContain('2026-06')
-    await expect(page.getByLabel('Go to previous period')).toBeHidden()
-    await expect(page.getByLabel('Go to next period')).toBeHidden()
+    await expect(page.getByLabel('Go to previous month')).toBeHidden()
+    await expect(page.getByLabel('Go to next month')).toBeHidden()
 
     await expect(page.getByText('Income')).toBeVisible()
     await expect(page.getByText(/1.*250,00/)).toBeVisible()
@@ -97,11 +97,11 @@ test('canonicalizes Dashboard month state while preserving Transactions and Budg
     await page.goto('/dashboard?month=2026-05')
 
     await expect(page).toHaveURL('/dashboard')
-    await expect(page.getByLabel('Go to previous period')).toBeHidden()
+    await expect(page.getByLabel('Go to previous month')).toBeHidden()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Transactions' }).click()
     await expect(page).toHaveURL('/transactions')
-    await expect(page.getByRole('button', { name: 'Choose period: May 2026' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose month: May 2026' })).toBeVisible()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Budgets' }).click()
     await expect(page).toHaveURL('/budgets?month=2026-05')

@@ -190,10 +190,10 @@ test.describe('App Layout', () => {
             await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
-        test('period navigator updates the Transactions URL', async ({ page }) => {
+        test('month navigator updates the Transactions URL', async ({ page }) => {
             await page.goto('/transactions?month=2026-12')
 
-            await page.getByLabel('Go to next period').click()
+            await page.getByLabel('Go to next month').click()
             await expect(page).toHaveURL('/transactions?month=2027-01')
         })
 
@@ -203,18 +203,18 @@ test.describe('App Layout', () => {
             await page.goto('/budgets?month=2026-05')
             const historyLength = await page.evaluate(() => window.history.length)
 
-            await page.getByLabel('Go to next period').click()
+            await page.getByLabel('Go to next month').click()
 
             await expect(page).toHaveURL('/budgets?month=2026-06')
             await expect.poll(() => page.evaluate(() => window.history.length)).toBe(historyLength)
         })
 
-        test('does not render a period navigator on the Dashboard', async ({ page }) => {
+        test('does not render a month navigator on the Dashboard', async ({ page }) => {
             await page.goto('/dashboard?month=2026-12')
 
             await expect(page).toHaveURL('/dashboard')
-            await expect(page.getByLabel('Go to previous period')).toBeHidden()
-            await expect(page.getByLabel('Go to next period')).toBeHidden()
+            await expect(page.getByLabel('Go to previous month')).toBeHidden()
+            await expect(page.getByLabel('Go to next month')).toBeHidden()
         })
     })
 })

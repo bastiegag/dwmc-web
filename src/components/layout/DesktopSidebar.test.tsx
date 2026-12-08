@@ -41,7 +41,7 @@ describe('DesktopSidebar', () => {
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-07')
     })
 
-    it('preserves transaction period and filters without carrying History pagination', async () => {
+    it('preserves transaction month and filters without carrying History pagination', async () => {
         const user = userEvent.setup()
         render(
             <>
@@ -49,9 +49,7 @@ describe('DesktopSidebar', () => {
                 <MonthLocationProbe />
             </>,
             {
-                initialEntries: [
-                    '/transactions/list?period=weekly&week=2026-06-29&search=coffee&page=3',
-                ],
+                initialEntries: ['/transactions/list?month=2026-06&search=coffee&page=3'],
             },
         )
 
@@ -61,7 +59,7 @@ describe('DesktopSidebar', () => {
         await user.click(transactionsLink)
 
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
-            '/transactions?period=weekly&week=2026-06-29&search=coffee',
+            '/transactions?month=2026-06&search=coffee',
         )
     })
 })

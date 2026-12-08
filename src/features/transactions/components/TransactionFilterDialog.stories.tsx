@@ -6,8 +6,7 @@ import { Button } from '@/components/ui'
 import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
-import { PeriodNavigator } from '@/shared/period'
-import type { Period } from '@/shared/period'
+import { formatMonthLabel, MonthNavigator } from '@/shared/month'
 import TransactionFilterDialog from './TransactionFilterDialog'
 
 const accounts: Account[] = [
@@ -50,60 +49,52 @@ const sections: SectionWithCategories[] = [
 
 const ControlledDialog = (args: ComponentProps<typeof TransactionFilterDialog>) => {
     const [open, setOpen] = useState(true)
-    const [period, setPeriod] = useState<Period>(args.period)
+    const [month, setMonth] = useState(args.month)
     const [filters, setFilters] = useState<TransactionFilterValues>(args.filters)
 
     return (
         <>
             <Button type="button" onClick={() => setOpen(true)}>
-                Open period and filters
+                Open month and filters
             </Button>
             <TransactionFilterDialog
                 {...args}
                 open={open}
-                period={period}
+                month={month}
                 filters={filters}
                 onOpenChange={setOpen}
-                onApply={(nextPeriod, nextFilters) => {
-                    setPeriod(nextPeriod)
+                onApply={(nextMonth, nextFilters) => {
+                    setMonth(nextMonth)
                     setFilters(nextFilters)
-                    args.onApply(nextPeriod, nextFilters)
+                    args.onApply(nextMonth, nextFilters)
                 }}
             />
         </>
     )
 }
 
-const IntegratedPeriodNavigator = (args: ComponentProps<typeof TransactionFilterDialog>) => {
+const IntegratedMonthNavigator = (args: ComponentProps<typeof TransactionFilterDialog>) => {
     const [open, setOpen] = useState(false)
-    const [period, setPeriod] = useState<Period>(args.period)
+    const [month, setMonth] = useState(args.month)
     const [filters, setFilters] = useState<TransactionFilterValues>(args.filters)
-    const label =
-        period.mode === 'monthly'
-            ? 'November 2026'
-            : period.mode === 'weekly'
-              ? 'Nov 23 – Nov 29, 2026'
-              : period.mode === 'yearly'
-                ? String(period.year)
-                : `${period.startDate} – ${period.endDate}`
 
     return (
         <div className="w-full max-w-[420px]">
-            <PeriodNavigator
-                label={label}
+            <MonthNavigator
+                label={formatMonthLabel(month, 'en-CA')}
                 subtitle="23 transactions"
-                onPeriodClick={() => setOpen(true)}
+                onMonthClick={() => setOpen(true)}
             />
             <TransactionFilterDialog
                 {...args}
                 open={open}
-                period={period}
+                month={month}
                 filters={filters}
                 onOpenChange={setOpen}
-                onApply={(nextPeriod, nextFilters) => {
-                    setPeriod(nextPeriod)
+                onApply={(nextMonth, nextFilters) => {
+                    setMonth(nextMonth)
                     setFilters(nextFilters)
-                    args.onApply(nextPeriod, nextFilters)
+                    args.onApply(nextMonth, nextFilters)
                 }}
             />
         </div>
@@ -111,12 +102,12 @@ const IntegratedPeriodNavigator = (args: ComponentProps<typeof TransactionFilter
 }
 
 const meta = {
-    title: 'Design System/Product/Transactions/Period and Filters Dialog',
+    title: 'Design System/Product/Transactions/Month and Filters Dialog',
     component: TransactionFilterDialog,
     tags: ['autodocs'],
     args: {
         open: true,
-        period: { mode: 'monthly', month: '2026-11' },
+        month: '2026-11',
         filters: { search: '' },
         accounts,
         sections,
@@ -131,22 +122,8 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-export const WeeklySelection: Story = {
-    args: { period: { mode: 'weekly', anchorDate: '2026-11-23' } },
-}
-
-export const MonthlySelection: Story = {
-    args: { period: { mode: 'monthly', month: '2026-11' } },
-}
-
-export const YearlySelection: Story = {
-    args: { period: { mode: 'yearly', year: 2026 } },
-}
-
-export const CustomRange: Story = {
-    args: {
-        period: { mode: 'custom', startDate: '2026-11-05', endDate: '2026-11-22' },
-    },
+export const MonthSelection: Story = {
+    args: { month: '2026-11' },
 }
 
 export const ActiveFilters: Story = {
@@ -157,19 +134,6 @@ export const ActiveFilters: Story = {
             accountId: 'account-chequing',
             categoryId: 'category-groceries',
         },
-    },
-}
-
-export const CustomRangeValidationError: Story = {
-    args: {
-        period: { mode: 'custom', startDate: '2026-11-23', endDate: '2026-11-22' },
-    },
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Apply' }))
-        await expect(canvas.getByRole('alert')).toHaveTextContent(
-            'End date must be on or after start date.',
-        )
     },
 }
 
@@ -186,22 +150,19 @@ export const ResetDraftFilters: Story = {
 export const ApplySelection: Story = {
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Yearly' }))
+        await userEvent.click(canvas.getByRole('button', { name: 'Next month' }))
         await userEvent.click(canvas.getByRole('button', { name: 'Apply' }))
-        await expect(args.onApply).toHaveBeenCalledWith(
-            { mode: 'yearly', year: 2026 },
-            { search: '' },
-        )
+        await expect(args.onApply).toHaveBeenCalledWith('2026-12', { search: '' })
     },
 }
 
-export const PeriodNavigatorIntegration: Story = {
+export const MonthNavigatorIntegration: Story = {
     args: { open: false },
-    render: (args) => <IntegratedPeriodNavigator {...args} />,
+    render: (args) => <IntegratedMonthNavigator {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose period: November 2026' }))
-        const dialog = await canvas.findByRole('dialog', { name: 'Period & Filters' })
+        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
+        const dialog = await canvas.findByRole('dialog', { name: 'Month & Filters' })
         await waitFor(() => expect(dialog).toBeVisible())
     },
 }

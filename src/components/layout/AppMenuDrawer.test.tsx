@@ -35,7 +35,7 @@ describe('AppMenuDrawer', () => {
                 <AppMenuDrawer onLogout={vi.fn()} />
                 <MonthLocationProbe />
             </>,
-            { initialEntries: ['/transactions?period=weekly&week=2026-06-29&search=coffee'] },
+            { initialEntries: ['/transactions?month=2026-06&search=coffee'] },
         )
 
         const trigger = screen.getByRole('button', { name: 'Open menu' })

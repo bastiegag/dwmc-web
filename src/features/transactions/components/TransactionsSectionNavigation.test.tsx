@@ -4,15 +4,14 @@ import { TransactionsSectionNavigation } from './TransactionsSectionNavigation'
 
 describe('TransactionsSectionNavigation', () => {
     it('preserves transaction state and marks the active view', () => {
-        render(
-            <TransactionsSectionNavigation search="?period=weekly&week=2026-06-29&search=coffee" />,
-            { initialEntries: ['/transactions/list?period=weekly&week=2026-06-29&search=coffee'] },
-        )
+        render(<TransactionsSectionNavigation search="?month=2026-06&search=coffee" />, {
+            initialEntries: ['/transactions/list?month=2026-06&search=coffee'],
+        })
 
         expect(screen.getByRole('navigation', { name: 'Transactions views' })).toBeInTheDocument()
         expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
             'href',
-            '/transactions?period=weekly&week=2026-06-29&search=coffee',
+            '/transactions?month=2026-06&search=coffee',
         )
         expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
             'aria-current',
@@ -20,7 +19,7 @@ describe('TransactionsSectionNavigation', () => {
         )
         expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
             'href',
-            '/transactions/list?period=weekly&week=2026-06-29&search=coffee',
+            '/transactions/list?month=2026-06&search=coffee',
         )
     })
 })

@@ -144,7 +144,7 @@ test.describe('Hamburger menu', () => {
         })
 
         test('navigates to Categories without carrying transaction filters', async ({ page }) => {
-            await page.goto('/transactions/list?period=weekly&week=2026-06-29&search=coffee')
+            await page.goto('/transactions/list?month=2026-06&search=coffee')
             const trigger = page.locator('button[aria-label="Open menu"]')
             const dialog = await openMenu(page)
             await dialog.getByRole('link', { name: 'Categories' }).click()

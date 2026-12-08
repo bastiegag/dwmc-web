@@ -32,8 +32,8 @@ describe('AppLayout', () => {
 
     it('keeps Dashboard independent of transaction navigation and stale month queries', () => {
         renderAppLayout('/dashboard?month=2026-06')
-        expect(screen.queryByRole('button', { name: /previous period/i })).not.toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /next period/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /previous month/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /next month/i })).not.toBeInTheDocument()
         expect(
             screen.queryByRole('navigation', { name: 'Dashboard sections' }),
         ).not.toBeInTheDocument()
@@ -48,19 +48,19 @@ describe('AppLayout', () => {
         expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument()
     })
 
-    it('renders the monthly period navigator on Budgets', () => {
+    it('renders the month navigator on Budgets', () => {
         renderAppLayout('/budgets?month=2026-06')
-        expect(screen.getByRole('button', { name: /previous period/i })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /next period/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
     })
 
-    it('leaves the transaction period navigator to the nested Transactions layout', () => {
+    it('leaves the transaction month navigator to the nested Transactions layout', () => {
         renderAppLayout('/transactions/list?month=2026-06')
-        expect(screen.queryByRole('button', { name: /previous period/i })).not.toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /next period/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /previous month/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /next month/i })).not.toBeInTheDocument()
     })
 
-    it('hides the period navigator on routes that do not need it', () => {
+    it('hides the month navigator on routes that do not need it', () => {
         renderAppLayout('/accounts')
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })

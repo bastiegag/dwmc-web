@@ -28,43 +28,43 @@ The protected app index route redirects to `/dashboard`.
 The protected `/tools` index redirects to `/tools/settings`.
 The `/tools/categories` path redirects to `/categories`.
 
-## Period and Filter Navigation
+## Month and Filter Navigation
 
-Budgets stores its selected month in the URL as `month=YYYY-MM`. Transactions
-keeps that convention for monthly periods and stores other selected periods and
-filters in its own URL state. The Dashboard always uses the current local
-calendar month and does not use this URL state.
+Budgets and Transactions store their selected month in the URL as
+`month=YYYY-MM`. The Dashboard always uses the current local calendar month and
+does not use this URL state.
 
 Rules:
 
-- If `month` is missing or invalid on Budgets and monthly Transactions, those
-  pages use the current month.
-- Transaction periods use these parameters:
-    - Monthly: `month=YYYY-MM` (the legacy-compatible default).
-    - Weekly: `period=weekly&week=YYYY-MM-DD`, where `week` is the Monday date.
-    - Yearly: `period=yearly&year=YYYY`.
-    - Custom: `period=custom&startDate=YYYY-MM-DD&endDate=YYYY-MM-DD`.
+- If `month` is missing or invalid on Budgets or Transactions, the page uses
+  the current local month.
+- `month=YYYY-MM` is the canonical Transactions URL parameter.
+- Legacy multi-period Transactions URLs are normalized with replacement
+  history before the page uses them: a weekly URL maps to the month containing
+  its `week` date, a yearly URL maps to January of that year, and a custom
+  range maps to the month containing its `startDate`. A valid `month` takes
+  precedence; malformed legacy URLs fall back to the current month. Legacy
+  range parameters are removed, and stale pagination is removed when converting
+  a non-month range.
 - Transaction filters use `search`, `type`, `accountId`, and `categoryId`.
-  Invalid period values fall back to a valid `month` when supplied, otherwise
-  to the current local month. Invalid transaction types and overlong searches
-  are ignored.
-- The Period & Filters dialog edits drafts; Apply commits the period and filters
+  Invalid transaction types and overlong searches are ignored.
+- The Month & Filters dialog edits drafts; Apply commits the month and filters
   together, resets pagination, and writes one URL history entry. Cancel and
-  Escape discard drafts. Previous/next period actions also update URL state.
-- Transaction API requests map monthly periods to `month`; weekly, yearly, and
-  custom periods map to inclusive `startDate` and `endDate`. The URL's `week`
-  and `year` fields are UI state, not API query parameters.
-- Transactions period/filter parameters are not carried to Dashboard or
+  Escape discard drafts. Previous/next month actions update URL state.
+- Transaction requests use `month=YYYY-MM`. The backend's inclusive
+  `startDate` and `endDate` query parameters remain available to API clients,
+  but the frontend no longer selects or requests date ranges.
+- Transaction month and filter parameters are not carried to Dashboard or
   Budgets navigation.
 - Dashboard ignores a `month` parameter and removes only that parameter from
   its URL with replacement history. Other query parameters are preserved.
 - The Dashboard refreshes its current month at local month rollover and when
   the window regains focus or visibility.
 - The selected month is not stored in localStorage.
-- Budgets and monthly Transactions use URL-selected months; the Dashboard uses
-  the current month independently.
+- Budgets and Transactions use URL-selected months; the Dashboard uses the
+  current month independently.
 - App navigation preserves monthly selection where applicable and does not
-  carry transaction-only period or filter parameters to Dashboard or Budgets.
+  carry transaction-only month or filter parameters to Dashboard or Budgets.
 
 Examples:
 
@@ -75,8 +75,8 @@ Examples:
 
 ## Transactions Section
 
-Transactions shares one layout and URL-backed period/filter selection across
-its two child views:
+Transactions shares one layout and URL-backed month/filter selection across its
+two child views:
 
 - **Overview** at `/transactions` is a structural landing page for future
   transaction insights. It reports the matching transaction count without
@@ -84,20 +84,19 @@ its two child views:
 - **History** at `/transactions/list` owns the existing transaction list,
   pagination, editing, and archive workflows.
 - The secondary Overview/History navigation is available on both views.
-  Switching views preserves period, filters, and unrelated query parameters,
+  Switching views preserves month, filters, and unrelated query parameters,
   while dropping the History-only `page` parameter.
-- The shared Transactions layout owns the PeriodNavigator, Period & Filters
+- The shared Transactions layout owns the MonthNavigator, Month & Filters
   dialog, transaction creation/edit dialog, and primary action. Neither view
   mounts a duplicate dialog or navigator.
 
-## Period Navigator
+## Month Navigator
 
-The shared controlled PeriodNavigator is rendered by the Transactions page and
-by the app layout on Budgets. Transactions displays its selected-period label
-and matching transaction count, opens the Period & Filters dialog from the
-label, and navigates according to the active period. Custom periods disable
-arrows. Budgets remains monthly. Dashboard is current-month-only and has no
-PeriodNavigator.
+The shared controlled MonthNavigator is rendered by the Transactions layout
+and by the app layout on Budgets. Transactions displays its selected-month
+label and matching transaction count, opens the Month & Filters dialog from the
+label, and navigates month by month. Budgets uses the same component.
+The Dashboard is current-month-only and has no MonthNavigator.
 
 The component is presentation-only; pages provide labels, counts, URL-backed
 state, and callbacks.
@@ -105,7 +104,7 @@ state, and callbacks.
 ## Mobile Navigation
 
 The mobile bottom navigation links to the main app destinations and preserves
-the monthly selection for Budgets. It preserves Transactions period/filter
+the monthly selection for Budgets. It preserves Transactions month/filter
 state when navigating between its Overview and History destinations and drops
 History pagination.
 

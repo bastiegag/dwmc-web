@@ -42,7 +42,7 @@ const createStoryQueryClient = () => {
             mutations: { retry: false },
         },
     })
-    const period = { mode: 'monthly', month: '2026-11' } as const
+    const month = '2026-11'
     const filters = { search: '' }
     const response = {
         data: [storyTransaction],
@@ -57,13 +57,13 @@ const createStoryQueryClient = () => {
     )
     queryClient.setQueryData(
         transactionQueryKeys.list({
-            ...toTransactionRequestParams(period, filters, 1),
+            ...toTransactionRequestParams(month, filters, 1),
             pageSize: 1,
         }),
         response,
     )
     queryClient.setQueryData(
-        transactionQueryKeys.list(toTransactionRequestParams(period, filters, 1)),
+        transactionQueryKeys.list(toTransactionRequestParams(month, filters, 1)),
         response,
     )
 
@@ -108,7 +108,7 @@ export const History: Story = {
 export const FilterDialog: Story = {
     render: () => <LayoutStory initialEntry="/transactions?month=2026-11" />,
     play: async ({ canvas, userEvent }) => {
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose period: November 2026' }))
+        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
     },
 }
 

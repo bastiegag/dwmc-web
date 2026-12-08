@@ -35,16 +35,16 @@ describe('AppBottomNavigation', () => {
         )
     })
 
-    it('preserves transaction period and filters without History pagination', () => {
+    it('preserves transaction month and filters without History pagination', () => {
         renderMonthAwareNavigation(
             <AppBottomNavigation />,
             '2026-06',
-            '/transactions/list?period=weekly&week=2026-06-29&search=coffee&page=3',
+            '/transactions/list?month=2026-06&search=coffee&page=3',
         )
 
         expect(screen.getByRole('link', { name: 'Transactions' })).toHaveAttribute(
             'href',
-            '/transactions?period=weekly&week=2026-06-29&search=coffee',
+            '/transactions?month=2026-06&search=coffee',
         )
     })
 })

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addMonths, formatMonthLabel, getCurrentMonth, isValidMonth } from '@/shared/month'
+import {
+    addMonths,
+    formatMonthLabel,
+    getCurrentMonth,
+    getMonthRange,
+    isValidMonth,
+} from '@/shared/month'
 
 describe('month utilities', () => {
     afterEach(() => {
@@ -28,6 +34,17 @@ describe('month utilities', () => {
 
     it('formats the requested month without a timezone shift', () => {
         expect(formatMonthLabel('2026-01', 'en-US')).toBe('January 2026')
+    })
+
+    it.each([
+        ['2024-02', { startDate: '2024-02-01', endDate: '2024-02-29' }],
+        ['2026-11', { startDate: '2026-11-01', endDate: '2026-11-30' }],
+    ])('returns inclusive date bounds for %s', (month, range) => {
+        expect(getMonthRange(month)).toEqual(range)
+    })
+
+    it('rejects invalid month ranges', () => {
+        expect(() => getMonthRange('2026-13')).toThrow(RangeError)
     })
 
     it.each([

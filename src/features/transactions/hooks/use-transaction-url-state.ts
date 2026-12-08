@@ -1,26 +1,37 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { Period } from '@/shared/period'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
 import {
     buildTransactionSearchParams,
     normalizeTransactionFilterValues,
+    normalizeLegacyTransactionSearchParams,
     parseTransactionUrlState,
 } from '@/features/transactions/utils/transaction-url-state'
 
 export const useTransactionUrlState = () => {
     const [searchParams, setSearchParams] = useSearchParams()
-    const { period, filters } = useMemo(
-        () => parseTransactionUrlState(searchParams),
+    const normalizedLegacySearchParams = useMemo(
+        () => normalizeLegacyTransactionSearchParams(searchParams),
         [searchParams],
     )
+    const currentSearchParams = normalizedLegacySearchParams ?? searchParams
+    const { month, filters } = useMemo(
+        () => parseTransactionUrlState(currentSearchParams),
+        [currentSearchParams],
+    )
+
+    useEffect(() => {
+        if (normalizedLegacySearchParams) {
+            setSearchParams(normalizedLegacySearchParams, { replace: true })
+        }
+    }, [normalizedLegacySearchParams, setSearchParams])
 
     const commit = useCallback(
-        (nextPeriod: Period, nextFilters: TransactionFilterValues) => {
+        (nextMonth: string, nextFilters: TransactionFilterValues) => {
             setSearchParams(
                 buildTransactionSearchParams(
                     searchParams,
-                    nextPeriod,
+                    nextMonth,
                     normalizeTransactionFilterValues(nextFilters),
                 ),
             )
@@ -28,5 +39,5 @@ export const useTransactionUrlState = () => {
         [searchParams, setSearchParams],
     )
 
-    return { period, filters, commit }
+    return { month, filters, commit }
 }

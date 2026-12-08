@@ -1,11 +1,5 @@
-import { getCurrentMonth, isValidMonth } from '@/shared/month/utils/month.utils'
-import {
-    getPeriodRange,
-    isValidCustomRange,
-    isValidPeriod,
-    toTransactionQueryParams,
-} from '@/shared/period'
-import type { Period } from '@/shared/period'
+import { getCurrentMonth, isValidMonth } from '@/shared/month'
+import { isValidDateOnly } from '@/shared/date'
 import type {
     GetTransactionsParams,
     TransactionFilterValues,
@@ -28,6 +22,8 @@ const controlledSearchParams = [
     'page',
 ]
 
+const legacyPeriodParams = ['period', 'week', 'year', 'startDate', 'endDate']
+
 const isTransactionType = (value: string | null): value is TransactionType =>
     value === 'INCOME' || value === 'EXPENSE' || value === 'TRANSFER'
 
@@ -47,44 +43,37 @@ export const normalizeTransactionFilterValues = (
     }
 }
 
-const getFallbackPeriod = (searchParams: URLSearchParams): Period => {
+const getLegacyMonth = (searchParams: URLSearchParams): string | undefined => {
     const month = searchParams.get('month')
-    return {
-        mode: 'monthly',
-        month: isValidMonth(month) ? month : getCurrentMonth(),
+    if (isValidMonth(month)) return month
+
+    const period = searchParams.get('period')
+    if (period === 'weekly') {
+        const week = searchParams.get('week')
+        return week && isValidDateOnly(week) ? week.slice(0, 7) : undefined
     }
+    if (period === 'yearly') {
+        const year = searchParams.get('year')
+        if (year && /^\d{4}$/.test(year) && Number(year) >= 1) return `${year}-01`
+    }
+    if (period === 'custom' || !period) {
+        const startDate = searchParams.get('startDate')
+        return startDate && isValidDateOnly(startDate) ? startDate.slice(0, 7) : undefined
+    }
+
+    return undefined
 }
 
-const getPeriodFromSearchParams = (searchParams: URLSearchParams): Period => {
-    const mode = searchParams.get('period')
+export const normalizeLegacyTransactionSearchParams = (
+    searchParams: URLSearchParams,
+): URLSearchParams | null => {
+    if (!legacyPeriodParams.some((key) => searchParams.has(key))) return null
 
-    if (mode === null || mode === 'monthly') return getFallbackPeriod(searchParams)
-
-    if (mode === 'weekly') {
-        const week = searchParams.get('week')
-        if (week) {
-            const period = { mode: 'weekly', anchorDate: week } as const
-            if (isValidPeriod(period) && getPeriodRange(period).startDate === week) return period
-        }
-    }
-
-    if (mode === 'yearly') {
-        const year = searchParams.get('year')
-        if (year && /^\d{4}$/.test(year)) {
-            const period = { mode: 'yearly', year: Number(year) } as const
-            if (isValidPeriod(period)) return period
-        }
-    }
-
-    if (mode === 'custom') {
-        const startDate = searchParams.get('startDate')
-        const endDate = searchParams.get('endDate')
-        if (startDate && endDate && isValidCustomRange(startDate, endDate)) {
-            return { mode: 'custom', startDate, endDate }
-        }
-    }
-
-    return getFallbackPeriod(searchParams)
+    const normalized = new URLSearchParams(searchParams)
+    legacyPeriodParams.forEach((key) => normalized.delete(key))
+    normalized.set('month', getLegacyMonth(searchParams) ?? getCurrentMonth())
+    if (searchParams.get('period') !== 'monthly') normalized.delete('page')
+    return normalized
 }
 
 export const parseTransactionUrlState = (searchParams: URLSearchParams) => {
@@ -100,40 +89,23 @@ export const parseTransactionUrlState = (searchParams: URLSearchParams) => {
         ...(rawCategoryId ? { categoryId: rawCategoryId } : {}),
     })
 
+    const monthParam = searchParams.get('month')
     return {
-        period: getPeriodFromSearchParams(searchParams),
+        month: isValidMonth(monthParam) ? monthParam : getCurrentMonth(),
         filters,
     }
 }
 
 export const buildTransactionSearchParams = (
     current: URLSearchParams,
-    period: Period,
+    month: string,
     filters: TransactionFilterValues,
 ): URLSearchParams => {
-    if (!isValidPeriod(period)) throw new RangeError('Invalid transaction period.')
+    if (!isValidMonth(month)) throw new RangeError('Invalid transaction month.')
 
     const searchParams = new URLSearchParams(current)
     controlledSearchParams.forEach((key) => searchParams.delete(key))
-
-    switch (period.mode) {
-        case 'monthly':
-            searchParams.set('month', period.month)
-            break
-        case 'weekly':
-            searchParams.set('period', 'weekly')
-            searchParams.set('week', getPeriodRange(period).startDate)
-            break
-        case 'yearly':
-            searchParams.set('period', 'yearly')
-            searchParams.set('year', String(period.year).padStart(4, '0'))
-            break
-        case 'custom':
-            searchParams.set('period', 'custom')
-            searchParams.set('startDate', period.startDate)
-            searchParams.set('endDate', period.endDate)
-            break
-    }
+    searchParams.set('month', month)
 
     const normalizedFilters = normalizeTransactionFilterValues(filters)
     if (normalizedFilters.search) searchParams.set('search', normalizedFilters.search)
@@ -146,22 +118,26 @@ export const buildTransactionSearchParams = (
 
 export const getTransactionNavigationSearch = (search: string): string => {
     const current = new URLSearchParams(search)
-    const { period, filters } = parseTransactionUrlState(current)
-    const normalized = buildTransactionSearchParams(current, period, filters).toString()
+    const normalizedCurrent = normalizeLegacyTransactionSearchParams(current) ?? current
+    const { month, filters } = parseTransactionUrlState(normalizedCurrent)
+    const normalized = buildTransactionSearchParams(normalizedCurrent, month, filters).toString()
     return normalized ? `?${normalized}` : ''
 }
 
 export const toTransactionRequestParams = (
-    period: Period,
+    month: string,
     filters: TransactionFilterValues,
     page: number,
-): GetTransactionsParams => ({
-    ...toTransactionQueryParams(period),
-    ...normalizeTransactionFilterValues(filters),
-    page,
-})
+): GetTransactionsParams => {
+    if (!isValidMonth(month)) throw new RangeError('Invalid transaction month.')
+    return {
+        month,
+        ...normalizeTransactionFilterValues(filters),
+        page,
+    }
+}
 
 export const getTransactionUrlStateKey = (
-    period: Period,
+    month: string,
     filters: TransactionFilterValues,
-): string => JSON.stringify([period, normalizeTransactionFilterValues(filters)])
+): string => JSON.stringify([month, normalizeTransactionFilterValues(filters)])

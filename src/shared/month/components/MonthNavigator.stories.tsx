@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { PeriodNavigator } from './PeriodNavigator'
+import { MonthNavigator } from './MonthNavigator'
 
 const meta = {
-    title: 'Design System/Patterns/Period Navigation/Period Navigator',
-    component: PeriodNavigator,
+    title: 'Design System/Patterns/Month Navigation/Month Navigator',
+    component: MonthNavigator,
     tags: ['autodocs'],
     args: {
         label: 'November 2026',
-        onPrevious: fn(),
-        onNext: fn(),
+        onPreviousMonth: fn(),
+        onNextMonth: fn(),
     },
     decorators: [
         (Story) => (
@@ -22,11 +22,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Controlled, page-agnostic period navigation. Callers provide the label, optional subtitle, and navigation or selection callbacks.',
+                    'Controlled, page-agnostic month navigation. Callers provide the label, optional subtitle, and navigation or selection callbacks.',
             },
         },
     },
-} satisfies Meta<typeof PeriodNavigator>
+} satisfies Meta<typeof MonthNavigator>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -35,16 +35,8 @@ export const Monthly: Story = {
     args: { label: 'November 2026' },
 }
 
-export const Weekly: Story = {
-    args: { label: 'Nov 23 – Nov 29, 2026', subtitle: '23 transactions' },
-}
-
-export const Yearly: Story = {
-    args: { label: '2026', subtitle: '1 transaction' },
-}
-
-export const CustomRange: Story = {
-    args: { label: 'Nov 5 – Nov 22, 2026', subtitle: '0 transactions' },
+export const WithTransactionCount: Story = {
+    args: { label: 'November 2026', subtitle: '23 transactions' },
 }
 
 export const WithoutSubtitle: Story = {
@@ -68,34 +60,34 @@ export const LoadingSubtitle: Story = {
 }
 
 export const DisabledPrevious: Story = {
-    args: { label: 'November 2026', previousDisabled: true },
+    args: { label: 'November 2026', previousMonthDisabled: true },
 }
 
 export const DisabledNavigation: Story = {
-    args: { label: 'November 2026', previousDisabled: true, nextDisabled: true },
+    args: { label: 'November 2026', previousMonthDisabled: true, nextMonthDisabled: true },
 }
 
-export const InteractivePeriodLabel: Story = {
-    args: { label: 'November 2026', onPeriodClick: fn() },
+export const InteractiveMonthLabel: Story = {
+    args: { label: 'November 2026', onMonthClick: fn() },
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement)
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose period: November 2026' }))
-        await expect(args.onPeriodClick).toHaveBeenCalledOnce()
+        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
+        await expect(args.onMonthClick).toHaveBeenCalledOnce()
     },
 }
 
 export const LongLabel: Story = {
     args: {
-        label: 'November 23 through December 29, 2026',
+        label: 'November 2026',
         subtitle: '23 transactions',
     },
 }
 
 export const MobileViewport: Story = {
-    args: { label: 'Nov 23 – Nov 29, 2026', subtitle: '23 transactions' },
+    args: { label: 'November 2026', subtitle: '23 transactions' },
     render: (args) => (
         <div className="w-[320px]">
-            <PeriodNavigator {...args} />
+            <MonthNavigator {...args} />
         </div>
     ),
 }
@@ -104,7 +96,7 @@ export const DarkTheme: Story = {
     args: { label: 'November 2026', subtitle: '23 transactions' },
     render: (args) => (
         <div className="dark rounded-xl bg-background p-4">
-            <PeriodNavigator {...args} />
+            <MonthNavigator {...args} />
         </div>
     ),
 }

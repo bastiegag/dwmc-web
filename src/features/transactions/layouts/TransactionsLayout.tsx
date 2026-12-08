@@ -23,7 +23,7 @@ import {
 import type { Transaction } from '@/features/transactions/types/transaction.types'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 import {
-    getRememberedTransactionDateInRange,
+    getRememberedTransactionDate,
     rememberTransactionDate,
 } from '@/features/transactions/utils/transaction-date-storage'
 import {
@@ -32,13 +32,7 @@ import {
 } from '@/features/transactions/utils/transaction-form-values'
 import { getErrorMessage } from '@/shared/errors'
 import { formatLocalDate } from '@/shared/date'
-import {
-    PeriodNavigator,
-    formatPeriodLabel,
-    getNextPeriod,
-    getPeriodRange,
-    getPreviousPeriod,
-} from '@/shared/period'
+import { addMonths, formatMonthLabel, getMonthRange, MonthNavigator } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 import type {
     TransactionCountReport,
@@ -48,8 +42,8 @@ import type {
 export const TransactionsLayout = () => {
     const location = useLocation()
     const { user } = useAuth()
-    const { period, filters, commit } = useTransactionUrlState()
-    const selectionKey = getTransactionUrlStateKey(period, filters)
+    const { month, filters, commit } = useTransactionUrlState()
+    const selectionKey = getTransactionUrlStateKey(month, filters)
     const [countReport, setCountReport] = useState<{
         selectionKey: string
         report: TransactionCountReport
@@ -103,8 +97,8 @@ export const TransactionsLayout = () => {
     )
 
     const handleCommitSelection = useCallback(
-        (nextPeriod: typeof period, nextFilters: typeof filters) => {
-            commit(nextPeriod, normalizeTransactionFilterValues(nextFilters))
+        (nextMonth: string, nextFilters: typeof filters) => {
+            commit(nextMonth, normalizeTransactionFilterValues(nextFilters))
         },
         [commit],
     )
@@ -161,17 +155,17 @@ export const TransactionsLayout = () => {
             return toTransactionFormValues(activeTransaction)
         }
 
-        const { startDate, endDate } = getPeriodRange(period)
-        const rememberedDate = getRememberedTransactionDateInRange(user?.id, startDate, endDate)
+        const { startDate, endDate } = getMonthRange(month)
+        const rememberedDate = getRememberedTransactionDate(user?.id, month)
         const today = formatLocalDate()
         const date = rememberedDate ?? (today >= startDate && today <= endDate ? today : startDate)
 
         return createTransactionFormValues(date)
-    }, [activeTransaction, period, user?.id])
+    }, [activeTransaction, month, user?.id])
 
     const context = useMemo<TransactionsLayoutContext>(
         () => ({
-            period,
+            month,
             filters,
             selectionKey,
             transactionSearch,
@@ -181,7 +175,7 @@ export const TransactionsLayout = () => {
             openEdit,
         }),
         [
-            period,
+            month,
             filters,
             selectionKey,
             transactionSearch,
@@ -191,9 +185,6 @@ export const TransactionsLayout = () => {
             openEdit,
         ],
     )
-
-    const previousPeriod = getPreviousPeriod(period)
-    const nextPeriod = getNextPeriod(period)
 
     return (
         <section className="space-y-6" aria-labelledby="transactions-heading">
@@ -209,21 +200,13 @@ export const TransactionsLayout = () => {
             />
 
             <div className="space-y-2">
-                <PeriodNavigator
-                    label={formatPeriodLabel(period)}
+                <MonthNavigator
+                    label={formatMonthLabel(month, 'en-CA')}
                     subtitle={countSubtitle}
                     isSubtitleLoading={countIsLoading && !countIsError}
-                    onPrevious={
-                        previousPeriod
-                            ? () => handleCommitSelection(previousPeriod, filters)
-                            : undefined
-                    }
-                    onNext={
-                        nextPeriod ? () => handleCommitSelection(nextPeriod, filters) : undefined
-                    }
-                    onPeriodClick={() => setFilterDialogOpen(true)}
-                    previousDisabled={!previousPeriod}
-                    nextDisabled={!nextPeriod}
+                    onPreviousMonth={() => handleCommitSelection(addMonths(month, -1), filters)}
+                    onNextMonth={() => handleCommitSelection(addMonths(month, 1), filters)}
+                    onMonthClick={() => setFilterDialogOpen(true)}
                 />
                 {countIsError && currentCount ? (
                     <div className="flex justify-center">
@@ -240,7 +223,7 @@ export const TransactionsLayout = () => {
 
             <TransactionFilterDialog
                 open={isFilterDialogOpen}
-                period={period}
+                month={month}
                 filters={filters}
                 accounts={accounts}
                 sections={sections}

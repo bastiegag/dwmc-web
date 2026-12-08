@@ -1,8 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import { useLogout } from '@/features/auth'
 import { PrimaryActionProvider } from '@/shared/primary-action'
-import { useSelectedMonth } from '@/shared/month'
-import { PeriodNavigator } from '@/shared/period'
+import { MonthNavigator, useSelectedMonth } from '@/shared/month'
 import {
     AppTopBar,
     AppBottomNavigation,
@@ -32,10 +31,10 @@ export const AppLayout = () => {
 
                     {showMonthNav && (
                         <div className="flex p-4 items-center justify-center">
-                            <PeriodNavigator
+                            <MonthNavigator
                                 label={label}
-                                onPrevious={goToPreviousMonth}
-                                onNext={goToNextMonth}
+                                onPreviousMonth={goToPreviousMonth}
+                                onNextMonth={goToNextMonth}
                             />
                         </div>
                     )}

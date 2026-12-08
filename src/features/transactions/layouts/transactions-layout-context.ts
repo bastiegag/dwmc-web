@@ -1,5 +1,4 @@
 import { useOutletContext } from 'react-router-dom'
-import type { Period } from '@/shared/period'
 import type {
     Transaction,
     TransactionFilterValues,
@@ -13,12 +12,12 @@ export type TransactionCountReport = {
 }
 
 export type TransactionsLayoutContext = {
-    period: Period
+    month: string
     filters: TransactionFilterValues
     selectionKey: string
     transactionSearch: string
     sectionColorsById: Readonly<Record<string, string>>
-    commitSelection: (period: Period, filters: TransactionFilterValues) => void
+    commitSelection: (month: string, filters: TransactionFilterValues) => void
     reportCount: (selectionKey: string, report: TransactionCountReport) => void
     openEdit: (transaction: Transaction) => void
 }
