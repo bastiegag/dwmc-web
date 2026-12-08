@@ -60,6 +60,22 @@ type Story = StoryObj<typeof meta>
 export const Chequing: Story = { args: { account } }
 export const SavingsGoal: Story = { args: { account: savings } }
 
+export const SavingsWithoutGoal: Story = {
+    args: { account: { ...savings, id: 'account-savings-no-goal', goal: null } },
+}
+
+export const SavingsGoalReached: Story = {
+    args: {
+        account: { ...savings, id: 'account-savings-goal-reached', currentBalance: 6000 },
+    },
+}
+
+export const SavingsGoalExceeded: Story = {
+    args: {
+        account: { ...savings, id: 'account-savings-goal-exceeded', currentBalance: 7500 },
+    },
+}
+
 export const Default: Story = { args: { account } }
 
 export const ZeroBalance: Story = {
@@ -91,6 +107,18 @@ export const LongAccountName: Story = {
             id: 'account-long-name',
             name: 'Primary household chequing account for everyday expenses',
         },
+    },
+}
+
+export const InvalidIconFallback: Story = {
+    args: {
+        account: { ...account, icon: 'unregistered-icon' as Account['icon'], color: 'success' },
+    },
+}
+
+export const InvalidColorFallback: Story = {
+    args: {
+        account: { ...account, icon: 'wallet', color: 'unregistered-color' as Account['color'] },
     },
 }
 

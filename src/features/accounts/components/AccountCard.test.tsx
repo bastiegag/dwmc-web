@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { render, screen } from '@/test/utils/render'
 import AccountCard from '@/features/accounts/components/AccountCard'
 import { createAccount } from '@/test/fixtures/domain'
+import type { Account } from '@/features/accounts/types/account.types'
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import { getSemanticColorClassName } from '@/shared/semantic-colors'
 
@@ -58,7 +59,7 @@ describe('AccountCard', () => {
                 name: `Progress toward savings goal for ${account.name}`,
             }),
         ).toHaveAttribute('aria-valuetext', '100% complete')
-        expect(screen.getByText('100% complete')).toBeInTheDocument()
+        expect(screen.queryByText('100% complete')).not.toBeInTheDocument()
     })
 
     it('does not show savings details for other account types or invalid goals', () => {
@@ -100,5 +101,48 @@ describe('AccountCard', () => {
 
     it('uses the existing icon registry for account icons', () => {
         expect(getFinanceIconOption('unknown-icon')).toBeUndefined()
+    })
+
+    it('resolves account icons and colors independently and falls back for invalid values', () => {
+        const validColorWithInvalidIcon = createAccount({
+            name: 'Invalid icon',
+            icon: 'unknown-icon' as Account['icon'],
+            color: 'success',
+        })
+        const validIconWithInvalidColor = createAccount({
+            name: 'Invalid color',
+            icon: 'wallet',
+            color: 'unknown-color' as Account['color'],
+        })
+
+        const { container } = render(
+            <>
+                <AccountCard account={validColorWithInvalidIcon} onEdit={vi.fn()} />
+                <AccountCard account={validIconWithInvalidColor} onEdit={vi.fn()} />
+            </>,
+        )
+
+        const iconBadges = container.querySelectorAll('.rounded-2xl')
+        expect(iconBadges[0]).toHaveClass('bg-success')
+        expect(iconBadges[1]).toHaveClass('bg-muted')
+        expect(container.querySelector('.lucide-wallet')).toBeInTheDocument()
+    })
+
+    it('uses semantic progress colors and a token-based tint for valid savings goals', () => {
+        const account = createAccount({
+            type: 'SAVINGS',
+            goal: 1000,
+            currentBalance: -25,
+            color: 'secondary',
+        })
+
+        render(<AccountCard account={account} onEdit={vi.fn()} />)
+
+        const progress = screen.getByRole('progressbar', {
+            name: `Progress toward savings goal for ${account.name}`,
+        })
+        expect(progress).toHaveAttribute('aria-valuetext', '0% complete')
+        expect(progress).toHaveClass('h-1.5')
+        expect(progress.querySelector('.progress-stripe')).toHaveClass('bg-secondary')
     })
 })

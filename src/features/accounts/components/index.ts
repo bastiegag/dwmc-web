@@ -1,6 +1,7 @@
 export * from './EmptyAccountsState'
 export * from './AccountCard'
 export * from './AccountList'
+export * from './AccountsSummary'
 export * from './AccountForm'
 export * from './AccountDialog'
 export * from './AccountBalanceAdjustmentDialog'

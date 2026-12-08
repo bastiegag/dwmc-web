@@ -300,6 +300,18 @@ test('populated financial pages have no automated accessibility violations', asy
     for (const { path, heading } of populatedPages) {
         await page.goto(path)
         await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+
+        if (path === '/accounts') {
+            await expect(
+                page.getByRole('region', { name: 'Account financial summary' }),
+            ).toBeVisible()
+            await page.getByRole('button', { name: 'Next summary' }).click()
+            await expect(page.getByRole('button', { name: 'Show total assets' })).toHaveAttribute(
+                'aria-pressed',
+                'true',
+            )
+        }
+
         await expectNoAccessibilityViolations(page, path)
     }
 

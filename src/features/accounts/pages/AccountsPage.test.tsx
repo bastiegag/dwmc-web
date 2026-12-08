@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
+import { render, screen, within } from '@/test/utils/render'
 import { AccountsPage } from '@/features/accounts/pages/AccountsPage'
 import { createAccount } from '@/test/fixtures/domain'
 import type { Account } from '@/features/accounts/types/account.types'
+import { formatCurrency } from '@/lib/format-currency'
 
 const createMock = vi.fn().mockResolvedValue(undefined)
 const updateMock = vi.fn().mockResolvedValue(undefined)
@@ -51,6 +52,9 @@ describe('AccountsPage', () => {
         isLoading = false
         isError = false
         error = null
+        createMock.mockClear()
+        updateMock.mockClear()
+        deleteMock.mockClear()
         refetchMock.mockClear()
     })
 
@@ -66,6 +70,7 @@ describe('AccountsPage', () => {
         render(<AccountsPage />)
 
         expect(await screen.findByText(/no accounts yet/i)).toBeInTheDocument()
+        expect(screen.queryByRole('region', { name: 'Account financial summary' })).toBeNull()
     })
 
     it('shows an error state when loading accounts fails', async () => {
@@ -102,6 +107,66 @@ describe('AccountsPage', () => {
         // match numeric portion allowing for non-breaking spaces and locale separators
         const matches = await screen.findAllByText(/1\s*250[.,]\s*75/)
         expect(matches.length).toBeGreaterThanOrEqual(1)
+    })
+
+    it('shows the signed summary before active account cards and excludes archived accounts', () => {
+        const checking = createAccount({
+            name: 'Active checking',
+            type: 'CHECKING',
+            currentBalance: 100.1,
+        })
+        const creditCard = createAccount({
+            id: 'credit-card',
+            name: 'Credit card',
+            type: 'CREDIT_CARD',
+            currentBalance: -25,
+        })
+        const archivedSavings = createAccount({
+            id: 'archived-savings',
+            name: 'Archived savings',
+            type: 'SAVINGS',
+            currentBalance: 500,
+            isArchived: true,
+        })
+        accountsData = [checking, creditCard, archivedSavings]
+
+        render(<AccountsPage />)
+
+        const summary = screen.getByRole('region', { name: 'Account financial summary' })
+        const netBalanceSlide = screen.getByRole('group', {
+            name: '1 of 4: Total net balance',
+        })
+        expect(netBalanceSlide.textContent?.replace(/\s/g, ' ')).toContain(
+            formatCurrency(75.1).replace(/\s/g, ' '),
+        )
+        expect(screen.getByRole('heading', { name: 'Active checking' })).toBeInTheDocument()
+        expect(screen.queryByRole('heading', { name: 'Archived savings' })).toBeNull()
+        expect(
+            summary.compareDocumentPosition(
+                screen.getByRole('heading', { name: 'Active checking' }),
+            ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy()
+    })
+
+    it('keeps account editing available from the full account card', async () => {
+        const user = userEvent.setup()
+        const account = createAccount()
+        accountsData = [account]
+
+        render(<AccountsPage />)
+
+        await user.click(screen.getByRole('button', { name: `Edit ${account.name}` }))
+        const dialog = await screen.findByRole('dialog', { name: 'Edit account' })
+        await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+        expect(updateMock).toHaveBeenCalledWith({
+            id: account.id,
+            input: expect.objectContaining({
+                name: account.name,
+                type: account.type,
+                startingBalance: account.startingBalance,
+            }),
+        })
     })
 
     it('offers an inline create action from the empty state', async () => {

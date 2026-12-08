@@ -9,7 +9,12 @@ import {
     useUpdateAccount,
     useDeleteAccount,
 } from '@/features/accounts/hooks'
-import { AccountDialog, EmptyAccountsState, AccountList } from '@/features/accounts/components'
+import {
+    AccountDialog,
+    AccountList,
+    AccountsSummary,
+    EmptyAccountsState,
+} from '@/features/accounts/components'
 import { PageHeader } from '@/components/layout'
 import { usePrimaryAction } from '@/shared/primary-action'
 import { getErrorMessage } from '@/shared/errors'
@@ -36,6 +41,7 @@ export const AccountsPage = () => {
     })
 
     const accounts = accountsQuery.data ?? []
+    const activeAccounts = accounts.filter((account) => !account.isArchived)
 
     const initialValues = useMemo(() => {
         if (!activeAccount) return undefined
@@ -109,19 +115,22 @@ export const AccountsPage = () => {
                 />
             ) : null}
 
-            {!accountsQuery.isLoading && hasAccountsData && accounts.length === 0 ? (
+            {!accountsQuery.isLoading && hasAccountsData && activeAccounts.length === 0 ? (
                 <EmptyAccountsState onCreate={openCreate} />
             ) : null}
 
-            {!accountsQuery.isLoading && hasAccountsData && accounts.length > 0 ? (
-                <AccountList
-                    accounts={accounts}
-                    onEdit={(a) => {
-                        setActiveAccount(a)
-                        setFormError(null)
-                        setDialogOpen(true)
-                    }}
-                />
+            {!accountsQuery.isLoading && hasAccountsData && activeAccounts.length > 0 ? (
+                <>
+                    <AccountsSummary accounts={accounts} />
+                    <AccountList
+                        accounts={activeAccounts}
+                        onEdit={(a) => {
+                            setActiveAccount(a)
+                            setFormError(null)
+                            setDialogOpen(true)
+                        }}
+                    />
+                </>
             ) : null}
 
             <AccountDialog

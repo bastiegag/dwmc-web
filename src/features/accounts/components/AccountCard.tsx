@@ -15,7 +15,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
     const AccountIcon = hasValidIcon
         ? (getFinanceIconOption(account.icon)?.Component ?? Wallet)
         : Wallet
-    const hasValidColor = hasValidIcon && isSemanticColor(account.color)
+    const hasValidColor = isSemanticColor(account.color)
     const colorClassName = hasValidColor ? getSemanticColorClassName(account.color) : undefined
 
     const { currentBalance, goal } = account
@@ -24,6 +24,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
         goal !== null &&
         goal !== undefined &&
         typeof goal === 'number' &&
+        Number.isFinite(goal) &&
         goal > 0
             ? goal
             : null
@@ -65,12 +66,18 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                         </div>
                         <Progress
                             value={progress}
+                            color={hasValidColor ? account.color : 'primary'}
+                            className="h-1.5"
+                            style={
+                                hasValidColor
+                                    ? {
+                                          backgroundColor: `color-mix(in srgb, var(--${account.color}) 15%, var(--background))`,
+                                      }
+                                    : undefined
+                            }
                             aria-label={`Progress toward savings goal for ${account.name}`}
                             aria-valuetext={`${Math.round(progress)}% complete`}
                         />
-                        <p className="text-right text-xs text-muted-foreground">
-                            {Math.round(progress)}% complete
-                        </p>
                     </div>
                 ) : null}
             </div>
