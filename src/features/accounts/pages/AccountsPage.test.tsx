@@ -30,17 +30,6 @@ vi.mock('@/features/accounts/hooks', () => ({
         isFetching: false,
         refetch: vi.fn().mockResolvedValue({ isError: false, data: createAccount() }),
     }),
-    useAccountBalanceAdjustments: () => ({
-        data: { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 } },
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: vi.fn(),
-    }),
-    useCreateAccountBalanceAdjustment: () => ({
-        mutateAsync: vi.fn(),
-        isPending: false,
-    }),
     useCreateAccount: () => ({ mutateAsync: createMock, isPending: false }),
     useUpdateAccount: () => ({ mutateAsync: updateMock, isPending: false }),
     useDeleteAccount: () => ({ mutateAsync: deleteMock, isPending: false }),
@@ -112,23 +101,20 @@ describe('AccountsPage', () => {
     it('shows the signed summary before active account cards and excludes archived accounts', () => {
         const checking = createAccount({
             name: 'Active checking',
-            type: 'CHECKING',
             currentBalance: 100.1,
         })
         const creditCard = createAccount({
             id: 'credit-card',
-            name: 'Credit card',
-            type: 'CREDIT_CARD',
+            name: 'Negative balance',
             currentBalance: -25,
         })
-        const archivedSavings = createAccount({
-            id: 'archived-savings',
-            name: 'Archived savings',
-            type: 'SAVINGS',
+        const archivedAccount = createAccount({
+            id: 'archived-account',
+            name: 'Archived account',
             currentBalance: 500,
             isArchived: true,
         })
-        accountsData = [checking, creditCard, archivedSavings]
+        accountsData = [checking, creditCard, archivedAccount]
 
         render(<AccountsPage />)
 
@@ -140,7 +126,7 @@ describe('AccountsPage', () => {
             formatCurrency(75.1).replace(/\s/g, ' '),
         )
         expect(screen.getByRole('heading', { name: 'Active checking' })).toBeInTheDocument()
-        expect(screen.queryByRole('heading', { name: 'Archived savings' })).toBeNull()
+        expect(screen.queryByRole('heading', { name: 'Archived account' })).toBeNull()
         expect(
             summary.compareDocumentPosition(
                 screen.getByRole('heading', { name: 'Active checking' }),
@@ -159,13 +145,29 @@ describe('AccountsPage', () => {
         const dialog = await screen.findByRole('dialog', { name: 'Edit account' })
         await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
 
+        expect(updateMock).toHaveBeenCalledTimes(1)
+        const update = updateMock.mock.calls[0]?.[0]
+        expect(update).toMatchObject({ id: account.id })
+        expect(update?.input).not.toHaveProperty('currentBalance')
+    })
+
+    it('sends an intentionally edited current balance with the account patch', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({ currentBalance: 1250 })
+        accountsData = [account]
+
+        render(<AccountsPage />)
+
+        await user.click(screen.getByRole('button', { name: `Edit ${account.name}` }))
+        const dialog = await screen.findByRole('dialog', { name: 'Edit account' })
+        const balance = within(dialog).getByRole('textbox', { name: 'Current balance' })
+        await user.clear(balance)
+        await user.type(balance, '-25.5')
+        await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
         expect(updateMock).toHaveBeenCalledWith({
             id: account.id,
-            input: expect.objectContaining({
-                name: account.name,
-                type: account.type,
-                startingBalance: account.startingBalance,
-            }),
+            input: expect.objectContaining({ currentBalance: -25.5 }),
         })
     })
 
@@ -176,6 +178,6 @@ describe('AccountsPage', () => {
         await user.click(await screen.findByRole('button', { name: 'Create account' }))
 
         expect(screen.getByRole('dialog', { name: 'Create account' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
+        expect(screen.getByRole('textbox', { name: 'Current balance' })).toBeInTheDocument()
     })
 })

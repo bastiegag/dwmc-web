@@ -9,8 +9,6 @@ const accounts: Account[] = [
     {
         id: 'account-chequing',
         name: 'Chequing',
-        type: 'CHECKING',
-        startingBalance: 1200,
         currentBalance: 1200,
         goal: null,
         color: 'destructive',
@@ -22,8 +20,6 @@ const accounts: Account[] = [
     {
         id: 'account-savings',
         name: 'Savings',
-        type: 'SAVINGS',
-        startingBalance: 4000,
         currentBalance: 4000,
         goal: 6000,
         color: 'success',

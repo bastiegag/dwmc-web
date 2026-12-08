@@ -28,9 +28,7 @@ type Transaction = {
 type Account = {
     id: string
     name: string
-    startingBalance: number
     currentBalance: number
-    type: 'CHECKING'
     goal: number | null
     color: string
     icon: string
@@ -41,12 +39,10 @@ type Account = {
 
 const timestamp = '2026-01-01T00:00:00.000Z'
 
-const createAccount = (id: string, name: string, startingBalance: number): Account => ({
+const createAccount = (id: string, name: string, currentBalance: number): Account => ({
     id,
     name,
-    startingBalance,
-    currentBalance: startingBalance,
-    type: 'CHECKING',
+    currentBalance,
     goal: null,
     color: 'primary',
     icon: 'wallet',
@@ -93,7 +89,7 @@ const setupTransactionApi = async (
     let nextId = 1
 
     const getBalance = (account: Account) => {
-        let balance = account.startingBalance
+        let balance = account.currentBalance
         for (const transaction of transactions) {
             if (transaction.isArchived) continue
             if (transaction.type === 'INCOME' && transaction.accountId === account.id)

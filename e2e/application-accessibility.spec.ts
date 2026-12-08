@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
 
@@ -19,8 +20,6 @@ const timestamp = '2026-01-15T12:00:00.000Z'
 const account = {
     id: 'account-checking',
     name: 'Primary Checking',
-    type: 'CHECKING',
-    startingBalance: 1000,
     currentBalance: 850,
     goal: null,
     color: 'primary',
@@ -106,7 +105,6 @@ const populatedSummary: MonthlySummary = {
         {
             accountId: account.id,
             name: account.name,
-            type: account.type,
             color: account.color,
             icon: account.icon,
             incomeTotal: 0,
@@ -264,6 +262,13 @@ test('authenticated application pages have no automated accessibility violations
             body: JSON.stringify({ data: profile }),
         }),
     )
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [], nextCursor: null }),
+        }),
+    )
 
     const loginPage = new LoginPage(page)
     await loginPage.goto()
@@ -306,10 +311,9 @@ test('populated financial pages have no automated accessibility violations', asy
                 page.getByRole('region', { name: 'Account financial summary' }),
             ).toBeVisible()
             await page.getByRole('button', { name: 'Next summary' }).click()
-            await expect(page.getByRole('button', { name: 'Show total assets' })).toHaveAttribute(
-                'aria-pressed',
-                'true',
-            )
+            await expect(
+                page.getByRole('button', { name: 'Show total positive balances' }),
+            ).toHaveAttribute('aria-pressed', 'true')
         }
 
         await expectNoAccessibilityViolations(page, path)
@@ -365,8 +369,13 @@ test('category archive confirmation has no automated accessibility violations', 
 }) => {
     await loginWithPopulatedData(page)
     await page.goto('/categories')
-    await page.getByRole('button', { name: `More actions for category ${category.name}` }).click()
-    await page.getByRole('menuitem', { name: 'Archive category' }).click()
+    await page.getByRole('button', { name: `Edit category ${category.name}` }).click()
+    const categoryDialog = page.getByRole('dialog', { name: 'Edit category' })
+    await waitForDrawerAnimation(categoryDialog)
+    const archiveButton = categoryDialog.getByRole('button', { name: 'Archive category' })
+    await archiveButton.focus()
+    await expect(archiveButton).toBeFocused()
+    await page.keyboard.press('Enter')
     const archiveDialog = page.getByRole('alertdialog')
     await expect(archiveDialog).toBeVisible()
     await expect(archiveDialog).toHaveCSS('opacity', '1')

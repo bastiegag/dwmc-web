@@ -249,8 +249,6 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
             {
                 id: 'checking',
                 name: 'Checking',
-                type: 'CHECKING',
-                startingBalance: 1000,
                 currentBalance: 1000,
                 goal: null,
                 color: 'primary',

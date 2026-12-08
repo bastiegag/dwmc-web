@@ -10,11 +10,10 @@ export const useUpdateAccount = () => {
     return useMutation({
         mutationFn: ({ id, input }: { id: string; input: UpdateAccountPayload }) =>
             updateAccount(id, input),
-        onSuccess: async (_data, variables) => {
+        onSuccess: async () => {
             const invalidations = [
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: accountQueryKeys.all }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.detail(variables.id) }),
             ]
 
             await Promise.all(invalidations)

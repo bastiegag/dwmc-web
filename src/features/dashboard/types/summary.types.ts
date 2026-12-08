@@ -20,7 +20,6 @@ export type SummaryCategoryBreakdown = {
 export type SummaryAccountBreakdown = {
     accountId: string
     name: string
-    type: string
     color: string
     icon: string
     incomeTotal: number

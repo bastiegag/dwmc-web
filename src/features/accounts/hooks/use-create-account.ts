@@ -11,7 +11,7 @@ export const useCreateAccount = () => {
         mutationFn: (input: CreateAccountPayload) => createAccount(input),
         onSuccess: async () => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: accountQueryKeys.all }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
             ])
         },

@@ -12,7 +12,7 @@ export const useDeleteTransaction = () => {
         mutationFn: (id: string) => deleteTransaction(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() })
-            queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: accountQueryKeys.all })
             queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() })
         },

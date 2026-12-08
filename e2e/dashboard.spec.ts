@@ -139,7 +139,7 @@ test('keeps long financial labels and values within responsive dashboard layouts
             {
                 accountId: 'account-long-name',
                 name: 'Primary household chequing account for everyday expenses',
-                type: 'CHECKING',
+
                 color: 'destructive',
                 icon: 'wallet',
                 incomeTotal: 0,

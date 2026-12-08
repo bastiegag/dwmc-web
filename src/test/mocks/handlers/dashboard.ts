@@ -85,7 +85,6 @@ export const dashboardHandlers = [
                     {
                         accountId: createAccount().id,
                         name: createAccount().name,
-                        type: createAccount().type,
                         color: createAccount().color,
                         icon: createAccount().icon,
                         incomeTotal: 5000,

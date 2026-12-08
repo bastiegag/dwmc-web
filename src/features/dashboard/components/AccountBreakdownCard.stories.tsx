@@ -23,7 +23,6 @@ const accounts: SummaryAccountBreakdown[] = [
     {
         accountId: 'account-chequing',
         name: 'Chequing',
-        type: 'CHECKING',
         color: 'destructive',
         icon: 'wallet',
         incomeTotal: 3200,
@@ -36,7 +35,6 @@ const accounts: SummaryAccountBreakdown[] = [
     {
         accountId: 'account-savings',
         name: 'Emergency savings account for unexpected household expenses',
-        type: 'SAVINGS',
         color: 'secondary',
         icon: 'landmark',
         incomeTotal: 0,

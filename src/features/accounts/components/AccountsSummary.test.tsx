@@ -20,18 +20,23 @@ describe('AccountsSummary', () => {
         await user.click(screen.getByRole('button', { name: 'Next summary' }))
 
         expect(scrollTo).toHaveBeenCalledWith({ left: 320, behavior: 'auto' })
-        expect(screen.getByRole('group', { name: '2 of 4: Total assets' })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Show total assets' })).toHaveAttribute(
-            'aria-pressed',
-            'true',
-        )
+        expect(
+            screen.getByRole('group', { name: '2 of 4: Total positive balances' }),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: 'Show total positive balances' }),
+        ).toHaveAttribute('aria-pressed', 'true')
 
         Object.defineProperty(slides, 'scrollLeft', { configurable: true, value: 640 })
         fireEvent.scroll(slides)
-        expect(screen.getByRole('group', { name: '3 of 4: Total liabilities' })).toBeInTheDocument()
+        expect(
+            screen.getByRole('group', { name: '3 of 4: Total negative balances' }),
+        ).toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: 'Show total savings' }))
-        expect(screen.getByRole('group', { name: '4 of 4: Total savings' })).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Show savings goal progress' }))
+        expect(
+            screen.getByRole('group', { name: '4 of 4: Savings goal progress' }),
+        ).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Next summary' })).toBeDisabled()
     })
 })

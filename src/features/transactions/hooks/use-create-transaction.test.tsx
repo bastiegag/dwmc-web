@@ -27,7 +27,7 @@ describe('useCreateTransaction', () => {
 
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.lists() })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })

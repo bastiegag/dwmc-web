@@ -12,10 +12,22 @@ type AccountsSummaryProps = {
 export const AccountsSummary = ({ accounts }: AccountsSummaryProps) => {
     const summary = calculateAccountsSummary(accounts)
     const slides = [
-        { label: 'Total net balance', value: summary.netBalance },
-        { label: 'Total assets', value: summary.assets },
-        { label: 'Total liabilities', value: summary.liabilities },
-        { label: 'Total savings', value: summary.savings },
+        { label: 'Total net balance', value: summary.netBalance, format: 'currency' as const },
+        {
+            label: 'Total positive balances',
+            value: summary.positiveBalances,
+            format: 'currency' as const,
+        },
+        {
+            label: 'Total negative balances',
+            value: summary.negativeBalances,
+            format: 'currency' as const,
+        },
+        {
+            label: 'Savings goal progress',
+            value: summary.savingsGoalProgress,
+            format: 'percentage' as const,
+        },
     ]
     const [activeIndex, setActiveIndex] = useState(0)
     const slidesRef = useRef<HTMLDivElement>(null)
@@ -54,7 +66,7 @@ export const AccountsSummary = ({ accounts }: AccountsSummaryProps) => {
                 onScroll={handleScroll}
                 className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:scroll-smooth"
             >
-                {slides.map(({ label, value }, index) => (
+                {slides.map(({ label, value, format }, index) => (
                     <div
                         key={label}
                         role="group"
@@ -65,7 +77,9 @@ export const AccountsSummary = ({ accounts }: AccountsSummaryProps) => {
                         className="grid min-h-48 w-full shrink-0 snap-center place-content-center gap-2 px-6 py-8 text-center"
                     >
                         <p className="break-all text-4xl font-semibold leading-tight tabular-nums tracking-tight sm:text-5xl">
-                            {formatCurrency(value)}
+                            {format === 'percentage'
+                                ? `${Math.round(value)}%`
+                                : formatCurrency(value)}
                         </p>
                         <p className="text-sm font-medium sm:text-base">{label}</p>
                     </div>

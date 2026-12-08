@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { http, HttpResponse } from 'msw'
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { AccountDialog } from './AccountDialog'
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
 import type { Account } from '@/features/accounts/types/account.types'
+import { formatCurrency } from '@/lib/format-currency'
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',
-    type: 'SAVINGS',
-    startingBalance: 4200,
+    currentBalance: 4200,
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
@@ -19,9 +19,7 @@ const editValues: AccountFormValues = {
 const account: Account = {
     id: 'account-checking',
     name: 'Emergency savings',
-    type: 'SAVINGS',
-    startingBalance: 4200,
-    currentBalance: 1000,
+    currentBalance: 4200,
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
@@ -45,15 +43,6 @@ const meta = {
         msw: {
             handlers: [
                 http.get('*/api/v1/accounts/:id', () => HttpResponse.json({ data: account })),
-                http.get('*/api/v1/accounts/:id/balance-adjustments', ({ request }) => {
-                    const url = new URL(request.url)
-                    const page = Number(url.searchParams.get('page') ?? 1)
-                    const pageSize = Number(url.searchParams.get('pageSize') ?? 25)
-                    return HttpResponse.json({
-                        data: [],
-                        meta: { page, pageSize, total: 0, totalPages: 0 },
-                    })
-                }),
             ],
         },
         docs: {
@@ -83,42 +72,13 @@ export const MobileEdit: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
-export const ReconcileBalance: Story = {
+export const EditBalance: Story = {
     args: { mode: 'edit', account, initialValues: editValues },
     play: async () => {
         const canvas = within(document.body)
-        const action = await canvas.findByRole('button', { name: /Adjust balance:/i })
-        await waitFor(() => expect(action).toBeEnabled())
-        await userEvent.click(action)
-        await canvas.findByRole('dialog', { name: 'Adjust balance' })
-    },
-}
-
-export const UnsavedStartingBalance: Story = {
-    args: { mode: 'edit', account, initialValues: editValues },
-    play: async () => {
-        const canvas = within(document.body)
-        const action = await canvas.findByRole('button', { name: /Adjust balance:/i })
-        const startingBalance = canvas.getByRole('textbox', {
-            name: 'Starting balance (at setup, optional)',
-        })
-        await userEvent.clear(startingBalance)
-        await userEvent.type(startingBalance, '4300')
-        await expect(action).toBeDisabled()
-        await expect(
-            canvas.getByText('Save or discard your starting balance change before reconciling.'),
-        ).toBeVisible()
-    },
-}
-
-export const BalanceAdjustmentHistory: Story = {
-    args: { mode: 'edit', account, initialValues: editValues },
-    play: async () => {
-        const canvas = within(document.body)
-        await userEvent.click(
-            await canvas.findByRole('button', { name: /Balance adjustment history:/i }),
+        await expect(await canvas.findByRole('textbox', { name: 'Current balance' })).toHaveValue(
+            formatCurrency(4200),
         )
-        await canvas.findByRole('dialog', { name: 'Balance adjustment history' })
     },
 }
 

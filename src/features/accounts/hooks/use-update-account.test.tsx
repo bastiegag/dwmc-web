@@ -8,7 +8,7 @@ describe('useUpdateAccount', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('invalidates the accounts list and detail after a successful update', async () => {
+    it('invalidates account queries after a successful update', async () => {
         const { result, qc } = renderHookWithQuery(() => useUpdateAccount())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
@@ -20,8 +20,7 @@ describe('useUpdateAccount', () => {
         })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.lists() })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.detail('a1') })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })
         })
     })
 })

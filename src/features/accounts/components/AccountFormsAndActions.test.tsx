@@ -6,6 +6,7 @@ import { AccountsPage } from '@/features/accounts/pages/AccountsPage'
 import { PrimaryActionButton } from '@/shared/primary-action'
 import type { Account } from '@/features/accounts/types/account.types'
 import { createAccount } from '@/test/fixtures/domain'
+import { formatCurrency } from '@/lib/format-currency'
 
 const createMock = vi.fn().mockResolvedValue(undefined)
 const updateMock = vi.fn().mockResolvedValue(undefined)
@@ -19,17 +20,6 @@ vi.mock('@/features/accounts/hooks', () => ({
         data: undefined,
         isFetching: false,
         refetch: vi.fn().mockResolvedValue({ isError: false, data: createAccount() }),
-    }),
-    useAccountBalanceAdjustments: () => ({
-        data: { data: [], meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 } },
-        isLoading: false,
-        isError: false,
-        error: null,
-        refetch: vi.fn(),
-    }),
-    useCreateAccountBalanceAdjustment: () => ({
-        mutateAsync: vi.fn(),
-        isPending: false,
     }),
     useCreateAccount: () => ({ mutateAsync: createMock, isPending: false }),
     useUpdateAccount: () => ({ mutateAsync: updateMock, isPending: false }),
@@ -80,12 +70,14 @@ describe('accounts forms and actions', () => {
 
         await user.click(screen.getByRole('button', { name: /add account/i }))
         await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Savings')
+        await user.type(screen.getByRole('textbox', { name: 'Current balance' }), '250')
         await user.click(screen.getByRole('button', { name: 'Create account' }))
 
         await waitFor(() =>
             expect(createMock).toHaveBeenCalledWith(
                 expect.objectContaining({
                     name: 'Savings',
+                    currentBalance: 250,
                 }),
             ),
         )
@@ -97,13 +89,11 @@ describe('accounts forms and actions', () => {
         render(<AccountsPage />)
 
         await user.click(screen.getByRole('button', { name: 'Edit Checking' }))
-        expect(screen.getByRole('region', { name: 'Current account balance' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: /Adjust balance:/i })).not.toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: /Balance adjustment history:/i }),
-        ).not.toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Edit account' })).toBeInTheDocument()
         expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveValue('Checking')
+        expect(screen.getByRole('textbox', { name: 'Current balance' })).toHaveValue(
+            formatCurrency(1250.75),
+        )
         await user.clear(screen.getByRole('textbox', { name: 'Account name' }))
         await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Updated checking')
         await user.click(screen.getByRole('button', { name: 'Save changes' }))

@@ -8,11 +8,10 @@ export const useDeleteAccount = () => {
 
     return useMutation({
         mutationFn: (id: string) => deleteAccount(id),
-        onSuccess: async (_data, id) => {
+        onSuccess: async () => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: accountQueryKeys.all }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.detail(id) }),
             ])
         },
     })

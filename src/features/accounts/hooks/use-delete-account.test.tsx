@@ -9,16 +9,15 @@ describe('useDeleteAccount', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('invalidates the accounts list after a successful delete', async () => {
+    it('invalidates account queries after a successful archive', async () => {
         const { result, qc } = renderHookWithQuery(() => useDeleteAccount())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
         await result.current.mutateAsync('a1')
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.detail('a1') })
         })
     })
 })

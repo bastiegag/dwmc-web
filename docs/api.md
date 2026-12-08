@@ -45,18 +45,15 @@ Transactions use offset metadata:
 { "data": [], "meta": { "page": 1, "pageSize": 20, "total": 0, "totalPages": 0 } }
 ```
 
-Account balance reconciliation is part of the Accounts feature, not the
-Transactions API. `POST /accounts/:id/balance-adjustments` accepts
-`{ "actualBalance": 1230, "note": "Bank statement reconciliation" }`; the
-backend calculates the correction from the latest persisted balance and returns
-`{ "data": { "adjustment": <record-or-null>, "currentBalance": 1230, "noOp": false } }`
-with HTTP 201 when it creates a correction. A no-op returns HTTP 200, a null
-adjustment, and `noOp: true`. History is read from
-`GET /accounts/:id/balance-adjustments?page=1&pageSize=25`; pages default to 1
-and 25 records, with a maximum page size of 100. It follows the paginated
-`{ "data": [], "meta": {} }` response shape and returns newest records first.
-Adjustment notes are optional and limited to 500 characters. Adjustment
-records are never sent through transaction APIs or transaction filters.
+Accounts expose `id`, `name`, `currentBalance`, `goal`, `color`, `icon`,
+`isArchived`, `createdAt`, and `updatedAt`. Creation accepts `name`,
+`currentBalance`, `goal`, `color`, and `icon`; updates accept those fields
+optionally. `currentBalance` can be positive, negative, or zero and is directly
+editable through `PATCH /accounts/:id`. Goals are optional positive amounts on
+any account.
+`DELETE /accounts/:id` archives the account, and `includeArchived=true` remains
+available when listing accounts. Balance changes do not create transactions or
+affect transaction, budget, or income/expense reporting.
 
 Errors use:
 

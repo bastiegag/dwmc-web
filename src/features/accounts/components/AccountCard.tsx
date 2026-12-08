@@ -20,7 +20,6 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
 
     const { currentBalance, goal } = account
     const savingsGoal =
-        account.type === 'SAVINGS' &&
         goal !== null &&
         goal !== undefined &&
         typeof goal === 'number' &&

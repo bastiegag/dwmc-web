@@ -8,7 +8,7 @@ describe('useCreateAccount', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('invalidates the accounts list after a successful create', async () => {
+    it('invalidates account queries after a successful create', async () => {
         const { result, qc } = renderHookWithQuery(() => useCreateAccount())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
@@ -19,7 +19,7 @@ describe('useCreateAccount', () => {
         })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })
         })
     })
 })

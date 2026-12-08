@@ -64,29 +64,29 @@ export const Disabled: Story = {
 export const FormSummary: Story = {
     render: () => (
         <form
-            aria-label="Edit account"
+            aria-label="Edit budget"
             className="flex w-80 flex-col gap-4"
             noValidate
             onSubmit={(event) => event.preventDefault()}
         >
             <TextField
                 id="summary-name"
-                label="Account name"
+                label="Budget name"
                 defaultValue=""
-                error="Account name is required."
+                error="Budget name is required."
             />
             <SelectField
-                id="summary-type"
-                label="Account type"
-                defaultValue="checking"
+                id="summary-category"
+                label="Category"
+                defaultValue="groceries"
                 options={[
-                    { value: 'checking', label: 'Checking' },
-                    { value: 'savings', label: 'Savings' },
+                    { value: 'groceries', label: 'Groceries' },
+                    { value: 'utilities', label: 'Utilities' },
                 ]}
             />
             <CurrencyInput
-                id="summary-limit"
-                label="Monthly limit"
+                id="summary-amount"
+                label="Budget amount"
                 description="Enter an amount with up to two decimal places."
                 currency="CAD"
                 locale="en-CA"

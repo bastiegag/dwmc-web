@@ -8,12 +8,11 @@ type Props = {
 
 type AccountBreakdownRowProps = Pick<
     SummaryAccountBreakdown,
-    'name' | 'type' | 'netTotal' | 'transactionCount'
+    'name' | 'netTotal' | 'transactionCount'
 >
 
 const AccountBreakdownRow = function AccountBreakdownRow({
     name,
-    type,
     netTotal,
     transactionCount,
 }: AccountBreakdownRowProps) {
@@ -21,7 +20,6 @@ const AccountBreakdownRow = function AccountBreakdownRow({
         <li className="grid grid-cols-2 items-center gap-x-4">
             <div className="min-w-0">
                 <div className="break-words font-medium">{name}</div>
-                <div className="text-sm text-muted-foreground">{type}</div>
             </div>
             <div className="min-w-0 text-right">
                 <div className="break-words font-semibold tabular-nums">
@@ -49,7 +47,6 @@ export const AccountBreakdownCard = function AccountBreakdownCard({ items }: Pro
                         <AccountBreakdownRow
                             key={account.accountId}
                             name={account.name}
-                            type={account.type}
                             netTotal={account.netTotal}
                             transactionCount={account.transactionCount}
                         />

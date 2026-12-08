@@ -1,20 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AccountsSummary } from './AccountsSummary'
-import type { Account, AccountType } from '@/features/accounts/types/account.types'
+import type { Account } from '@/features/accounts/types/account.types'
 
 const storyAccount = (
     id: string,
     name: string,
-    type: AccountType,
     currentBalance: number,
     overrides: Partial<Account> = {},
 ): Account => ({
     id,
     name,
-    type,
-    startingBalance: currentBalance,
     currentBalance,
-    goal: type === 'SAVINGS' ? 10000 : null,
+    goal: null,
     color: 'primary',
     icon: 'wallet',
     isArchived: false,
@@ -24,16 +21,17 @@ const storyAccount = (
 })
 
 const positiveAccounts = [
-    storyAccount('checking', 'Chequing', 'CHECKING', 3500),
-    storyAccount('savings', 'Savings', 'SAVINGS', 8000, {
+    storyAccount('checking', 'Chequing', 3500),
+    storyAccount('savings', 'Savings goal', 8000, {
+        goal: 10000,
         color: 'success',
         icon: 'piggy-bank',
     }),
-    storyAccount('credit-card', 'Credit card', 'CREDIT_CARD', -1200, {
+    storyAccount('negative', 'Negative balance', -1200, {
         color: 'warning',
         icon: 'credit-card',
     }),
-    storyAccount('investment', 'Investments', 'INVESTMENT', 12500, {
+    storyAccount('investment', 'Long-term account', 12500, {
         color: 'secondary',
         icon: 'landmark',
     }),
@@ -63,8 +61,8 @@ export const PositiveNetBalance: Story = {}
 export const NegativeNetBalance: Story = {
     args: {
         accounts: [
-            storyAccount('checking', 'Chequing', 'CHECKING', 500),
-            storyAccount('loan', 'Loan', 'LOAN', -1800, {
+            storyAccount('positive', 'Positive balance', 500),
+            storyAccount('negative', 'Negative balance', -1800, {
                 color: 'destructive',
                 icon: 'landmark',
             }),
@@ -75,24 +73,22 @@ export const NegativeNetBalance: Story = {
 export const ZeroBalance: Story = {
     args: {
         accounts: [
-            storyAccount('checking', 'Chequing', 'CHECKING', 0),
-            storyAccount('credit-card', 'Credit card', 'CREDIT_CARD', 0),
+            storyAccount('zero-1', 'Primary account', 0),
+            storyAccount('zero-2', 'Secondary account', 0),
         ],
     },
 }
 
-export const AssetsAndLiabilities: Story = { args: { accounts: positiveAccounts } }
+export const PositiveAndNegativeBalances: Story = { args: { accounts: positiveAccounts } }
 
-export const MultipleAccountTypes: Story = {
+export const MultipleAccountsAndGoals: Story = {
     args: {
         accounts: [
-            storyAccount('checking', 'Chequing', 'CHECKING', 2500),
-            storyAccount('savings', 'Savings', 'SAVINGS', 7000, { goal: 10000 }),
-            storyAccount('card', 'Credit card', 'CREDIT_CARD', 150),
-            storyAccount('cash', 'Cash', 'CASH', 120),
-            storyAccount('investments', 'Investments', 'INVESTMENT', 9400),
-            storyAccount('loan', 'Loan', 'LOAN', -14500),
-            storyAccount('other', 'Other account', 'OTHER', -25),
+            storyAccount('everyday', 'Everyday account', 2500),
+            storyAccount('trip', 'Trip fund', 7000, { goal: 10000 }),
+            storyAccount('home', 'Home project', 9400, { goal: 20000 }),
+            storyAccount('shortfall', 'Negative balance', -14500),
+            storyAccount('cash', 'Cash reserve', 120),
         ],
     },
 }

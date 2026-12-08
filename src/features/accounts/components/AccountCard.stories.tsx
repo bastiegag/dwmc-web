@@ -7,8 +7,6 @@ import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 const account: Account = {
     id: 'account-chequing',
     name: 'Chequing',
-    type: 'CHECKING',
-    startingBalance: 1200,
     currentBalance: 2450.5,
     goal: null,
     color: 'destructive',
@@ -22,22 +20,11 @@ const savings: Account = {
     ...account,
     id: 'account-savings',
     name: 'Emergency savings',
-    type: 'SAVINGS',
     currentBalance: 4200,
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
 }
-
-const accountTypes: { type: Account['type']; name: string }[] = [
-    { type: 'CHECKING', name: 'Checking' },
-    { type: 'SAVINGS', name: 'Savings' },
-    { type: 'CREDIT_CARD', name: 'Credit card' },
-    { type: 'CASH', name: 'Cash' },
-    { type: 'INVESTMENT', name: 'Investment' },
-    { type: 'LOAN', name: 'Loan' },
-    { type: 'OTHER', name: 'Other' },
-]
 
 const meta = {
     title: 'Design System/Product/Accounts/Account Card',
@@ -47,7 +34,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Select the full account card to edit it. Savings accounts with a positive goal include a progress indicator.',
+                    'Select the full account card to edit it. Any account with a positive goal includes a progress indicator.',
             },
         },
     },
@@ -88,7 +75,6 @@ export const NegativeBalance: Story = {
             ...account,
             id: 'account-negative',
             name: 'Credit card',
-            type: 'CREDIT_CARD',
             currentBalance: -1250.75,
         },
     },
@@ -147,19 +133,25 @@ export const DifferentAccountColors: Story = {
     ),
 }
 
-export const DifferentAccountTypes: Story = {
+export const DifferentBalances: Story = {
     args: { account },
     render: (args) => (
         <div className="grid gap-4 sm:grid-cols-2">
-            {accountTypes.map(({ type, name }) => (
+            {[
+                { name: 'Everyday account', currentBalance: 2500 },
+                { name: 'Savings goal', currentBalance: 4200, goal: 6000 },
+                { name: 'Negative balance', currentBalance: -1250.75 },
+                { name: 'Zero balance', currentBalance: 0 },
+            ].map(({ name, currentBalance, goal }) => (
                 <AccountCard
-                    key={type}
+                    key={name}
                     {...args}
                     account={{
                         ...account,
-                        id: `account-${type.toLowerCase()}`,
+                        id: `account-${name.toLowerCase().replace(/ /g, '-')}`,
                         name,
-                        type,
+                        currentBalance,
+                        goal: goal ?? null,
                     }}
                 />
             ))}

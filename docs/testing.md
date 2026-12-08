@@ -41,7 +41,10 @@ Category and Section tests should also cover cursor-page consumption, archived C
 
 Transaction form tests should cover archived Account preservation when editing a historical record. Archived accounts may remain selected for existing transactions, but must be disabled for new account selections.
 
-Account form tests should cover savings-only positive goals, empty goals, and the distinction between the setup starting balance and calculated transaction balances.
+Account form tests should cover positive, negative, and zero current balances;
+metadata-only edits that omit the balance; optional positive goals on any
+account; and clearing an existing goal. Transaction mutation tests should
+verify that account queries are invalidated.
 
 Prioritize behavior, accessibility, ownership of state, month boundaries, validation, and regressions. Avoid brittle implementation-detail assertions and meaningless coverage chasing.
 

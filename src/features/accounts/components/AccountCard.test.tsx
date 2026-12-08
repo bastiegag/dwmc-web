@@ -45,7 +45,6 @@ describe('AccountCard', () => {
 
     it('renders savings goal progress clamped to 100 percent', () => {
         const account = createAccount({
-            type: 'SAVINGS',
             goal: 100,
             currentBalance: 150,
         })
@@ -62,18 +61,20 @@ describe('AccountCard', () => {
         expect(screen.queryByText('100% complete')).not.toBeInTheDocument()
     })
 
-    it('does not show savings details for other account types or invalid goals', () => {
-        const regularAccount = createAccount({ type: 'CHECKING', goal: 500 })
-        const noGoal = createAccount({ type: 'SAVINGS', goal: 0 })
+    it('shows goals on any account and omits invalid or absent goals', () => {
+        const accountWithGoal = createAccount({ goal: 500 })
+        const noGoal = createAccount({ id: 'no-goal', goal: null })
+        const invalidGoal = createAccount({ id: 'invalid-goal', goal: 0 })
 
         render(
             <>
-                <AccountCard account={regularAccount} onEdit={vi.fn()} />
+                <AccountCard account={accountWithGoal} onEdit={vi.fn()} />
                 <AccountCard account={noGoal} onEdit={vi.fn()} />
+                <AccountCard account={invalidGoal} onEdit={vi.fn()} />
             </>,
         )
 
-        expect(screen.queryByText('Savings goal')).not.toBeInTheDocument()
+        expect(screen.getAllByText('Savings goal')).toHaveLength(1)
     })
 
     it('formats negative and large balances and preserves long account names', () => {
@@ -130,7 +131,6 @@ describe('AccountCard', () => {
 
     it('uses semantic progress colors and a token-based tint for valid savings goals', () => {
         const account = createAccount({
-            type: 'SAVINGS',
             goal: 1000,
             currentBalance: -25,
             color: 'secondary',

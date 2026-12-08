@@ -48,5 +48,5 @@ export const Invalid: Story = {
 }
 
 export const Disabled: Story = {
-    args: { id: 'account-type', label: 'Account type', defaultValue: 'Chequing', disabled: true },
+    args: { id: 'account-name', label: 'Account name', defaultValue: 'Chequing', disabled: true },
 }

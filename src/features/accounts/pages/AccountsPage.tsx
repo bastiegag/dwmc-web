@@ -2,7 +2,7 @@ import { useMemo, useState, useCallback } from 'react'
 import { Alert } from '@/components/ui'
 import { QueryState } from '@/components/feedback'
 import type { Account } from '@/features/accounts/types/account.types'
-import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
+import type { AccountFormSubmission } from '@/features/accounts/schemas/account.schema'
 import {
     useAccounts,
     useCreateAccount,
@@ -47,8 +47,7 @@ export const AccountsPage = () => {
         if (!activeAccount) return undefined
         return {
             name: activeAccount.name,
-            type: activeAccount.type,
-            startingBalance: activeAccount.startingBalance,
+            currentBalance: activeAccount.currentBalance,
             goal: activeAccount.goal,
             color: activeAccount.color,
             icon: activeAccount.icon,
@@ -61,7 +60,7 @@ export const AccountsPage = () => {
         setFormError(null)
     }
 
-    const handleSubmit = async (values: AccountFormValues) => {
+    const handleSubmit = async (values: AccountFormSubmission) => {
         try {
             if (activeAccount) {
                 await updateMutation.mutateAsync({ id: activeAccount.id, input: values })

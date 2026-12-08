@@ -9,8 +9,6 @@ const fixtureTimestamp = '2024-01-01T00:00:00.000Z'
 export const createAccount = (overrides: Partial<Account> = {}): Account => ({
     id: 'a1',
     name: 'Checking',
-    type: 'CHECKING',
-    startingBalance: 1250.75,
     currentBalance: 1250.75,
     goal: null,
     color: 'primary',

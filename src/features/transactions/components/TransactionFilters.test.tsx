@@ -10,8 +10,6 @@ import type { Account } from '@/features/accounts/types/account.types'
 const checkingAccount: Account = {
     id: 'account-1',
     name: 'Checking',
-    type: 'CHECKING',
-    startingBalance: 0,
     currentBalance: 0,
     goal: null,
     color: 'primary',

@@ -5,8 +5,7 @@ import type { AccountFormValues } from '@/features/accounts/schemas/account.sche
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',
-    type: 'SAVINGS',
-    startingBalance: 4200,
+    currentBalance: 4200,
     goal: 6000,
     color: 'secondary',
     icon: 'landmark',
@@ -54,7 +53,7 @@ export const LongValues: Story = {
         initialValues: {
             ...editValues,
             name: 'Long savings account name to review wrapping in a compact dialog',
-            startingBalance: -1234567.89,
+            currentBalance: -1234567.89,
             goal: 123456789.99,
         },
         submitLabel: 'Save changes',
