@@ -1,5 +1,9 @@
 import { http, HttpResponse } from 'msw'
-import { createBudget, createSectionWithCategories } from '@/test/fixtures/domain'
+import {
+    createBudget,
+    createBudgetSection,
+    createSectionWithCategories,
+} from '@/test/fixtures/domain'
 
 const API_URL = 'http://localhost:8787'
 const TIMESTAMP = '2026-01-01T00:00:00.000Z'
@@ -28,6 +32,7 @@ const augustBudget = createBudget({
     progress: 30,
     isOverBudget: false,
 })
+const budgetSection = createBudgetSection()
 
 export const budgetHandlers = [
     http.get(`${API_URL}/budgets`, ({ request }) => {
@@ -45,6 +50,33 @@ export const budgetHandlers = [
         return HttpResponse.json({ data })
     }),
 
+    http.get(`${API_URL}/budget-sections`, ({ request }) => {
+        const month = new URL(request.url).searchParams.get('month')
+        return HttpResponse.json({
+            data: month ? [{ ...budgetSection, month }] : [],
+            nextCursor: null,
+        })
+    }),
+
+    http.post(`${API_URL}/budget-sections`, async ({ request }) => {
+        const body = (await request.json()) as { name: string; month: string }
+        const created = createBudgetSection({
+            id: 'budget-section-created',
+            name: body.name,
+            month: body.month,
+        })
+        return HttpResponse.json({ data: created }, { status: 201 })
+    }),
+
+    http.patch(`${API_URL}/budget-sections/:id`, async ({ request, params }) => {
+        const body = (await request.json()) as { name: string }
+        return HttpResponse.json({
+            data: { ...budgetSection, id: params.id as string, name: body.name },
+        })
+    }),
+
+    http.delete(`${API_URL}/budget-sections/:id`, () => new HttpResponse(null, { status: 204 })),
+
     // Sections with categories used by the budgets UI
     http.get(`${API_URL}/sections`, ({ request }) => {
         const url = new URL(request.url)
@@ -60,6 +92,12 @@ export const budgetHandlers = [
         const body = (await request.json()) as Record<string, unknown>
         const created = {
             id: 'budget-created',
+            budgetSectionId: body.budgetSectionId ?? budgetSection.id,
+            budgetSection: {
+                id: body.budgetSectionId ?? budgetSection.id,
+                name: budgetSection.name,
+                month: body.month ?? mockBudget.month,
+            },
             month: body.month ?? mockBudget.month,
             amount: Number((body as Record<string, unknown>).amount ?? 0),
             spent: 0,
@@ -88,7 +126,8 @@ export const budgetHandlers = [
         const updated = {
             ...mockBudget,
             id,
-            month: (body as Record<string, unknown>).month ?? mockBudget.month,
+            budgetSectionId: body.budgetSectionId ?? mockBudget.budgetSectionId,
+            budgetSection: mockBudget.budgetSection,
             amount:
                 (body as Record<string, unknown>).amount !== undefined
                     ? Number((body as Record<string, unknown>).amount)

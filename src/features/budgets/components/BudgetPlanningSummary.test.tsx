@@ -12,6 +12,12 @@ describe('BudgetPlanningSummary', () => {
                 amount: 0.1,
                 spent: 0,
                 remaining: 0.1,
+                budgetSectionId: 'budget-section-needs',
+                budgetSection: {
+                    id: 'budget-section-needs',
+                    name: 'Needs',
+                    month: '2026-06',
+                },
                 category: {
                     ...createBudget().category,
                     id: 'category-1',
@@ -23,6 +29,12 @@ describe('BudgetPlanningSummary', () => {
                 amount: 0.2,
                 spent: 0,
                 remaining: 0.2,
+                budgetSectionId: 'budget-section-wants',
+                budgetSection: {
+                    id: 'budget-section-wants',
+                    name: 'Wants',
+                    month: '2026-06',
+                },
                 category: {
                     ...createBudget().category,
                     id: 'category-2',

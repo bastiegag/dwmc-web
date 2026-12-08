@@ -15,12 +15,15 @@ describe('useCreateBudget', () => {
 
         await result.current.mutateAsync({
             categoryId: 'cat-1',
+            budgetSectionId: 'budget-section-1',
             month: '2026-06',
             amount: 250,
         })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: budgetQueryKeys.list({ month: '2026-06' }),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })
     })

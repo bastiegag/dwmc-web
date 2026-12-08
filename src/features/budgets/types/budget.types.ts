@@ -10,8 +10,19 @@ export type BudgetCategory = {
     }
 }
 
+export type BudgetSection = {
+    id: string
+    userProfileId: string
+    name: string
+    month: string
+    createdAt: string
+    updatedAt: string
+}
+
 export type Budget = {
     id: string
+    budgetSectionId: string
+    budgetSection: Pick<BudgetSection, 'id' | 'name' | 'month'>
     month: string
     amount: number
     spent: number
@@ -33,13 +44,23 @@ export type GetBudgetsParams = {
 
 export type CreateBudgetPayload = {
     categoryId: string
+    budgetSectionId: string
     month: string
     amount: number
 }
 
 export type UpdateBudgetPayload = {
     categoryId?: string
-    month?: string
+    budgetSectionId?: string
     amount?: number
     isArchived?: boolean
+}
+
+export type CreateBudgetSectionPayload = {
+    name: string
+    month: string
+}
+
+export type UpdateBudgetSectionPayload = {
+    name: string
 }

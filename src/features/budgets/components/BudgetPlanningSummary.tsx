@@ -1,7 +1,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 import { fromMoneyCents, toMoneyCents } from '@/shared/money'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
 
@@ -87,11 +86,7 @@ export const BudgetPlanningSummary = ({ sections }: BudgetPlanningSummaryProps) 
                                         {chartSections.map((section) => (
                                             <Cell
                                                 key={section.sectionId}
-                                                fill={
-                                                    isSemanticColor(section.sectionColor)
-                                                        ? `var(--color-${section.sectionColor})`
-                                                        : 'var(--color-muted-foreground)'
-                                                }
+                                                fill="var(--color-muted-foreground)"
                                             />
                                         ))}
                                     </Pie>
@@ -125,7 +120,7 @@ export const BudgetPlanningSummary = ({ sections }: BudgetPlanningSummaryProps) 
                                 >
                                     <span className="flex min-w-0 items-center gap-2">
                                         <span
-                                            className={`size-3 shrink-0 rounded-full ${isSemanticColor(section.sectionColor) ? getSemanticColorClassName(section.sectionColor) : 'bg-muted-foreground'}`}
+                                            className="size-3 shrink-0 rounded-full bg-muted-foreground"
                                             aria-hidden="true"
                                         />
                                         <span className="break-words text-sm font-medium">

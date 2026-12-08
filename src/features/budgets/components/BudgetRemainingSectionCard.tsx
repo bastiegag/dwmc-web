@@ -3,7 +3,6 @@ import { Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
 import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 
 type BudgetRemainingSectionCardProps = {
@@ -18,17 +17,13 @@ export const BudgetRemainingSectionCard = ({
     const overBudgetCount = section.budgets.filter(
         (budget) => budget.isOverBudget || budget.remaining < 0,
     ).length
-    const colorClassName = isSemanticColor(section.sectionColor)
-        ? getSemanticColorClassName(section.sectionColor)
-        : undefined
-
     return (
         <Card className="flex h-full min-w-0 flex-col">
             <section aria-labelledby={`remaining-budget-section-${section.sectionId}`}>
                 <header className="flex min-w-0 items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                         <span
-                            className={`mt-1.5 size-3 shrink-0 rounded-full ${colorClassName ?? 'bg-muted'}`}
+                            className="mt-1.5 size-3 shrink-0 rounded-full bg-muted"
                             aria-hidden="true"
                         />
                         <div className="min-w-0">
@@ -71,7 +66,6 @@ export const BudgetRemainingSectionCard = ({
                             <BudgetCategoryProgress
                                 key={budget.id}
                                 budget={budget}
-                                sectionColor={section.sectionColor}
                                 onSelect={onSelectBudget}
                             />
                         ))}

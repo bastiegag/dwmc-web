@@ -7,11 +7,13 @@ export const useDeleteBudget = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (id: string) => deleteBudget(id),
-        onSuccess: async (_data, id) => {
+        mutationFn: ({ id }: { id: string; month: string }) => deleteBudget(id),
+        onSuccess: async (_data, variables) => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
-                queryClient.invalidateQueries({ queryKey: budgetQueryKeys.detail(id) }),
+                queryClient.invalidateQueries({
+                    queryKey: budgetQueryKeys.list({ month: variables.month }),
+                }),
+                queryClient.invalidateQueries({ queryKey: budgetQueryKeys.detail(variables.id) }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
             ])
         },

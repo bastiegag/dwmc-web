@@ -1,19 +1,15 @@
 import type { Budget } from '@/features/budgets/types/budget.types'
-import type { Section } from '@/features/categories/types/section.types'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 import { fromMoneyCents, toMoneyCents } from '@/shared/money'
 
 export type BudgetSectionGroup = {
     sectionId: string
     sectionName: string
-    sectionColor: string
-    isArchived: boolean
     budgets: Budget[]
     totalPlanned: number
     totalSpent: number
     totalRemaining: number
 }
-
-type SectionSummary = Pick<Section, 'id' | 'name' | 'color' | 'isArchived'>
 
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 
@@ -27,18 +23,15 @@ const sumMoney = (values: number[]) =>
 
 export const groupBudgetsBySection = (
     budgets: Budget[],
-    sections: SectionSummary[] = [],
+    sections: BudgetSection[] = [],
 ): BudgetSectionGroup[] => {
     const groups = new Map<string, BudgetSectionGroup>()
     const sectionById = new Map(sections.map((section) => [section.id, section]))
 
     for (const section of sections) {
-        if (section.isArchived) continue
         groups.set(section.id, {
             sectionId: section.id,
             sectionName: section.name,
-            sectionColor: section.color,
-            isArchived: section.isArchived,
             budgets: [],
             totalPlanned: 0,
             totalSpent: 0,
@@ -47,17 +40,14 @@ export const groupBudgetsBySection = (
     }
 
     for (const budget of budgets) {
-        const section = budget.category.section
-        const sectionId = section.id
+        const sectionId = budget.budgetSectionId
         const sectionSummary = sectionById.get(sectionId)
         const existing = groups.get(sectionId)
         const group =
             existing ??
             ({
                 sectionId,
-                sectionName: sectionSummary?.name ?? section.name,
-                sectionColor: sectionSummary?.color ?? section.color,
-                isArchived: sectionSummary?.isArchived ?? false,
+                sectionName: sectionSummary?.name ?? budget.budgetSection.name,
                 budgets: [],
                 totalPlanned: 0,
                 totalSpent: 0,

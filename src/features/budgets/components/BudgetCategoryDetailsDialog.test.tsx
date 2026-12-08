@@ -18,7 +18,7 @@ describe('BudgetCategoryDetailsDialog', () => {
         render(<BudgetCategoryDetailsDialog budget={budget} onOpenChange={vi.fn()} />)
 
         const dialog = screen.getByRole('dialog', { name: 'Groceries budget details' })
-        expect(dialog).toHaveTextContent('Food · 2026-06')
+        expect(dialog).toHaveTextContent('Household · 2026-06')
         expect(screen.getByText('Planned').parentElement).toHaveTextContent(
             formatCurrency(100).replace(/\u00a0/g, ' '),
         )

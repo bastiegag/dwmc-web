@@ -6,6 +6,7 @@ import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetDialog } from './BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import type { SectionWithCategories } from '@/features/categories/types'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const sections: SectionWithCategories[] = [
     {
@@ -29,8 +30,13 @@ const sections: SectionWithCategories[] = [
     },
 ]
 
+const budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[] = [
+    { id: 'budget-section-household', name: 'Household', month: '2026-06' },
+]
+
 const editValues: BudgetFormInput = {
     categoryId: 'category-groceries',
+    budgetSectionId: 'budget-section-household',
     month: '2026-06',
     amount: '600',
 }
@@ -52,6 +58,7 @@ const meta = {
         open: true,
         mode: 'create',
         sections,
+        budgetSections,
         defaultMonth: '2026-06',
         onOpenChange: fn(),
         onSubmit: fn(),
@@ -130,6 +137,7 @@ export const Controlled: Story = {
                     open={open}
                     mode="create"
                     sections={sections}
+                    budgetSections={budgetSections}
                     defaultMonth="2026-06"
                     onOpenChange={setOpen}
                     onSubmit={fn()}

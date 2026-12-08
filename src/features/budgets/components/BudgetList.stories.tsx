@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { QueryState } from '@/components/feedback'
 import { Alert } from '@/components/ui'
-import { createBudget, createSection } from '@/test/fixtures/domain'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetList } from './BudgetList'
 
@@ -13,6 +13,12 @@ const budgets = [
         spent: 325,
         remaining: 175,
         progress: 65,
+        budgetSectionId: 'budget-section-needs',
+        budgetSection: {
+            id: 'budget-section-needs',
+            name: 'Needs',
+            month: '2026-06',
+        },
         category: {
             ...createBudget().category,
             section: { id: 'section-needs', name: 'Needs', color: 'secondary' },
@@ -26,6 +32,12 @@ const budgets = [
         progress: 110,
         isOverBudget: true,
         transactionCount: 12,
+        budgetSectionId: 'budget-section-needs',
+        budgetSection: {
+            id: 'budget-section-needs',
+            name: 'Needs',
+            month: '2026-06',
+        },
         category: {
             ...createBudget().category,
             id: 'category-transportation',
@@ -39,6 +51,12 @@ const budgets = [
         spent: 75,
         remaining: 75,
         progress: 50,
+        budgetSectionId: 'budget-section-wants',
+        budgetSection: {
+            id: 'budget-section-wants',
+            name: 'Wants',
+            month: '2026-06',
+        },
         category: {
             ...createBudget().category,
             id: 'category-dining',
@@ -49,20 +67,23 @@ const budgets = [
 ]
 const sections = groupBudgetsBySection(budgets)
 const withEmptySections = groupBudgetsBySection(budgets, [
-    createSection({ id: 'section-empty', name: 'Household', color: 'info' }),
+    createBudgetSection({ id: 'section-empty', name: 'Household' }),
 ])
 const archivedBudget = createBudget({
+    budgetSectionId: 'section-archived',
+    budgetSection: {
+        id: 'section-archived',
+        name: 'Historical categories',
+        month: '2026-06',
+    },
     category: {
         ...createBudget().category,
-        sectionId: 'section-archived',
         section: { id: 'section-archived', name: 'Archived section', color: 'warning' },
     },
 })
-const archivedSection = createSection({
+const archivedSection = createBudgetSection({
     id: 'section-archived',
-    name: 'Archived section',
-    color: 'warning',
-    isArchived: true,
+    name: 'Historical categories',
 })
 
 const meta = {
@@ -75,7 +96,13 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const GroupedBudgets: Story = {
-    args: { sections, view: 'plan', onEdit: fn(), onAddCategory: fn() },
+    args: {
+        sections,
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+        onEditSection: fn(),
+    },
 }
 
 export const RemainingView: Story = {
@@ -88,20 +115,28 @@ export const EmptySections: Story = {
         view: 'plan',
         onEdit: fn(),
         onAddCategory: fn(),
+        onEditSection: fn(),
     },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
-export const ArchivedSectionBudget: Story = {
+export const HistoricalCategorySection: Story = {
     args: {
         sections: groupBudgetsBySection([archivedBudget], [archivedSection]),
         view: 'plan',
         onEdit: fn(),
         onAddCategory: fn(),
+        onEditSection: fn(),
     },
 }
 
 export const Loading: Story = {
+    args: {
+        sections,
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+    },
     render: () => (
         <QueryState
             isLoading
@@ -114,6 +149,12 @@ export const Loading: Story = {
 }
 
 export const Error: Story = {
+    args: {
+        sections,
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+    },
     render: () => (
         <QueryState
             isLoading={false}
@@ -128,6 +169,12 @@ export const Error: Story = {
 }
 
 export const BackgroundRefreshError: Story = {
+    args: {
+        sections,
+        view: 'plan',
+        onEdit: fn(),
+        onAddCategory: fn(),
+    },
     render: () => (
         <div className="space-y-4">
             <Alert
@@ -137,7 +184,13 @@ export const BackgroundRefreshError: Story = {
                 description="Previously loaded budgets are still shown."
                 action={{ label: 'Retry', onClick: fn() }}
             />
-            <BudgetList sections={sections} view="plan" onEdit={fn()} onAddCategory={fn()} />
+            <BudgetList
+                sections={sections}
+                view="plan"
+                onEdit={fn()}
+                onAddCategory={fn()}
+                onEditSection={fn()}
+            />
         </div>
     ),
 }

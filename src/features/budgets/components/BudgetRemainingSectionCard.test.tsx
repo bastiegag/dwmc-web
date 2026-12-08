@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { render, screen, within } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
 import { formatCurrency } from '@/lib/format-currency'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
@@ -36,7 +36,7 @@ describe('BudgetRemainingSectionCard', () => {
         const onSelectBudget = vi.fn()
         render(<BudgetRemainingSectionCard section={section} onSelectBudget={onSelectBudget} />)
 
-        const card = screen.getByRole('region', { name: 'Food' })
+        const card = screen.getByRole('region', { name: 'Household' })
         expect(within(card).getByText('Section remaining').parentElement).toHaveTextContent(
             formatCurrency(35).replace(/\u00a0/g, ' '),
         )
@@ -49,7 +49,7 @@ describe('BudgetRemainingSectionCard', () => {
     it('renders empty sections without budget management actions', () => {
         const emptySection = groupBudgetsBySection(
             [],
-            [{ id: 'section-empty', name: 'Household', color: 'info', isArchived: false }],
+            [createBudgetSection({ id: 'section-empty', name: 'Household' })],
         )[0]
         render(<BudgetRemainingSectionCard section={emptySection} onSelectBudget={vi.fn()} />)
 

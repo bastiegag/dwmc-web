@@ -6,17 +6,12 @@ import { isSemanticColor } from '@/shared/semantic-colors'
 
 type BudgetCategoryProgressProps = {
     budget: Budget
-    sectionColor: string
     onSelect: (budget: Budget) => void
 }
 
 const percentFormatter = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 1 })
 
-export const BudgetCategoryProgress = ({
-    budget,
-    sectionColor,
-    onSelect,
-}: BudgetCategoryProgressProps) => {
+export const BudgetCategoryProgress = ({ budget, onSelect }: BudgetCategoryProgressProps) => {
     const isOverBudget = budget.isOverBudget || budget.remaining < 0
     const hasUsagePercent = budget.amount > 0 && Number.isFinite(budget.progress)
     const usagePercent = hasUsagePercent ? Math.max(0, budget.progress) : null
@@ -33,7 +28,9 @@ export const BudgetCategoryProgress = ({
                 ? `Over budget by ${formatCurrency(overBudgetAmount)}. Percentage unavailable because the planned budget is zero.`
                 : 'No planned spending; percentage unavailable.'
             : `${percentFormatter.format(usagePercent)}% used${isOverBudget ? `. Over budget by ${formatCurrency(overBudgetAmount)}.` : visualProgress === 100 ? '. Budget fully used.' : ''}${usagePercent > 100 ? ' The visual ring is capped at 100%.' : ''}`
-    const validSectionColor = isSemanticColor(sectionColor) ? sectionColor : undefined
+    const validSectionColor = isSemanticColor(budget.category.section.color)
+        ? budget.category.section.color
+        : undefined
     const ringColor = isOverBudget ? 'destructive' : (validSectionColor ?? 'primary')
 
     return (

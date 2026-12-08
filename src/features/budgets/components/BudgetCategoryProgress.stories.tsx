@@ -8,7 +8,6 @@ const meta = {
     component: BudgetCategoryProgress,
     tags: ['autodocs'],
     args: {
-        sectionColor: 'success',
         onSelect: fn(),
         budget: createBudget({
             amount: 500,
@@ -68,7 +67,15 @@ export const OverBudget: Story = {
 
 export const SectionColor: Story = {
     args: {
-        sectionColor: 'warning',
+        budget: createBudget({
+            category: {
+                ...createBudget().category,
+                section: {
+                    ...createBudget().category.section,
+                    color: 'warning',
+                },
+            },
+        }),
     },
 }
 

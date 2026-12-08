@@ -9,6 +9,7 @@ type BudgetListProps =
           view: 'plan'
           onEdit: (budget: Budget) => void
           onAddCategory: (sectionId: string) => void
+          onEditSection?: (sectionId: string) => void
       }
     | {
           sections: BudgetSectionGroup[]
@@ -32,6 +33,7 @@ export const BudgetList = (props: BudgetListProps) => {
                             view={props.view}
                             onEdit={props.onEdit}
                             onAddCategory={props.onAddCategory}
+                            onEditSection={props.onEditSection}
                         />
                     )}
                 </li>

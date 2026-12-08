@@ -35,7 +35,7 @@ export const BudgetCategoryDetailsDialog = ({
                     <div className="min-w-0">
                         <DialogTitle>{budget.category.name} budget details</DialogTitle>
                         <DialogDescription>
-                            {budget.category.section.name} · {budget.month}
+                            {budget.budgetSection.name} · {budget.month}
                         </DialogDescription>
                     </div>
                     <DialogClose

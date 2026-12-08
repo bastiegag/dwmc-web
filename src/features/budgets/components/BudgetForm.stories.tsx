@@ -4,6 +4,7 @@ import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetForm } from './BudgetForm'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const sections: SectionWithCategories[] = [
     {
@@ -27,14 +28,20 @@ const sections: SectionWithCategories[] = [
     },
 ]
 
+const budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[] = [
+    { id: 'budget-section-household', name: 'Household', month: '2026-06' },
+]
+
 const editValues: BudgetFormInput = {
     categoryId: 'category-groceries',
+    budgetSectionId: 'budget-section-household',
     month: '2026-06',
     amount: '600',
 }
 
 const createValues: BudgetFormInput = {
     categoryId: '',
+    budgetSectionId: 'budget-section-household',
     month: '2026-06',
     amount: '0',
 }
@@ -56,6 +63,7 @@ const meta = {
     decorators: [withAppProviders],
     args: {
         sections,
+        budgetSections,
         initialValues: createValues,
         existingBudgets: [],
         submitLabel: 'Create budget',
@@ -65,7 +73,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Creates and edits monthly category budgets using decimal-safe currency input. The budget month comes from the page selection and is displayed read-only.',
+                    'Creates and edits monthly category budgets under independent budget sections using decimal-safe currency input. The budget month comes from the page selection and is displayed read-only.',
             },
         },
     },
@@ -107,6 +115,7 @@ export const ArchivedCategory: Story = {
         ],
         initialValues: {
             categoryId: archivedCategory.id,
+            budgetSectionId: 'budget-section-household',
             month: '2026-06',
             amount: '25.50',
         },

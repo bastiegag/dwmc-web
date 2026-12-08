@@ -143,7 +143,7 @@ Current behavior:
 
 - Dashboard: add transaction
 - Transactions: add transaction
-- Budgets: add budget
+- Budgets: hidden; section creation is available from the Plan view
 - Accounts: add account
 - Categories: add section or add category, depending on whether any sections exist
 - Profile and Settings: hidden unless a page registers an action

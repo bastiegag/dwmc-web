@@ -1,5 +1,5 @@
 import type { Account } from '@/features/accounts/types/account.types'
-import type { Budget } from '@/features/budgets/types/budget.types'
+import type { Budget, BudgetSection } from '@/features/budgets/types/budget.types'
 import type { Category } from '@/features/categories/types/category.types'
 import type { Section, SectionWithCategories } from '@/features/categories/types/section.types'
 import type { Transaction } from '@/features/transactions/types/transaction.types'
@@ -50,8 +50,24 @@ export const createSectionWithCategories = (
     categories,
 })
 
+export const createBudgetSection = (overrides: Partial<BudgetSection> = {}): BudgetSection => ({
+    id: 'budget-section-1',
+    userProfileId: 'user-1',
+    name: 'Household',
+    month: '2026-06',
+    createdAt: fixtureTimestamp,
+    updatedAt: fixtureTimestamp,
+    ...overrides,
+})
+
 export const createBudget = (overrides: Partial<Budget> = {}): Budget => ({
     id: 'budget-1',
+    budgetSectionId: 'budget-section-1',
+    budgetSection: {
+        id: 'budget-section-1',
+        name: 'Household',
+        month: '2026-06',
+    },
     month: '2026-06',
     amount: 500,
     spent: 600,

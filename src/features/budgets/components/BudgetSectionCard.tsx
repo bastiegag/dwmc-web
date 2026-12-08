@@ -1,9 +1,8 @@
-import { Plus } from 'lucide-react'
-import { Badge, Button, Card } from '@/components/ui'
+import { Pencil, Plus } from 'lucide-react'
+import { Button, Card } from '@/components/ui'
 import { formatCurrency } from '@/lib/format-currency'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
 import type { Budget } from '@/features/budgets/types/budget.types'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 import { BudgetCategoryItem } from './BudgetCategoryItem'
 
 type BudgetSectionCardProps = {
@@ -11,6 +10,7 @@ type BudgetSectionCardProps = {
     view: 'plan' | 'remaining'
     onEdit: (budget: Budget) => void
     onAddCategory: (sectionId: string) => void
+    onEditSection?: (sectionId: string) => void
 }
 
 export const BudgetSectionCard = ({
@@ -18,18 +18,15 @@ export const BudgetSectionCard = ({
     view,
     onEdit,
     onAddCategory,
+    onEditSection,
 }: BudgetSectionCardProps) => {
-    const colorClassName = isSemanticColor(section.sectionColor)
-        ? getSemanticColorClassName(section.sectionColor)
-        : undefined
-
     return (
         <Card className="min-w-0">
             <section aria-labelledby={`budget-section-${section.sectionId}`}>
                 <header className="flex min-w-0 items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                         <span
-                            className={`mt-1.5 size-3 shrink-0 rounded-full ${colorClassName ?? 'bg-muted'}`}
+                            className="mt-1.5 size-3 shrink-0 rounded-full bg-muted"
                             aria-hidden="true"
                         />
                         <div className="min-w-0">
@@ -38,11 +35,6 @@ export const BudgetSectionCard = ({
                                 className="break-words text-base font-semibold leading-6"
                             >
                                 {section.sectionName}
-                                {section.isArchived ? (
-                                    <Badge variant="secondary" className="ml-2 align-middle">
-                                        Archived
-                                    </Badge>
-                                ) : null}
                             </h2>
                             <p className="mt-1 text-xs text-muted-foreground">
                                 {section.budgets.length}{' '}
@@ -52,6 +44,17 @@ export const BudgetSectionCard = ({
                             </p>
                         </div>
                     </div>
+                    {onEditSection ? (
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            icon
+                            aria-label={`Edit ${section.sectionName} budget section`}
+                            onClick={() => onEditSection(section.sectionId)}
+                        >
+                            <Pencil aria-hidden="true" />
+                        </Button>
+                    ) : null}
                     <div className="shrink-0 text-right">
                         <p className="text-xs text-muted-foreground">Total planned</p>
                         <p className="mt-1 break-all text-base font-semibold tabular-nums">
@@ -80,20 +83,18 @@ export const BudgetSectionCard = ({
                     </p>
                 )}
 
-                {!section.isArchived ? (
-                    <div className="mt-2 border-t border-border/60 pt-2">
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="min-h-11 w-full justify-start"
-                            aria-label={`Add category to ${section.sectionName} budget`}
-                            onClick={() => onAddCategory(section.sectionId)}
-                        >
-                            <Plus aria-hidden="true" />
-                            Add category
-                        </Button>
-                    </div>
-                ) : null}
+                <div className="mt-2 border-t border-border/60 pt-2">
+                    <Button
+                        type="button"
+                        variant="link"
+                        className="min-h-11 w-full justify-start"
+                        aria-label={`Add category to ${section.sectionName} budget`}
+                        onClick={() => onAddCategory(section.sectionId)}
+                    >
+                        <Plus aria-hidden="true" />
+                        Add category
+                    </Button>
+                </div>
             </section>
         </Card>
     )

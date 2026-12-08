@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { render, screen, within, waitFor } from '@/test/utils/render'
 import { BudgetDialog } from '@/features/budgets/components/BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import { createSectionWithCategories } from '@/test/fixtures/domain'
+import { createBudgetSection, createSectionWithCategories } from '@/test/fixtures/domain'
 import { formatMonthLabel } from '@/shared/month'
 
 const sections = [createSectionWithCategories()]
+const budgetSections = [createBudgetSection()]
 
 describe('BudgetDialog', () => {
     beforeEach(() => {
@@ -19,6 +20,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="create"
                 sections={sections}
+                budgetSections={budgetSections}
                 defaultMonth="2026-06"
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -35,6 +37,7 @@ describe('BudgetDialog', () => {
     it('uses the category name as the edit title and presents server errors accessibly', () => {
         const initialValues: BudgetFormInput = {
             categoryId: 'cat-1',
+            budgetSectionId: 'budget-section-1',
             month: '2026-05',
             amount: '125.50',
         }
@@ -44,6 +47,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="edit"
                 sections={sections}
+                budgetSections={budgetSections}
                 defaultMonth="2026-06"
                 initialValues={initialValues}
                 categoryName="Groceries"
@@ -69,6 +73,7 @@ describe('BudgetDialog', () => {
         const onArchive = vi.fn().mockRejectedValue(new Error('Archive denied'))
         const initialValues: BudgetFormInput = {
             categoryId: 'cat-1',
+            budgetSectionId: 'budget-section-1',
             month: '2026-05',
             amount: '125.50',
         }
@@ -77,6 +82,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="edit"
                 sections={sections}
+                budgetSections={budgetSections}
                 defaultMonth="2026-05"
                 initialValues={initialValues}
                 categoryName="Groceries"
@@ -98,6 +104,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="create"
                 sections={sections}
+                budgetSections={budgetSections}
                 defaultMonth="2026-06"
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -119,6 +126,7 @@ describe('BudgetDialog', () => {
                 open
                 mode="create"
                 sections={sections}
+                budgetSections={budgetSections}
                 defaultMonth="2026-06"
                 isPending
                 onOpenChange={onOpenChange}

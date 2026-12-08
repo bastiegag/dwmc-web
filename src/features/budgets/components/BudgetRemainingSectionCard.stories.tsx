@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { createBudget, createSection } from '@/test/fixtures/domain'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
 
@@ -29,7 +29,7 @@ const section = groupBudgetsBySection([
 ])[0]
 const emptySection = groupBudgetsBySection(
     [],
-    [createSection({ id: 'section-empty', name: 'Household', color: 'info' })],
+    [createBudgetSection({ id: 'section-empty', name: 'Household' })],
 )[0]
 const longSection = groupBudgetsBySection([
     createBudget({

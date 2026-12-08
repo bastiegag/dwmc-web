@@ -9,9 +9,11 @@ export const useCreateBudget = () => {
 
     return useMutation({
         mutationFn: (input: CreateBudgetPayload) => createBudget(input),
-        onSuccess: async () => {
+        onSuccess: async (_data, input) => {
             await Promise.all([
-                queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
+                queryClient.invalidateQueries({
+                    queryKey: budgetQueryKeys.list({ month: input.month }),
+                }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
             ])
         },

@@ -9,7 +9,7 @@ import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 const renderProgress = (budget: ReturnType<typeof createBudget>, onSelect = vi.fn()) => {
     render(
         <ul>
-            <BudgetCategoryProgress budget={budget} sectionColor="success" onSelect={onSelect} />
+            <BudgetCategoryProgress budget={budget} onSelect={onSelect} />
         </ul>,
     )
     return onSelect

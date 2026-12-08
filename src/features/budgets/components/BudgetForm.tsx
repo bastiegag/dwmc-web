@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import { CategorySelectionField, CurrencyInput } from '@/components/form'
+import { CategorySelectionField, CurrencyInput, SelectField } from '@/components/form'
 import { FormError } from '@/components/form/FormError'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 import { formatMonthLabel } from '@/shared/month'
 import type { Budget } from '@/features/budgets/types/budget.types'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 import {
     budgetFormSchema,
     type BudgetFormInput,
@@ -16,8 +17,11 @@ import type { SectionWithCategories } from '@/features/categories/types'
 
 type Props = {
     sections: SectionWithCategories[]
+    budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[]
     initialValues: BudgetFormInput
     submitLabel: string
+    allowBudgetSectionChange?: boolean
+    budgetSectionLabel?: string
     existingBudgets?: Budget[]
     editingBudgetId?: string
     isPending?: boolean
@@ -25,7 +29,11 @@ type Props = {
     isCategoriesLoading?: boolean
     isBudgetsFetching?: boolean
     isBudgetsError?: boolean
+    hasBudgetSectionsData?: boolean
+    isBudgetSectionsFetching?: boolean
+    isBudgetSectionsError?: boolean
     onRetryBudgets?: () => void
+    onRetryBudgetSections?: () => void
     errorMessage?: string | null
     onArchive?: () => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
@@ -33,8 +41,11 @@ type Props = {
 
 export const BudgetForm = ({
     sections,
+    budgetSections,
     initialValues,
     submitLabel,
+    allowBudgetSectionChange = false,
+    budgetSectionLabel,
     existingBudgets,
     editingBudgetId,
     isPending = false,
@@ -42,7 +53,11 @@ export const BudgetForm = ({
     isCategoriesLoading = false,
     isBudgetsFetching = false,
     isBudgetsError = false,
+    hasBudgetSectionsData = true,
+    isBudgetSectionsFetching = false,
+    isBudgetSectionsError = false,
     onRetryBudgets,
+    onRetryBudgetSections,
     errorMessage,
     onArchive,
     onSubmit,
@@ -87,6 +102,13 @@ export const BudgetForm = ({
     const isDisabled = isPending || isSubmitting || isArchivePending
     const isBudgetQueryPending = isBudgetsFetching && !hasBudgetData
     const hasBudgetQueryError = isBudgetsError && !hasBudgetData && !isBudgetQueryPending
+    const isBudgetSectionsQueryPending =
+        allowBudgetSectionChange && isBudgetSectionsFetching && !hasBudgetSectionsData
+    const hasBudgetSectionsQueryError =
+        allowBudgetSectionChange &&
+        isBudgetSectionsError &&
+        !hasBudgetSectionsData &&
+        !isBudgetSectionsQueryPending
     const isCategoryDisabled =
         isDisabled ||
         isCategoriesLoading ||
@@ -155,6 +177,47 @@ export const BudgetForm = ({
                     />
 
                     <div className="space-y-4 rounded-lg bg-muted/40 p-3">
+                        {allowBudgetSectionChange ? (
+                            <Controller
+                                name="budgetSectionId"
+                                control={control}
+                                render={({ field, fieldState }) => (
+                                    <SelectField
+                                        id="budget-section"
+                                        label="Budget section"
+                                        options={budgetSections.map((section) => ({
+                                            value: section.id,
+                                            label: section.name,
+                                        }))}
+                                        required
+                                        value={field.value || null}
+                                        onValueChange={field.onChange}
+                                        onBlur={field.onBlur}
+                                        ref={field.ref}
+                                        disabled={
+                                            isDisabled ||
+                                            isBudgetSectionsQueryPending ||
+                                            hasBudgetSectionsQueryError ||
+                                            budgetSections.length === 0
+                                        }
+                                        error={fieldState.error?.message}
+                                        placeholder="Select a budget section"
+                                        description={
+                                            isBudgetSectionsQueryPending
+                                                ? 'Loading budget sections...'
+                                                : hasBudgetSectionsQueryError
+                                                  ? 'Could not load budget sections.'
+                                                  : undefined
+                                        }
+                                    />
+                                )}
+                            />
+                        ) : (
+                            <div className="flex items-center justify-between gap-3 text-sm">
+                                <span className="text-muted-foreground">Budget section</span>
+                                <span className="font-medium">{budgetSectionLabel ?? '—'}</span>
+                            </div>
+                        )}
                         <Controller
                             name="categoryId"
                             control={control}
@@ -197,6 +260,21 @@ export const BudgetForm = ({
                                     variant="link"
                                     disabled={isBudgetsFetching}
                                     onClick={onRetryBudgets}
+                                >
+                                    Retry
+                                </Button>
+                            ) : null}
+                        </div>
+                    ) : null}
+                    {hasBudgetSectionsQueryError ? (
+                        <div className="flex items-center justify-between gap-2 text-sm text-destructive">
+                            <span>Could not load budget sections.</span>
+                            {onRetryBudgetSections ? (
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    disabled={isBudgetSectionsFetching}
+                                    onClick={onRetryBudgetSections}
                                 >
                                     Retry
                                 </Button>

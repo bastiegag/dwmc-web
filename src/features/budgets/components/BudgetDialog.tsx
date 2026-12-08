@@ -5,12 +5,15 @@ import { ConfirmDialog, FormDrawer } from '@/components/ui'
 import { BudgetForm } from './BudgetForm'
 import type { SectionWithCategories } from '@/features/categories'
 import type { Budget } from '@/features/budgets/types/budget.types'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 type Props = {
     open: boolean
     mode: 'create' | 'edit'
     sections: SectionWithCategories[]
+    budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[]
     initialValues?: BudgetFormInput
+    budgetSectionLabel?: string
     categoryName?: string
     defaultMonth: string
     existingBudgets?: Budget[]
@@ -20,7 +23,11 @@ type Props = {
     isCategoriesLoading?: boolean
     isBudgetsFetching?: boolean
     isBudgetsError?: boolean
+    hasBudgetSectionsData?: boolean
+    isBudgetSectionsFetching?: boolean
+    isBudgetSectionsError?: boolean
     onRetryBudgets?: () => void
+    onRetryBudgetSections?: () => void
     errorMessage?: string | null
     onOpenChange: (open: boolean) => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
@@ -31,7 +38,9 @@ export const BudgetDialog = ({
     open,
     mode,
     sections,
+    budgetSections,
     initialValues,
+    budgetSectionLabel,
     categoryName,
     defaultMonth,
     existingBudgets,
@@ -41,7 +50,11 @@ export const BudgetDialog = ({
     isCategoriesLoading,
     isBudgetsFetching,
     isBudgetsError,
+    hasBudgetSectionsData,
+    isBudgetSectionsFetching,
+    isBudgetSectionsError,
     onRetryBudgets,
+    onRetryBudgetSections,
     errorMessage,
     onOpenChange,
     onSubmit,
@@ -51,7 +64,13 @@ export const BudgetDialog = ({
     const title = mode === 'create' ? 'New Budget' : (categoryName ?? 'Edit budget')
 
     const values = useMemo(
-        () => initialValues ?? { categoryId: '', month: defaultMonth, amount: '0' },
+        () =>
+            initialValues ?? {
+                categoryId: '',
+                budgetSectionId: '',
+                month: defaultMonth,
+                amount: '0',
+            },
         [defaultMonth, initialValues],
     )
 
@@ -77,8 +96,11 @@ export const BudgetDialog = ({
             >
                 <BudgetForm
                     sections={sections}
+                    budgetSections={budgetSections}
                     initialValues={values}
                     submitLabel={mode === 'create' ? 'Create budget' : 'Save changes'}
+                    allowBudgetSectionChange={mode === 'edit'}
+                    budgetSectionLabel={budgetSectionLabel}
                     existingBudgets={existingBudgets}
                     editingBudgetId={editingBudgetId}
                     isPending={isPending}
@@ -86,7 +108,11 @@ export const BudgetDialog = ({
                     isCategoriesLoading={isCategoriesLoading}
                     isBudgetsFetching={isBudgetsFetching}
                     isBudgetsError={isBudgetsError}
+                    hasBudgetSectionsData={hasBudgetSectionsData}
+                    isBudgetSectionsFetching={isBudgetSectionsFetching}
+                    isBudgetSectionsError={isBudgetSectionsError}
                     onRetryBudgets={onRetryBudgets}
+                    onRetryBudgetSections={onRetryBudgetSections}
                     errorMessage={errorMessage}
                     onArchive={onArchive ? () => setArchiveConfirmOpen(true) : undefined}
                     onSubmit={onSubmit}

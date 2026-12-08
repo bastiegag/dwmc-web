@@ -15,11 +15,14 @@ describe('useUpdateBudget', () => {
 
         await result.current.mutateAsync({
             id: 'bud-1',
+            month: '2026-06',
             input: { amount: 300 },
         })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: budgetQueryKeys.list({ month: '2026-06' }),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({
                 queryKey: budgetQueryKeys.detail('bud-1'),
             })

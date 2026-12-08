@@ -31,9 +31,19 @@ type Section = {
 type Budget = {
     id: string
     categoryId: string
+    budgetSectionId: string
     month: string
     amount: number
     isArchived: boolean
+    createdAt: string
+    updatedAt: string
+}
+
+type BudgetSection = {
+    id: string
+    userProfileId: string
+    name: string
+    month: string
     createdAt: string
     updatedAt: string
 }
@@ -57,9 +67,15 @@ type Transaction = {
 const timestamp = '2026-06-01T00:00:00.000Z'
 const budgetMonth = '2026-06'
 
-const createBudget = (id: string, categoryId: string, amount: number): Budget => ({
+const createBudget = (
+    id: string,
+    categoryId: string,
+    amount: number,
+    budgetSectionId: string,
+): Budget => ({
     id,
     categoryId,
+    budgetSectionId,
     month: budgetMonth,
     amount,
     isArchived: false,
@@ -101,6 +117,7 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         updatedAt: timestamp,
     }
     const sections = [section]
+    const budgetSections: BudgetSection[] = []
     const budgets: Budget[] = []
     const transactions: Transaction[] = []
     let nextTransactionId = 1
@@ -127,6 +144,82 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
             return fulfill(route, section, 201).then(() => undefined)
         }
         return fulfill(route, section)
+    })
+
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, async (route) => {
+        const method = route.request().method()
+        if (method === 'GET') {
+            const url = new URL(route.request().url())
+            const month = url.searchParams.get('month')
+            const data = budgetSections.filter((item) => !month || item.month === month)
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ data, nextCursor: null }),
+            })
+        }
+        if (method === 'POST') {
+            const body = (await route.request().postDataJSON()) as {
+                name: string
+                month: string
+            }
+            if (
+                budgetSections.some(
+                    (item) =>
+                        item.month === body.month &&
+                        item.name.toLowerCase() === body.name.toLowerCase(),
+                )
+            ) {
+                return route.fulfill({
+                    status: 409,
+                    contentType: 'application/json',
+                    body: JSON.stringify({
+                        error: { message: 'A budget section with this name already exists.' },
+                    }),
+                })
+            }
+            const created: BudgetSection = {
+                id: `budget-section-${budgetSections.length + 1}`,
+                userProfileId: 'user-profile',
+                name: body.name,
+                month: body.month,
+                createdAt: timestamp,
+                updatedAt: timestamp,
+            }
+            budgetSections.push(created)
+            return fulfill(route, created, 201).then(() => undefined)
+        }
+        return route.fulfill({ status: 405 })
+    })
+
+    await page.route(/\/api\/v1\/budget-sections\/[^/]+$/, async (route) => {
+        const id = route.request().url().split('/').pop() as string
+        const sectionIndex = budgetSections.findIndex((item) => item.id === id)
+        if (sectionIndex < 0) return route.fulfill({ status: 404 })
+
+        if (route.request().method() === 'PATCH') {
+            const body = (await route.request().postDataJSON()) as { name: string }
+            budgetSections[sectionIndex] = {
+                ...budgetSections[sectionIndex],
+                name: body.name,
+                updatedAt: timestamp,
+            }
+            return fulfill(route, budgetSections[sectionIndex]).then(() => undefined)
+        }
+        if (route.request().method() === 'DELETE') {
+            if (budgets.some((budget) => budget.budgetSectionId === id)) {
+                return route.fulfill({
+                    status: 409,
+                    contentType: 'application/json',
+                    body: JSON.stringify({
+                        error: { message: 'This section still contains budgets.' },
+                    }),
+                })
+            }
+            budgetSections.splice(sectionIndex, 1)
+            return route.fulfill({ status: 204 })
+        }
+        return route.fulfill({ status: 405 })
     })
 
     await page.route(/\/api\/v1\/categories(?:\?.*)?$/, async (route) => {
@@ -173,21 +266,29 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         if (route.request().method() === 'POST') {
             const body = (await route.request().postDataJSON()) as {
                 categoryId: string
+                budgetSectionId: string
                 month: string
                 amount: number
             }
-            const budget = createBudget('budget-groceries', body.categoryId, body.amount)
-            budgets.push({ ...budget, month: body.month })
-            return fulfill(route, buildBudgetResponse(budget, sections, transactions), 201).then(
-                () => undefined,
+            const budget = createBudget(
+                'budget-groceries',
+                body.categoryId,
+                body.amount,
+                body.budgetSectionId,
             )
+            budgets.push({ ...budget, month: body.month })
+            return fulfill(
+                route,
+                buildBudgetResponse(budget, sections, budgetSections, transactions),
+                201,
+            ).then(() => undefined)
         }
 
         const url = new URL(route.request().url())
         const month = url.searchParams.get('month')
         const data = budgets
             .filter((budget) => !budget.isArchived && (!month || budget.month === month))
-            .map((budget) => buildBudgetResponse(budget, sections, transactions))
+            .map((budget) => buildBudgetResponse(budget, sections, budgetSections, transactions))
         return fulfill(route, data).then(() => undefined)
     })
 
@@ -204,9 +305,10 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
             budget.isArchived = true
         }
 
-        return fulfill(route, buildBudgetResponse(budget, sections, transactions)).then(
-            () => undefined,
-        )
+        return fulfill(
+            route,
+            buildBudgetResponse(budget, sections, budgetSections, transactions),
+        ).then(() => undefined)
     })
 
     await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, async (route) => {
@@ -272,10 +374,15 @@ const setupBudgetApi = async (page: Parameters<typeof mockAuthenticatedSession>[
         return fulfill(route, transaction).then(() => undefined)
     })
 
-    return { sections, budgets, transactions }
+    return { sections, budgetSections, budgets, transactions }
 }
 
-const buildBudgetResponse = (budget: Budget, sections: Section[], transactions: Transaction[]) => {
+const buildBudgetResponse = (
+    budget: Budget,
+    sections: Section[],
+    budgetSections: BudgetSection[],
+    transactions: Transaction[],
+) => {
     const category = sections
         .flatMap((section) => section.categories)
         .find((item) => item.id === budget.categoryId)
@@ -294,6 +401,13 @@ const buildBudgetResponse = (budget: Budget, sections: Section[], transactions: 
 
     return {
         ...budget,
+        budgetSection: {
+            id: budget.budgetSectionId,
+            name:
+                budgetSections.find((section) => section.id === budget.budgetSectionId)?.name ??
+                'Unknown section',
+            month: budget.month,
+        },
         spent,
         remaining: budget.amount - spent,
         progress,
@@ -322,7 +436,15 @@ const budgetRemainingSummary = (page: Parameters<typeof mockAuthenticatedSession
 
 test('opens read-only remaining category dialogs at mobile and desktop sizes', async ({ page }) => {
     await mockAuthenticatedSession(page)
-    const { sections, budgets, transactions } = await setupBudgetApi(page)
+    const { sections, budgetSections, budgets, transactions } = await setupBudgetApi(page)
+    budgetSections.push({
+        id: 'budget-section-food',
+        userProfileId: 'user-profile',
+        name: 'Food',
+        month: budgetMonth,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    })
     const category: Category = {
         id: 'category-groceries',
         name: 'Groceries',
@@ -333,13 +455,13 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
         updatedAt: timestamp,
     }
     sections[0].categories.push(category)
-    budgets.push(createBudget('budget-groceries', category.id, 50))
+    budgets.push(createBudget('budget-groceries', category.id, 50, 'budget-section-food'))
     transactions.push(createTransaction('transaction-groceries', category.id, { amount: 15 }))
     await login(page)
     await page.goto('/budgets?month=2026-06')
 
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(page.getByTestId('primary-action-button')).toBeVisible()
+    await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
     await page.getByRole('tab', { name: 'Remaining' }).click()
     await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /Add category to .* budget/ })).toHaveCount(0)
@@ -379,9 +501,9 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
     }
 
     await page.getByRole('tab', { name: 'Plan' }).click()
-    await expect(page.getByRole('button', { name: 'Add budget' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add section' })).toBeVisible()
     await page.getByRole('tab', { name: 'Remaining' }).click()
-    await expect(page.getByRole('button', { name: 'Add budget' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0)
     await expectBudgetValues(page, 15, 35)
 })
 
@@ -418,7 +540,11 @@ test('keeps a selected-month Budget synchronized with expense create, month move
 
     await page.goto('/budgets?month=2026-06')
     await page.getByRole('heading', { name: 'Budgets', exact: true }).waitFor()
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add section' }).click()
+    await page.getByLabel('Section name').fill('Food')
+    await page.getByRole('button', { name: 'Create section' }).click()
+    await page.getByRole('region', { name: 'Food' }).waitFor()
+    await page.getByRole('button', { name: 'Add category to Food budget' }).click()
     await chooseOption(page, 'Category', 'Groceries')
     await expect(page.getByText('Budget month')).toBeVisible()
     await page.locator('#budget-amount').fill('100')
@@ -521,7 +647,11 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await page.goto('/budgets?month=2026-06')
     await page.getByRole('heading', { name: 'Budgets', exact: true }).waitFor()
     await page.setViewportSize({ width: 320, height: 400 })
-    await page.getByTestId('primary-action-button').click()
+    await page.getByRole('button', { name: 'Add section' }).click()
+    await page.getByLabel('Section name').fill('Food')
+    await page.getByRole('button', { name: 'Create section' }).click()
+    await page.getByRole('region', { name: 'Food' }).waitFor()
+    await page.getByRole('button', { name: 'Add category to Food budget' }).click()
 
     const createDialog = page.getByRole('dialog', { name: 'New Budget' })
     await expect(createDialog).toBeVisible()

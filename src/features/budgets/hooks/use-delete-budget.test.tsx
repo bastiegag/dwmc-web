@@ -13,10 +13,12 @@ describe('useDeleteBudget', () => {
         const { result, qc } = renderHookWithQuery(() => useDeleteBudget())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
-        await result.current.mutateAsync('bud-1')
+        await result.current.mutateAsync({ id: 'bud-1', month: '2026-06' })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: budgetQueryKeys.list({ month: '2026-06' }),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })
     })

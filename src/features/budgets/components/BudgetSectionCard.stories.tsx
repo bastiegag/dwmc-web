@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { createBudget, createSection } from '@/test/fixtures/domain'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 import { BudgetSectionCard } from './BudgetSectionCard'
 
@@ -30,26 +30,28 @@ const budgets = [
 const section = groupBudgetsBySection(budgets)[0]
 const emptySection = groupBudgetsBySection(
     [],
-    [createSection({ id: 'section-empty', name: 'Household', color: 'info' })],
+    [createBudgetSection({ id: 'section-empty', name: 'Household' })],
 )[0]
-const archivedSection = groupBudgetsBySection(
-    [
-        createBudget({
-            category: {
-                ...createBudget().category,
-                sectionId: 'section-archived',
-                section: { id: 'section-archived', name: 'Archived', color: 'warning' },
-            },
-        }),
-    ],
-    [createSection({ id: 'section-archived', name: 'Archived', isArchived: true })],
-)[0]
+const historicalCategorySection = groupBudgetsBySection([
+    createBudget({
+        budgetSectionId: 'section-archived',
+        budgetSection: {
+            id: 'section-archived',
+            name: 'Historical categories',
+            month: '2026-06',
+        },
+        category: {
+            ...createBudget().category,
+            section: { id: 'section-archived', name: 'Archived', color: 'warning' },
+        },
+    }),
+])[0]
 
 const meta = {
     title: 'Design System/Product/Budgets/Budget Section Card',
     component: BudgetSectionCard,
     tags: ['autodocs'],
-    args: { view: 'plan', onEdit: fn(), onAddCategory: fn() },
+    args: { view: 'plan', onEdit: fn(), onAddCategory: fn(), onEditSection: fn() },
 } satisfies Meta<typeof BudgetSectionCard>
 
 export default meta
@@ -64,7 +66,7 @@ export const EmptySection: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
-export const ArchivedSectionWithBudget: Story = { args: { section: archivedSection } }
+export const HistoricalCategorySection: Story = { args: { section: historicalCategorySection } }
 
 export const LongSectionAndCategoryNames: Story = {
     args: {
