@@ -7,7 +7,8 @@ export type MonthNavigatorProps = {
     isSubtitleLoading?: boolean
     onPreviousMonth?: () => void
     onNextMonth?: () => void
-    onMonthClick?: () => void
+    onCenterClick?: () => void
+    centerActionLabel?: string
     previousMonthDisabled?: boolean
     nextMonthDisabled?: boolean
 }
@@ -18,7 +19,8 @@ export const MonthNavigator = ({
     isSubtitleLoading = false,
     onPreviousMonth,
     onNextMonth,
-    onMonthClick,
+    onCenterClick,
+    centerActionLabel = 'Open month options',
     previousMonthDisabled = false,
     nextMonthDisabled = false,
 }: MonthNavigatorProps) => {
@@ -42,13 +44,13 @@ export const MonthNavigator = ({
             </Button>
 
             <div className="min-w-0 flex-1 text-center">
-                {onMonthClick ? (
+                {onCenterClick ? (
                     <div className="flex min-h-10 flex-col items-center justify-center">
                         <Button
                             variant="link"
                             className="h-auto max-w-full rounded-full px-2 py-1 text-foreground no-underline hover:bg-foreground/5 active:bg-foreground/10 whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                            aria-label={`Choose month: ${label}`}
-                            onClick={onMonthClick}
+                            aria-label={`${centerActionLabel}: ${label}`}
+                            onClick={onCenterClick}
                         >
                             <span className="block max-w-full truncate text-sm font-medium leading-5 sm:text-base">
                                 {label}

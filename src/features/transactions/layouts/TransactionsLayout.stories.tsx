@@ -108,7 +108,11 @@ export const History: Story = {
 export const FilterDialog: Story = {
     render: () => <LayoutStory initialEntry="/transactions?month=2026-11" />,
     play: async ({ canvas, userEvent }) => {
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
+        await userEvent.click(
+            canvas.getByRole('button', {
+                name: 'Open transaction filters: November 2026',
+            }),
+        )
     },
 }
 

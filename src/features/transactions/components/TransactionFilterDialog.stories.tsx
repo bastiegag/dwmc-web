@@ -6,7 +6,7 @@ import { Button } from '@/components/ui'
 import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
-import { formatMonthLabel, MonthNavigator } from '@/shared/month'
+import { addMonths, formatMonthLabel, MonthNavigator } from '@/shared/month'
 import TransactionFilterDialog from './TransactionFilterDialog'
 
 const accounts: Account[] = [
@@ -49,24 +49,21 @@ const sections: SectionWithCategories[] = [
 
 const ControlledDialog = (args: ComponentProps<typeof TransactionFilterDialog>) => {
     const [open, setOpen] = useState(true)
-    const [month, setMonth] = useState(args.month)
     const [filters, setFilters] = useState<TransactionFilterValues>(args.filters)
 
     return (
         <>
             <Button type="button" onClick={() => setOpen(true)}>
-                Open month and filters
+                Open filters
             </Button>
             <TransactionFilterDialog
                 {...args}
                 open={open}
-                month={month}
                 filters={filters}
                 onOpenChange={setOpen}
-                onApply={(nextMonth, nextFilters) => {
-                    setMonth(nextMonth)
+                onApply={(nextFilters) => {
                     setFilters(nextFilters)
-                    args.onApply(nextMonth, nextFilters)
+                    args.onApply(nextFilters)
                 }}
             />
         </>
@@ -75,7 +72,7 @@ const ControlledDialog = (args: ComponentProps<typeof TransactionFilterDialog>) 
 
 const IntegratedMonthNavigator = (args: ComponentProps<typeof TransactionFilterDialog>) => {
     const [open, setOpen] = useState(false)
-    const [month, setMonth] = useState(args.month)
+    const [month, setMonth] = useState('2026-11')
     const [filters, setFilters] = useState<TransactionFilterValues>(args.filters)
 
     return (
@@ -83,18 +80,19 @@ const IntegratedMonthNavigator = (args: ComponentProps<typeof TransactionFilterD
             <MonthNavigator
                 label={formatMonthLabel(month, 'en-CA')}
                 subtitle="23 transactions"
-                onMonthClick={() => setOpen(true)}
+                onPreviousMonth={() => setMonth((current) => addMonths(current, -1))}
+                onNextMonth={() => setMonth((current) => addMonths(current, 1))}
+                onCenterClick={() => setOpen(true)}
+                centerActionLabel="Open transaction filters"
             />
             <TransactionFilterDialog
                 {...args}
                 open={open}
-                month={month}
                 filters={filters}
                 onOpenChange={setOpen}
-                onApply={(nextMonth, nextFilters) => {
-                    setMonth(nextMonth)
+                onApply={(nextFilters) => {
                     setFilters(nextFilters)
-                    args.onApply(nextMonth, nextFilters)
+                    args.onApply(nextFilters)
                 }}
             />
         </div>
@@ -102,12 +100,11 @@ const IntegratedMonthNavigator = (args: ComponentProps<typeof TransactionFilterD
 }
 
 const meta = {
-    title: 'Design System/Product/Transactions/Month and Filters Dialog',
+    title: 'Design System/Product/Transactions/Filters Dialog',
     component: TransactionFilterDialog,
     tags: ['autodocs'],
     args: {
         open: true,
-        month: '2026-11',
         filters: { search: '' },
         accounts,
         sections,
@@ -121,10 +118,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
-
-export const MonthSelection: Story = {
-    args: { month: '2026-11' },
-}
 
 export const ActiveFilters: Story = {
     args: {
@@ -141,18 +134,18 @@ export const ResetDraftFilters: Story = {
     args: { filters: { search: 'market', type: 'EXPENSE' } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('tab', { name: 'Filters' }))
         await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
         await expect(canvas.getByLabelText('Search')).toHaveValue('')
     },
 }
 
-export const ApplySelection: Story = {
+export const ApplyFilters: Story = {
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Next month' }))
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Type' }))
+        await userEvent.click(await canvas.findByRole('option', { name: 'Income' }))
         await userEvent.click(canvas.getByRole('button', { name: 'Apply' }))
-        await expect(args.onApply).toHaveBeenCalledWith('2026-12', { search: '' })
+        await expect(args.onApply).toHaveBeenCalledWith({ search: '', type: 'INCOME' })
     },
 }
 
@@ -161,8 +154,12 @@ export const MonthNavigatorIntegration: Story = {
     render: (args) => <IntegratedMonthNavigator {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement.ownerDocument.body)
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
-        const dialog = await canvas.findByRole('dialog', { name: 'Month & Filters' })
+        await userEvent.click(
+            canvas.getByRole('button', {
+                name: 'Open transaction filters: November 2026',
+            }),
+        )
+        const dialog = await canvas.findByRole('dialog', { name: 'Filters' })
         await waitFor(() => expect(dialog).toBeVisible())
     },
 }

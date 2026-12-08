@@ -18,7 +18,6 @@ import { toCreateTransactionPayload } from '@/features/transactions/utils/to-cre
 import {
     getTransactionNavigationSearch,
     getTransactionUrlStateKey,
-    normalizeTransactionFilterValues,
 } from '@/features/transactions/utils/transaction-url-state'
 import type { Transaction } from '@/features/transactions/types/transaction.types'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
@@ -42,7 +41,7 @@ import type {
 export const TransactionsLayout = () => {
     const location = useLocation()
     const { user } = useAuth()
-    const { month, filters, commit } = useTransactionUrlState()
+    const { month, filters, updateMonth, updateFilters } = useTransactionUrlState()
     const selectionKey = getTransactionUrlStateKey(month, filters)
     const [countReport, setCountReport] = useState<{
         selectionKey: string
@@ -94,13 +93,6 @@ export const TransactionsLayout = () => {
             }}
             showLoading={isDialogOpen || isFilterDialogOpen}
         />
-    )
-
-    const handleCommitSelection = useCallback(
-        (nextMonth: string, nextFilters: typeof filters) => {
-            commit(nextMonth, normalizeTransactionFilterValues(nextFilters))
-        },
-        [commit],
     )
 
     const reportCount = useCallback(
@@ -170,20 +162,10 @@ export const TransactionsLayout = () => {
             selectionKey,
             transactionSearch,
             sectionColorsById,
-            commitSelection: handleCommitSelection,
             reportCount,
             openEdit,
         }),
-        [
-            month,
-            filters,
-            selectionKey,
-            transactionSearch,
-            sectionColorsById,
-            handleCommitSelection,
-            reportCount,
-            openEdit,
-        ],
+        [month, filters, selectionKey, transactionSearch, sectionColorsById, reportCount, openEdit],
     )
 
     return (
@@ -204,9 +186,10 @@ export const TransactionsLayout = () => {
                     label={formatMonthLabel(month, 'en-CA')}
                     subtitle={countSubtitle}
                     isSubtitleLoading={countIsLoading && !countIsError}
-                    onPreviousMonth={() => handleCommitSelection(addMonths(month, -1), filters)}
-                    onNextMonth={() => handleCommitSelection(addMonths(month, 1), filters)}
-                    onMonthClick={() => setFilterDialogOpen(true)}
+                    onPreviousMonth={() => updateMonth(addMonths(month, -1))}
+                    onNextMonth={() => updateMonth(addMonths(month, 1))}
+                    onCenterClick={() => setFilterDialogOpen(true)}
+                    centerActionLabel="Open transaction filters"
                 />
                 {countIsError && currentCount ? (
                     <div className="flex justify-center">
@@ -223,13 +206,12 @@ export const TransactionsLayout = () => {
 
             <TransactionFilterDialog
                 open={isFilterDialogOpen}
-                month={month}
                 filters={filters}
                 accounts={accounts}
                 sections={sections}
                 optionsState={transactionOptionsState}
                 onOpenChange={setFilterDialogOpen}
-                onApply={handleCommitSelection}
+                onApply={updateFilters}
             />
 
             <TransactionDialog

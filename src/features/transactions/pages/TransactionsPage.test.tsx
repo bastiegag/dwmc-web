@@ -207,7 +207,7 @@ describe('TransactionsPage', () => {
         expect(screen.getByText('Cached transaction')).toBeInTheDocument()
     })
 
-    it('commits month and filters together and resets pagination after Apply', async () => {
+    it('applies filters without changing month and resets pagination', async () => {
         const user = userEvent.setup()
         const requests: Array<{ page: string; type: string | null; month: string | null }> = []
         server.use(
@@ -236,8 +236,12 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByRole('button', { name: 'Next transaction page' }))
         expect(await screen.findByText('Page 2')).toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: 'Choose month: June 2026' }))
-        await user.click(screen.getByRole('tab', { name: 'Filters' }))
+        await user.click(
+            screen.getByRole('button', { name: 'Open transaction filters: June 2026' }),
+        )
+        expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
+        expect(screen.queryByLabelText('Month')).not.toBeInTheDocument()
+        expect(screen.queryByLabelText('Year')).not.toBeInTheDocument()
         await user.click(screen.getByRole('combobox', { name: 'Type' }))
         await user.click(await screen.findByRole('option', { name: 'Income' }))
         await user.type(screen.getByLabelText('Search'), 'market')
@@ -291,31 +295,82 @@ describe('TransactionsPage', () => {
         })
     })
 
-    it('discards cancelled drafts and restores applied values when reopened', async () => {
+    it('resets filters without changing month', async () => {
         const user = userEvent.setup()
+        const requests: URL[] = []
+        server.use(
+            http.get('http://localhost:8787/transactions*', ({ request }) => {
+                requests.push(new URL(request.url))
+                return HttpResponse.json({ data: [], meta: { page: 1, total: 0, totalPages: 0 } })
+            }),
+        )
         renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE')
 
-        await user.click(screen.getByRole('button', { name: 'Choose month: November 2026' }))
-        await user.click(screen.getByRole('button', { name: 'Next month' }))
-        await user.click(screen.getByRole('button', { name: 'Cancel' }))
-        await user.click(screen.getByRole('button', { name: 'Choose month: November 2026' }))
+        await user.click(
+            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        )
+        await user.click(screen.getByRole('button', { name: 'Reset' }))
+        await user.click(screen.getByRole('button', { name: 'Apply' }))
 
-        expect(screen.getByRole('combobox', { name: 'Month' })).toHaveTextContent('November')
-        await user.click(screen.getByRole('tab', { name: 'Filters' }))
+        await waitFor(() => {
+            expect(
+                requests.some(
+                    (request) =>
+                        request.searchParams.get('month') === '2026-11' &&
+                        !request.searchParams.has('type'),
+                ),
+            ).toBe(true)
+        })
+        expect(screen.getByTestId('location-probe')).toHaveTextContent(
+            '/transactions/list?month=2026-11',
+        )
+    })
+
+    it('preserves active filters when navigating between months', async () => {
+        const user = userEvent.setup()
+        renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE&search=market')
+
+        await user.click(screen.getByRole('button', { name: 'Go to previous month' }))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent(
+            '/transactions/list?month=2026-10&search=market&type=EXPENSE',
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent(
+            '/transactions/list?month=2026-11&search=market&type=EXPENSE',
+        )
+    })
+
+    it('discards cancelled filter drafts and restores applied values when reopened', async () => {
+        const user = userEvent.setup()
+        renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE&search=market')
+
+        await user.click(
+            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        )
+        await user.clear(screen.getByLabelText('Search'))
+        await user.type(screen.getByLabelText('Search'), 'draft')
+        await user.click(screen.getByRole('button', { name: 'Cancel' }))
+        await user.click(
+            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        )
+
         expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Expense')
+        expect(screen.getByLabelText('Search')).toHaveValue('market')
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('month=2026-11')
     })
 
     it('closes on Escape and restores focus to the month trigger', async () => {
         const user = userEvent.setup()
         renderTransactionsPage()
 
-        const trigger = screen.getByRole('button', { name: /^Choose month:/ })
+        const trigger = screen.getByRole('button', { name: /^Open transaction filters:/ })
         await user.click(trigger)
-        expect(screen.getByRole('dialog', { name: 'Month & Filters' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
 
         await user.keyboard('{Escape}')
 
-        expect(screen.queryByRole('dialog', { name: 'Month & Filters' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument()
         expect(trigger).toHaveFocus()
     })
 

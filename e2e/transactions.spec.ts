@@ -335,7 +335,9 @@ test('normalizes legacy links and shares month and filter state between Overview
         'page',
     )
     await expect(page.getByLabel('Go to previous month')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Choose month: November 2026' })).toBeVisible()
+    await expect(
+        page.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+    ).toBeVisible()
 
     await page
         .getByRole('navigation', { name: 'Transactions views' })
@@ -357,7 +359,9 @@ test('normalizes legacy links and shares month and filter state between Overview
     await expect(page.getByText('No transactions found')).toBeVisible()
 })
 
-test('applies month and transaction filters together without draft requests', async ({ page }) => {
+test('applies transaction filters without changing month or issuing draft requests', async ({
+    page,
+}) => {
     await page.clock.install({ time: new Date(2026, 10, 30, 12) })
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
@@ -389,9 +393,10 @@ test('applies month and transaction filters together without draft requests', as
     await expect(page.getByText('fuel')).toBeVisible()
     expect(transactionRequests).toHaveLength(1)
 
-    await page.getByRole('button', { name: 'Choose month: November 2026' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Month & Filters' })
-    await dialog.getByRole('tab', { name: 'Filters' }).click()
+    await page.getByRole('button', { name: 'Open transaction filters: November 2026' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Filters' })
+    await expect(dialog.getByLabel('Month')).toBeHidden()
+    await expect(dialog.getByLabel('Year')).toBeHidden()
     await chooseOption(page, 'Type', 'Expense')
     await dialog.getByLabel('Search').fill('coffee')
 
@@ -415,14 +420,14 @@ test('month navigation supports browser back and forward', async ({ page }) => {
     await setupTransactionApi(page)
     await login(page)
 
-    await page.goto('/transactions?month=2026-11')
+    await page.goto('/transactions?month=2026-11&search=coffee&type=EXPENSE')
     await page.getByLabel('Go to next month').click()
-    await expect(page).toHaveURL('/transactions?month=2026-12')
+    await expect(page).toHaveURL('/transactions?month=2026-12&search=coffee&type=EXPENSE')
 
     await page.goBack()
-    await expect(page).toHaveURL('/transactions?month=2026-11')
+    await expect(page).toHaveURL('/transactions?month=2026-11&search=coffee&type=EXPENSE')
     await page.goForward()
-    await expect(page).toHaveURL('/transactions?month=2026-12')
+    await expect(page).toHaveURL('/transactions?month=2026-12&search=coffee&type=EXPENSE')
 })
 
 test('creates and archives an expense while keeping the account balance synchronized', async ({

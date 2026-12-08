@@ -48,9 +48,10 @@ Rules:
   a non-month range.
 - Transaction filters use `search`, `type`, `accountId`, and `categoryId`.
   Invalid transaction types and overlong searches are ignored.
-- The Month & Filters dialog edits drafts; Apply commits the month and filters
-  together, resets pagination, and writes one URL history entry. Cancel and
-  Escape discard drafts. Previous/next month actions update URL state.
+- The Filters dialog edits transaction filters only. Apply and Reset never
+  change the selected month; applying filters resets pagination and writes one
+  URL history entry. Cancel and Escape discard drafts. Previous/next month
+  actions are available from MonthNavigator and preserve active filters.
 - Transaction requests use `month=YYYY-MM`. The backend's inclusive
   `startDate` and `endDate` query parameters remain available to API clients,
   but the frontend no longer selects or requests date ranges.
@@ -86,7 +87,7 @@ two child views:
 - The secondary Overview/History navigation is available on both views.
   Switching views preserves month, filters, and unrelated query parameters,
   while dropping the History-only `page` parameter.
-- The shared Transactions layout owns the MonthNavigator, Month & Filters
+- The shared Transactions layout owns the MonthNavigator, Filters dialog
   dialog, transaction creation/edit dialog, and primary action. Neither view
   mounts a duplicate dialog or navigator.
 
@@ -94,8 +95,9 @@ two child views:
 
 The shared controlled MonthNavigator is rendered by the Transactions layout
 and by the app layout on Budgets. Transactions displays its selected-month
-label and matching transaction count, opens the Month & Filters dialog from the
-label, and navigates month by month. Budgets uses the same component.
+label and matching transaction count, opens the transaction Filters dialog
+from the center action, and navigates month by month with the arrows. Budgets
+uses the same component.
 The Dashboard is current-month-only and has no MonthNavigator.
 
 The component is presentation-only; pages provide labels, counts, URL-backed

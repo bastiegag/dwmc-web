@@ -22,7 +22,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Controlled, page-agnostic month navigation. Callers provide the label, optional subtitle, and navigation or selection callbacks.',
+                    'Controlled, page-agnostic month navigation. Callers provide the label, optional subtitle, and navigation or center-action callbacks.',
             },
         },
     },
@@ -67,12 +67,20 @@ export const DisabledNavigation: Story = {
     args: { label: 'November 2026', previousMonthDisabled: true, nextMonthDisabled: true },
 }
 
-export const InteractiveMonthLabel: Story = {
-    args: { label: 'November 2026', onMonthClick: fn() },
+export const InteractiveCenterAction: Story = {
+    args: {
+        label: 'November 2026',
+        onCenterClick: fn(),
+        centerActionLabel: 'Open transaction filters',
+    },
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement)
-        await userEvent.click(canvas.getByRole('button', { name: 'Choose month: November 2026' }))
-        await expect(args.onMonthClick).toHaveBeenCalledOnce()
+        await userEvent.click(
+            canvas.getByRole('button', {
+                name: 'Open transaction filters: November 2026',
+            }),
+        )
+        await expect(args.onCenterClick).toHaveBeenCalledOnce()
     },
 }
 

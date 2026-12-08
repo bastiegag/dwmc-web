@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
 import {
     buildTransactionSearchParams,
-    normalizeTransactionFilterValues,
     normalizeLegacyTransactionSearchParams,
     parseTransactionUrlState,
 } from '@/features/transactions/utils/transaction-url-state'
@@ -26,18 +25,19 @@ export const useTransactionUrlState = () => {
         }
     }, [normalizedLegacySearchParams, setSearchParams])
 
-    const commit = useCallback(
-        (nextMonth: string, nextFilters: TransactionFilterValues) => {
-            setSearchParams(
-                buildTransactionSearchParams(
-                    searchParams,
-                    nextMonth,
-                    normalizeTransactionFilterValues(nextFilters),
-                ),
-            )
+    const updateMonth = useCallback(
+        (nextMonth: string) => {
+            setSearchParams(buildTransactionSearchParams(currentSearchParams, nextMonth, filters))
         },
-        [searchParams, setSearchParams],
+        [currentSearchParams, filters, setSearchParams],
     )
 
-    return { month, filters, commit }
+    const updateFilters = useCallback(
+        (nextFilters: TransactionFilterValues) => {
+            setSearchParams(buildTransactionSearchParams(currentSearchParams, month, nextFilters))
+        },
+        [currentSearchParams, month, setSearchParams],
+    )
+
+    return { month, filters, updateMonth, updateFilters }
 }

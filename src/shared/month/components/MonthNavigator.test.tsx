@@ -45,36 +45,39 @@ describe('MonthNavigator', () => {
         expect(onNextMonth).toHaveBeenCalledOnce()
     })
 
-    it('offers the month selection callback as a keyboard-accessible button', async () => {
+    it('offers the center action as a keyboard-accessible button', async () => {
         const user = userEvent.setup()
-        const onMonthClick = vi.fn()
+        const onCenterClick = vi.fn()
         render(
             <MonthNavigator
                 label="November 2026"
-                onMonthClick={onMonthClick}
+                onCenterClick={onCenterClick}
+                centerActionLabel="Open transaction filters"
                 onPreviousMonth={vi.fn()}
                 onNextMonth={vi.fn()}
             />,
         )
 
-        const monthButton = screen.getByRole('button', {
-            name: 'Choose month: November 2026',
+        const centerButton = screen.getByRole('button', {
+            name: 'Open transaction filters: November 2026',
         })
-        expect(monthButton.querySelector('button')).toBeNull()
+        expect(centerButton.querySelector('button')).toBeNull()
         await user.tab()
         await user.tab()
-        expect(monthButton).toHaveFocus()
-        expect(monthButton).toHaveClass('focus-visible:ring-2')
+        expect(centerButton).toHaveFocus()
+        expect(centerButton).toHaveClass('focus-visible:ring-2')
         await user.keyboard('{Enter}')
         await user.keyboard(' ')
 
-        expect(onMonthClick).toHaveBeenCalledTimes(2)
+        expect(onCenterClick).toHaveBeenCalledTimes(2)
     })
 
     it('keeps the label non-interactive when month selection is unavailable', () => {
         render(<MonthNavigator label="November 2026" />)
 
-        expect(screen.queryByRole('button', { name: /choose month/i })).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole('button', { name: /open month options/i }),
+        ).not.toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Go to previous month' })).toBeDisabled()
         expect(screen.getByRole('button', { name: 'Go to next month' })).toBeDisabled()
     })

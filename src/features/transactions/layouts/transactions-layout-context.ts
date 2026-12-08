@@ -17,7 +17,6 @@ export type TransactionsLayoutContext = {
     selectionKey: string
     transactionSearch: string
     sectionColorsById: Readonly<Record<string, string>>
-    commitSelection: (month: string, filters: TransactionFilterValues) => void
     reportCount: (selectionKey: string, report: TransactionCountReport) => void
     openEdit: (transaction: Transaction) => void
 }

@@ -110,9 +110,11 @@ consumption because corrections are not financial transactions.
 
 Budgets and Transactions store their selected month in the URL as
 `month=YYYY-MM`; missing or invalid values fall back to the current local
-calendar month. Transactions commits month and filters together, while the
-Month & Filters dialog owns only temporary drafts. Applying a selection or
-navigating a month updates the URL as one history entry and resets pagination.
+calendar month. Transactions keeps month navigation separate from filter
+submission. The Filters dialog edits filter drafts only; applying or resetting
+filters never changes the month. Month arrows preserve active filters.
+Applying filters or navigating a month updates the URL as one history entry
+and resets pagination.
 
 Transactions uses a shared layout at `/transactions`: the index route is
 Overview, and `/transactions/list` is History. The layout owns the shared
