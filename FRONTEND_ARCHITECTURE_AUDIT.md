@@ -155,6 +155,33 @@ The ProfileForm pending-state tests used fixed 50 ms and 100 ms response delays.
 
 No application component changes were required. The five focused files passed **three independent executions** (**28/28 tests per execution**). `npm run validate` passed **three consecutive runs**, each covering **283 test files / 1,490 tests**, formatting, lint, dependency analysis, typechecking, production build, and Storybook build. The full Playwright suite passed **86/86**, and the application accessibility spec passed **4/4**. Existing Storybook chunk-size warnings remain unchanged; no intermittent failures appeared in the required repetitions.
 
+### AccountDialog Storybook CI failure
+
+The CI run for commit `64590dc` (`48348467260`) failed three AccountDialog
+interaction stories: Delete Confirmation, Delete Error, and Pending Delete.
+`AccountDialog` correctly keeps deletion disabled until the latest persisted
+account balance is verified; the failure was caused by an unhandled balance
+request, not by that safeguard.
+
+The story mocked `*/api/v1/accounts/:id`, while the Storybook test project
+deterministically configures `VITE_API_URL` as `http://localhost:8787`. In CI,
+the request was therefore `GET http://localhost:8787/accounts/account-zero-balance`
+and did not match the handler. The handler now uses the configured Storybook
+origin and `/accounts/:id` path. A repository-wide review found no other
+Storybook MSW handler assuming the `/api/v1` prefix; Supabase story handlers
+continue to use their separate `*/auth/v1/...` convention.
+
+Validation of the fix passed the affected AccountDialog stories (**11/11**)
+with `VITE_API_URL=http://localhost:8787`, with no unhandled MSW requests.
+The first standalone `npm run test` attempt encountered the pre-existing
+intermittent ThemePreferenceControl keyboard failure, but the required
+`npm run validate` completed successfully: formatting, lint, dependency
+analysis (**684 modules, 2,197 dependencies**), typechecking, **283 test files /
+1,490 tests**, production build, and Storybook build all passed. Storybook
+retained its existing oversized `runtime` and `axe` chunk warnings.
+`git diff --check` also passed. No production API URL, account-deletion rule,
+timeout, assertion, or backend connectivity requirement was changed.
+
 ## Incremental refactoring roadmap
 
 1. **Dead code and obsolete infrastructure:** The twelve unused barrels and confirmed unused re-exports were removed. Do not infer more dead code from the unreliable symbol-scan candidates; require consumer evidence.
@@ -166,4 +193,6 @@ No application component changes were required. The five focused files passed **
 
 ## Audit disposition
 
-The bundle-profiling follow-up is complete. The prior F-01–F-04 findings and disposition remain; current validation is not fully green because of the unrelated `SettingsPage` unit-test failure noted above.
+The bundle-profiling follow-up is complete. The prior F-01–F-04 findings and
+disposition remain. The AccountDialog Storybook CI fix is complete; the
+unrelated keyboard-test flake remains documented as a separate concern.

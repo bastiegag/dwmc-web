@@ -36,6 +36,7 @@ const zeroBalanceAccount: Account = {
     id: 'account-zero-balance',
     currentBalance: 0,
 }
+const STORYBOOK_API_URL = 'http://localhost:8787'
 
 const meta = {
     title: 'Design System/Product/Accounts/Account Dialog',
@@ -51,7 +52,7 @@ const meta = {
     parameters: {
         msw: {
             handlers: [
-                http.get('*/api/v1/accounts/:id', ({ params }) =>
+                http.get(`${STORYBOOK_API_URL}/accounts/:id`, ({ params }) =>
                     HttpResponse.json({
                         data: params.id === zeroBalanceAccount.id ? zeroBalanceAccount : account,
                     }),
