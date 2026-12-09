@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 
+import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
 
 export const MOCK_ACCESS_TOKEN =
@@ -37,7 +38,46 @@ const MOCK_SUMMARY: MonthlySummary = {
     recentTransactions: [],
 }
 
-export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMARY) => {
+type MockBudgetData = {
+    budgetSections?: BudgetSection[]
+    budgets?: Budget[]
+}
+
+export const mockBudgetApi = async (
+    page: Page,
+    { budgetSections = [], budgets = [] }: MockBudgetData = {},
+) => {
+    await page.route(/\/api\/v1\/budgets(?:\?.*)?$/, (route) => {
+        const url = new URL(route.request().url())
+        const month = url.searchParams.get('month')
+        const categoryId = url.searchParams.get('categoryId')
+        const data = budgets.filter(
+            (budget) =>
+                (!month || budget.month === month) &&
+                (!categoryId || budget.category.id === categoryId),
+        )
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data }),
+        })
+    })
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) => {
+        const month = new URL(route.request().url()).searchParams.get('month')
+        const data = budgetSections.filter((section) => !month || section.month === month)
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data, nextCursor: null }),
+        })
+    })
+}
+
+export const mockAuthenticatedSession = async (
+    page: Page,
+    summary = MOCK_SUMMARY,
+    budgetData: MockBudgetData = {},
+) => {
     await page.route('**/auth/v1/token*', (route) =>
         route.fulfill({
             status: 200,
@@ -73,13 +113,7 @@ export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMAR
             body: JSON.stringify({ data: [], nextCursor: null }),
         }),
     )
-    await page.route(/\/api\/v1\/budgets(?:\?.*)?$/, (route) =>
-        route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: [] }),
-        }),
-    )
+    await mockBudgetApi(page, budgetData)
     await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, (route) =>
         route.fulfill({
             status: 200,

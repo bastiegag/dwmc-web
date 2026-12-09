@@ -124,11 +124,11 @@ The final build emits 14 additional JavaScript chunks and **216.63 KiB (14.2%)**
 `npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit tests, production build, and Storybook build. Results:
 
 - Unit and Storybook-interaction suite: **282 test files, 1,463 tests passed**.
-- Dependency analysis: **679 modules, 2,182 dependencies**, no cycles or boundary violations, and no unresolved aliases.
+- Dependency analysis: **679 modules, 2,184 dependencies**, no cycles or boundary violations, and no unresolved aliases.
 - Production and Storybook builds: passed.
 - Bundle profile: passed; no asset above 500 KiB.
 
-The full Playwright suite ran **85 tests: 82 passed, 3 failed**. Two Settings tests expect radio controls while the current Theme control renders a combobox; the budget primary-action test's shared auth fixture does not mock `/budget-sections`, so the page reports a section-query error. The four application accessibility tests passed. These test/fixture mismatches are outside F-03/F-04 and were not changed.
+The full Playwright suite passed: **85/85 tests**. The two Settings tests now use the accessible Theme selector, covering the desktop combobox and mobile selection drawer, including persistence after refresh. The budget primary-action test now verifies section-scoped creation on Plan and the absence of creation actions on Remaining; the shared authenticated fixture supports month-filtered budget sections, cursor-pagination envelopes, and budget-to-section relationships. The four application accessibility tests passed separately (**4/4**).
 
 ## Incremental refactoring roadmap
 
@@ -141,4 +141,4 @@ The full Playwright suite ran **85 tests: 82 passed, 3 failed**. Two Settings te
 
 ## Audit disposition
 
-**NOT READY TO CLOSE** — F-03 and F-04 are implemented, documented, and pass `npm run validate`. The full Playwright suite still has three failures caused by existing Settings selector expectations and the budget-section test fixture; resolve those separately before closing the overall audit. No unrelated application or test behavior was changed in this task.
+**READY TO CLOSE for the F-03/F-04 implementation follow-up** — `npm run validate`, the full Playwright suite, and the application accessibility tests all pass. F-01 and F-02 remain separately documented P2 follow-up improvements and were not implemented as part of this work. The bundle-size increase remains a performance consideration, with no asset above the documented threshold.

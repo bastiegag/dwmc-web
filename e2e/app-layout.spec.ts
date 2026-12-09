@@ -1,7 +1,48 @@
 import { expect, test } from '@playwright/test'
 
-import { mockAuthenticatedSession } from './auth-fixtures.js'
+import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
+import { mockAuthenticatedSession, mockBudgetApi } from './auth-fixtures.js'
 import { LoginPage } from './pages/login.page.js'
+
+const budgetMonth = '2026-06'
+const budgetTimestamp = '2026-06-01T00:00:00.000Z'
+const mockBudgetSection = {
+    id: 'budget-section-food',
+    userProfileId: 'mock-user-id',
+    name: 'Food',
+    month: budgetMonth,
+    createdAt: budgetTimestamp,
+    updatedAt: budgetTimestamp,
+} satisfies BudgetSection
+const mockBudget = {
+    id: 'budget-groceries',
+    budgetSectionId: mockBudgetSection.id,
+    budgetSection: {
+        id: mockBudgetSection.id,
+        name: mockBudgetSection.name,
+        month: budgetMonth,
+    },
+    month: budgetMonth,
+    amount: 100,
+    spent: 25,
+    remaining: 75,
+    progress: 25,
+    isOverBudget: false,
+    transactionCount: 1,
+    createdAt: budgetTimestamp,
+    updatedAt: budgetTimestamp,
+    category: {
+        id: 'category-groceries',
+        name: 'Groceries',
+        icon: 'shopping-cart',
+        sectionId: 'section-food',
+        section: {
+            id: 'section-food',
+            name: 'Food categories',
+            color: 'success',
+        },
+    },
+} satisfies Budget
 
 test.describe('App Layout', () => {
     test.beforeEach(async ({ page }) => {
@@ -49,12 +90,35 @@ test.describe('App Layout', () => {
             await expect(opener).toBeFocused()
         })
 
-        test('floating action button opens the budget dialog on the budgets page', async ({
-            page,
-        }) => {
-            await page.goto('/budgets')
-            await page.getByTestId('primary-action-button').click()
-            await expect(page.getByRole('heading', { name: 'New Budget' })).toBeVisible()
+        test('keeps budget creation scoped to Plan sections', async ({ page }) => {
+            await mockBudgetApi(page, {
+                budgetSections: [mockBudgetSection],
+                budgets: [mockBudget],
+            })
+            await page.goto(`/budgets?month=${budgetMonth}`)
+
+            const planLink = page.getByRole('link', { name: 'Plan' })
+            await expect(planLink).toHaveAttribute('aria-current', 'page')
+            await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+
+            const foodSection = page.getByRole('region', { name: 'Food' })
+            await expect(foodSection.getByText('Groceries')).toBeVisible()
+            await foodSection.getByRole('button', { name: 'Add category to Food budget' }).click()
+
+            const budgetDialog = page.getByRole('dialog', { name: 'New Budget' })
+            await expect(budgetDialog).toBeVisible()
+            await expect(budgetDialog).toContainText('Food')
+            await budgetDialog.getByRole('button', { name: 'Close budget dialog' }).click()
+
+            const remainingLink = page.getByRole('link', { name: 'Remaining' })
+            await remainingLink.click()
+            await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+            await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0)
+            await expect(
+                page.getByRole('button', { name: 'Add category to Food budget' }),
+            ).toHaveCount(0)
+            await expect(page.getByRole('heading', { name: 'Food', level: 2 })).toBeVisible()
         })
 
         test('keeps the floating action accessible on the right', async ({ page }) => {

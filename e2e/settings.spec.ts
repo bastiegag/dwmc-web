@@ -15,12 +15,16 @@ test.describe('Settings', () => {
 
         await expect(page).toHaveURL(/\/tools\/settings/)
         await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
-        await page.getByRole('radio', { name: /Dark/ }).click()
+        const themeSelect = page.getByRole('combobox', { name: 'Theme' })
+        await expect(themeSelect).toContainText('System')
+        await themeSelect.click()
+        await page.getByRole('option', { name: /^Dark/ }).click()
+        await expect(themeSelect).toContainText('Dark')
         await expect(page.locator('html')).toHaveClass(/dark/)
 
         await page.reload()
 
-        await expect(page.getByRole('radio', { name: /Dark/ })).toBeChecked()
+        await expect(page.getByRole('combobox', { name: 'Theme' })).toContainText('Dark')
         await expect(page.locator('html')).toHaveClass(/dark/)
     })
 
@@ -37,9 +41,26 @@ test.describe('Settings', () => {
 
         for (const width of [320, 430, 768, 1280]) {
             await page.setViewportSize({ width, height: 900 })
-            await expect(page.getByRole('radio', { name: /Light/ })).toBeVisible()
-            await expect(page.getByRole('radio', { name: /Dark/ })).toBeVisible()
-            await expect(page.getByRole('radio', { name: /System/ })).toBeVisible()
+
+            if (width <= 1023) {
+                const themeTrigger = page.getByRole('button', { name: /^Theme:/ })
+                await expect(themeTrigger).toBeVisible()
+
+                if (width === 320) {
+                    await themeTrigger.click()
+                    const themeDrawer = page.getByRole('dialog', { name: 'Select theme' })
+                    await expect(themeDrawer.getByRole('radio', { name: /^Light/ })).toBeVisible()
+                    await expect(themeDrawer.getByRole('radio', { name: /^Dark/ })).toBeVisible()
+                    await expect(themeDrawer.getByRole('radio', { name: /^System/ })).toBeVisible()
+                    await themeDrawer.getByRole('radio', { name: /^Dark/ }).click()
+                    await expect(page.getByRole('button', { name: 'Theme: Dark' })).toBeVisible()
+                }
+            } else {
+                const themeSelect = page.getByRole('combobox', { name: 'Theme' })
+                await expect(themeSelect).toBeVisible()
+                await expect(themeSelect).toContainText('Dark')
+            }
+
             expect(
                 await page.evaluate(
                     () =>
