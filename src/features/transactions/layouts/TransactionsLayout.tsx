@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
-import { PageHeader, SectionNavigation } from '@/components/layout'
+import { PageHeader } from '@/components/layout'
 import { Button } from '@/components/ui'
 
 import { useAuth } from '@/features/auth'
@@ -236,19 +236,6 @@ export const TransactionsLayout = () => {
             </div>
 
             {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
-            <SectionNavigation
-                ariaLabel="Transactions views"
-                items={[
-                    {
-                        name: 'Overview',
-                        to: { pathname: '/transactions', search: transactionSearch },
-                    },
-                    {
-                        name: 'History',
-                        to: { pathname: '/transactions/list', search: transactionSearch },
-                    },
-                ]}
-            />
             <Outlet context={context} />
 
             <TransactionFilterDialog

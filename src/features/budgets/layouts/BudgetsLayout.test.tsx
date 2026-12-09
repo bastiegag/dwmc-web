@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -32,28 +34,25 @@ describe('BudgetsLayout', () => {
 
         render(
             <>
+                <Link to="/budgets?month=2026-06">Open Plan</Link>
+                <Link to="/budgets/remaining?month=2026-06">Open Remaining</Link>
                 <MonthLocationProbe />
                 <BudgetRouteHarness />
             </>,
             { initialEntries: ['/budgets?month=2026-06'] },
         )
 
-        const navigation = screen.getByRole('navigation', { name: 'Budget views' })
-        const planLink = screen.getByRole('link', { name: 'Plan' })
-        const remainingLink = screen.getByRole('link', { name: 'Remaining' })
-        expect(planLink).toHaveAttribute('aria-current', 'page')
+        expect(screen.queryByRole('navigation', { name: 'Budget views' })).not.toBeInTheDocument()
         await screen.findAllByText('Total planned')
 
-        await user.click(remainingLink)
-        expect(remainingLink).toHaveAttribute('aria-current', 'page')
+        await user.click(screen.getByRole('link', { name: 'Open Remaining' }))
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
             '/budgets/remaining?month=2026-06',
         )
-        expect(navigation).toBeInTheDocument()
 
-        await user.click(planLink)
-        expect(planLink).toHaveAttribute('aria-current', 'page')
+        await user.click(screen.getByRole('link', { name: 'Open Plan' }))
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
+        expect(screen.queryByRole('navigation', { name: 'Budget views' })).not.toBeInTheDocument()
         await waitFor(() => {
             expect(budgetRequests).toBe(1)
             expect(sectionRequests).toBe(1)

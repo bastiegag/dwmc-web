@@ -19,7 +19,7 @@ export interface SectionNavigationProps {
 export const SectionNavigation = ({ ariaLabel, items, className }: SectionNavigationProps) => (
     <nav
         aria-label={ariaLabel}
-        className={cn('bg-primary px-4 pb-4 text-primary-foreground', className)}
+        className={cn('w-full bg-primary px-4 pb-4 text-primary-foreground', className)}
     >
         <Stack direction="horizontal" gap={2} align="center" justify="center">
             {items.map(({ name, to, end = true }) => (

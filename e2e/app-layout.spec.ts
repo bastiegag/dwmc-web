@@ -54,6 +54,108 @@ test.describe('App Layout', () => {
         await expect(page).toHaveURL('/dashboard')
     })
 
+    test('integrates section navigation with the top bar on mobile and desktop', async ({
+        page,
+    }) => {
+        const routes = [
+            {
+                path: '/transactions?month=2026-06&search=coffee',
+                navigation: 'Transactions views',
+                activeLink: 'Overview',
+                heading: 'Transactions',
+            },
+            {
+                path: '/transactions/list?month=2026-06&search=coffee',
+                navigation: 'Transactions views',
+                activeLink: 'History',
+                heading: 'Transactions',
+            },
+            {
+                path: '/budgets?month=2026-06',
+                navigation: 'Budget views',
+                activeLink: 'Plan',
+                heading: 'Budgets',
+            },
+            {
+                path: '/budgets/remaining?month=2026-06',
+                navigation: 'Budget views',
+                activeLink: 'Remaining',
+                heading: 'Budgets',
+            },
+        ]
+
+        for (const viewport of [
+            { width: 390, height: 844 },
+            { width: 1280, height: 720 },
+        ]) {
+            await page.setViewportSize(viewport)
+
+            for (const route of routes) {
+                await page.goto(route.path)
+
+                const topBar = page.getByRole('banner')
+                const sectionNavigation = page.getByRole('navigation', { name: route.navigation })
+                const heading = page.getByRole('heading', { name: route.heading, exact: true })
+                await expect(sectionNavigation).toBeVisible()
+                await expect(
+                    sectionNavigation.getByRole('link', { name: route.activeLink }),
+                ).toHaveAttribute('aria-current', 'page')
+                await expect(page.getByRole('navigation', { name: route.navigation })).toHaveCount(
+                    1,
+                )
+                await expect(heading).toBeVisible()
+
+                const [topBarBox, navigationBox, headingBox, topBarStyle, navigationStyle] =
+                    await Promise.all([
+                        topBar.boundingBox(),
+                        sectionNavigation.boundingBox(),
+                        heading.boundingBox(),
+                        topBar.evaluate((element) => {
+                            const style = getComputedStyle(element)
+                            return {
+                                backgroundColor: style.backgroundColor,
+                                color: style.color,
+                            }
+                        }),
+                        sectionNavigation.evaluate((element) => {
+                            const style = getComputedStyle(element)
+                            return {
+                                backgroundColor: style.backgroundColor,
+                                color: style.color,
+                                marginTop: style.marginTop,
+                                borderTopWidth: style.borderTopWidth,
+                                borderRadius: style.borderRadius,
+                                boxShadow: style.boxShadow,
+                            }
+                        }),
+                    ])
+
+                expect(topBarBox).not.toBeNull()
+                expect(navigationBox).not.toBeNull()
+                expect(headingBox).not.toBeNull()
+                if (!topBarBox || !navigationBox || !headingBox) {
+                    throw new Error('Header or page content is missing its layout box.')
+                }
+
+                expect(navigationBox.x).toBeCloseTo(topBarBox.x, 1)
+                expect(navigationBox.width).toBeCloseTo(topBarBox.width, 1)
+                expect(navigationBox.y).toBeCloseTo(topBarBox.y + topBarBox.height, 1)
+                expect(navigationBox.y + navigationBox.height).toBeLessThan(headingBox.y)
+                expect(navigationStyle.backgroundColor).toBe(topBarStyle.backgroundColor)
+                expect(navigationStyle.color).toBe(topBarStyle.color)
+                expect(navigationStyle.marginTop).toBe('0px')
+                expect(navigationStyle.borderTopWidth).toBe('0px')
+                expect(navigationStyle.borderRadius).toBe('0px')
+                expect(navigationStyle.boxShadow).toBe('none')
+                if (viewport.width >= 1024) {
+                    expect(topBarBox.x).toBeGreaterThan(0)
+                } else {
+                    expect(topBarBox.x).toBe(0)
+                }
+            }
+        }
+    })
+
     test.describe('Mobile viewport', () => {
         test.use({ viewport: { width: 375, height: 667 } })
 

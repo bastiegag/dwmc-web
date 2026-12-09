@@ -12,7 +12,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Route-based section navigation shared by feature layouts. Items use React Router NavLink matching and can preserve query parameters in their destinations.',
+                    'Route-based section navigation rendered by AppLayout below the AppTopBar. Items use React Router NavLink matching and can preserve query parameters in their destinations.',
             },
         },
     },

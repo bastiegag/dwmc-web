@@ -1,7 +1,7 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 
 import { QueryState } from '@/components/feedback'
-import { PageHeader, SectionNavigation } from '@/components/layout'
+import { PageHeader } from '@/components/layout'
 import { Alert } from '@/components/ui'
 
 import { useBudgetMonthData } from '@/features/budgets/hooks/use-budget-month-data'
@@ -10,15 +10,10 @@ import { getErrorMessage } from '@/shared/errors'
 import { useSelectedMonth } from '@/shared/month'
 
 export const BudgetsLayout = () => {
-    const location = useLocation()
     const { month } = useSelectedMonth()
     const monthlyData = useBudgetMonthData(month)
     const { budgetsQuery, budgetSectionsQuery, budgets, hasBudgetsData, hasBudgetSectionsData } =
         monthlyData
-    const navigationItems = [
-        { name: 'Plan', to: { pathname: '/budgets', search: location.search } },
-        { name: 'Remaining', to: { pathname: '/budgets/remaining', search: location.search } },
-    ] as const
 
     return (
         <section className="space-y-6" aria-labelledby="budgets-heading">
@@ -27,8 +22,6 @@ export const BudgetsLayout = () => {
                 title="Budgets"
                 description="Plan monthly spending by category and section."
             />
-
-            <SectionNavigation ariaLabel="Budget views" items={navigationItems} />
 
             <QueryState
                 isLoading={budgetsQuery.isLoading && !hasBudgetsData}
