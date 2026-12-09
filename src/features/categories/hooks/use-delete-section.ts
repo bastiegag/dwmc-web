@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { deleteSection } from '@/features/categories/api'
 import { dashboardQueryKeys } from '@/features/dashboard'
-import { transactionQueryKeys } from '@/features/transactions'
+import { transactionQueryKeys } from '@/features/transactions/queries'
 
 import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 

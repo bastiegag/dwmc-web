@@ -4,7 +4,7 @@ import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { updateCategory } from '@/features/categories/api'
 import type { UpdateCategoryInput } from '@/features/categories/types'
 import { dashboardQueryKeys } from '@/features/dashboard'
-import { transactionQueryKeys } from '@/features/transactions'
+import { transactionQueryKeys } from '@/features/transactions/queries'
 
 import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 

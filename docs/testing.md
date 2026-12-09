@@ -2,7 +2,9 @@
 
 ## Bundle profiling
 
-Run `npm run profile:build` to build the production bundle and list the ten largest generated assets. The command also identifies assets above the 600 kB warning threshold so bundle work can be based on measured output rather than source import counts.
+Run `npm run profile:build` to build the production bundle and report JavaScript/CSS asset counts, raw sizes, and per-asset gzip/Brotli estimates. The report lists the largest assets, checks JavaScript against Vite's configured 500 kB warning threshold, follows the Vite manifest to measure the initial static dependency closure and each route's additional static assets, and summarizes shared vendor chunks and emitted module contributions.
+
+Route sizes exclude nested dynamic imports, and gzip/Brotli values are estimates for each asset independently—not measured network transfers. Keep build-time environment configuration consistent when comparing revisions; for example, missing Supabase configuration can let production tree shaking remove the Supabase SDK and make a baseline incomparable.
 
 ## Stack and Layers
 

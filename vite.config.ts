@@ -1,10 +1,55 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+const bundleModuleReportPlugin: Plugin = {
+    name: 'bundle-module-report',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+        if (process.env.BUNDLE_PROFILE !== '1') return
+
+        const modules = Object.values(bundle)
+            .filter((output) => output.type === 'chunk')
+            .map((chunk) => ({
+                file: chunk.fileName,
+                modules: Object.entries(chunk.modules).map(([id, module]) => {
+                    const nodeModulesMarker = `${path.sep}node_modules${path.sep}`
+                    const nodeModulesIndex = id.lastIndexOf(nodeModulesMarker)
+                    const normalizedId =
+                        nodeModulesIndex >= 0
+                            ? `node_modules/${id
+                                  .slice(nodeModulesIndex + nodeModulesMarker.length)
+                                  .split(path.sep)
+                                  .join('/')}`
+                            : path.isAbsolute(id)
+                              ? path
+                                    .relative(import.meta.dirname, id)
+                                    .split(path.sep)
+                                    .join('/')
+                              : id
+
+                    return {
+                        id: normalizedId,
+                        renderedLength: module.renderedLength,
+                    }
+                }),
+            }))
+
+        this.emitFile({
+            type: 'asset',
+            fileName: '.vite/bundle-modules.json',
+            source: JSON.stringify(modules),
+        })
+    },
+}
 
 export default defineConfig({
-    plugins: [react(), tailwindcss()],
+    plugins: [
+        react(),
+        tailwindcss(),
+        ...(process.env.BUNDLE_PROFILE === '1' ? [bundleModuleReportPlugin] : []),
+    ],
     server: {
         open: true,
         port: 5182,

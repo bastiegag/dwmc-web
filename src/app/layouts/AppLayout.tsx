@@ -10,7 +10,7 @@ import {
 } from '@/components/layout'
 
 import { useLogout } from '@/features/auth'
-import { getTransactionNavigationSearch } from '@/features/transactions'
+import { getTransactionNavigationSearch } from '@/features/transactions/navigation'
 
 import { MonthNavigator, useSelectedMonth } from '@/shared/month'
 import { PrimaryActionProvider } from '@/shared/primary-action'

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { deleteAccount } from '@/features/accounts/api/accounts.api'
 import { dashboardQueryKeys } from '@/features/dashboard'
-import { transactionQueryKeys } from '@/features/transactions'
+import { transactionQueryKeys } from '@/features/transactions/queries'
 
 import { accountQueryKeys } from './use-accounts'
 

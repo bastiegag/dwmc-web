@@ -103,25 +103,47 @@ A repository-wide search of the current frontend source/configuration/docs/tests
 
 ## Performance and validation
 
-The router preserves route-level lazy loading; the final dependency graph still contains all **18** dynamic imports, and page-specific chunks remain in the production build. Comparing the committed pre-refactor checkout with the final checkout using the same installed runtime dependencies:
+### Bundle profiling follow-up
 
-| Bundle metric            |      Baseline |         Final |
-| ------------------------ | ------------: | ------------: |
-| JavaScript assets        |            60 |            74 |
-| JavaScript emitted bytes |  1,523.87 KiB |  1,740.50 KiB |
-| CSS assets / bytes       | 1 / 86.23 KiB | 1 / 86.23 KiB |
-| Largest asset            |    197.98 KiB |    197.98 KiB |
+`npm run profile:build` now reports asset counts and raw/per-asset gzip/Brotli sizes, the largest and over-threshold JavaScript assets, manifest-derived initial and route static closures, shared vendor chunks, Rolldown module contributions, and repeated modules. Compressed values are estimates—not network measurements—and route closures exclude nested dynamic imports.
 
-The final build emits 14 additional JavaScript chunks and **216.63 KiB (14.2%)** more aggregate raw JavaScript, while the largest asset is unchanged and remains below the **500 KiB** threshold. Route-level lazy imports remain intact, but this chunk-layout increase should be considered when evaluating future bundle changes.
+The previously reported **14.2%** increase was not a comparable code-size regression. Its baseline archive omitted the local `.env` build inputs: with Supabase configuration unset, tree shaking removed the Supabase SDK, producing 60 JavaScript assets / 1,523.9 KiB. Rebuilding that baseline and the import-refactor revision with the same environment and installed dependencies includes Supabase in both:
 
-`npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit and Storybook-interaction tests, production build, and Storybook build after the F-01 changes. Results:
+| Revision / build state              | JS assets |      Raw JS | Gzip estimate | Brotli estimate | Initial JS closure (raw / gzip / Brotli) |
+| ----------------------------------- | --------: | ----------: | ------------: | --------------: | ---------------------------------------: |
+| Before import refactor (`a94b130^`) |        63 | 1,737.5 KiB |     530.4 KiB |       469.0 KiB |              1,100.0 / 336.4 / 296.8 KiB |
+| After import refactor (`a94b130`)   |        74 | 1,740.5 KiB |     534.9 KiB |       472.9 KiB |              1,100.2 / 336.6 / 297.0 KiB |
 
-- Unit and Storybook-interaction suite: **283 test files, 1,483 tests passed**.
-- Dependency analysis: **680 modules, 2,191 dependencies**, no cycles or boundary violations, and no unresolved aliases.
-- Production and Storybook builds: passed.
-- The prior application bundle profile passed with no application asset above 500 KiB. Storybook builds successfully but Vite reports static Storybook chunks above 500 KiB; no bundle comparison was run for F-02.
+With equivalent build inputs, the import-refactor comparison is **+3.0 KiB raw (0.17%)**, not +216.63 KiB; its 11 additional chunks reflect distribution, not repeated modules. The module report finds no module emitted into multiple chunks.
+The `dependencies` block in `package.json` was unchanged by `a94b130`; its new packages are development tooling.
 
-The full Playwright suite passed: **85/85 tests**. The four application accessibility tests passed separately (**4/4**). Dashboard coverage verifies that summary section metadata avoids account/section requests on the normal path, a missing recent-category color conditionally loads sections, and dialog opening, retry, caching, and post-mutation reopening remain functional. `git diff --check` passed.
+The measured optimization replaces broad Transactions-barrel imports in the application shell and account/category invalidation hooks with focused public entries. Against the pre-optimization branch (`59113ba`), the initial JS closure falls by **171.1 KiB raw** (1,273.9 → 1,102.8 KiB), **52.4 KiB gzip estimate**, and **46.7 KiB Brotli estimate**. The initial bundle had been carrying feature code before its route was visited; the final route entries remain lazy, and the total emitted JS changes by only **+1.9 KiB raw**.
+
+| Route                 | Before: additional raw JS | Final: additional JS (raw / gzip / Brotli) | Final loaded raw JS |
+| --------------------- | ------------------------: | -----------------------------------------: | ------------------: |
+| Login                 |                   6.4 KiB |                    157.2 / 46.9 / 41.9 KiB |         1,260.0 KiB |
+| Dashboard             |                  10.6 KiB |                    183.2 / 57.9 / 51.7 KiB |         1,286.0 KiB |
+| Transactions Overview |                  11.3 KiB |                    180.6 / 57.1 / 51.0 KiB |         1,283.4 KiB |
+| Transactions History  |                  14.0 KiB |                    186.6 / 59.7 / 53.3 KiB |         1,289.4 KiB |
+| Budgets Plan          |                 391.9 KiB |                  546.0 / 163.9 / 145.7 KiB |         1,648.7 KiB |
+| Budgets Remaining     |                  18.4 KiB |                     46.2 / 14.5 / 12.9 KiB |         1,149.0 KiB |
+| Accounts              |                  14.2 KiB |                    168.3 / 51.5 / 46.1 KiB |         1,271.1 KiB |
+| Categories            |                  16.6 KiB |                    171.3 / 52.1 / 46.5 KiB |         1,274.1 KiB |
+| Settings              |                   1.6 KiB |                       27.9 / 8.0 / 7.1 KiB |         1,130.7 KiB |
+| Profile               |                   5.8 KiB |                    156.5 / 46.9 / 42.0 KiB |         1,259.3 KiB |
+
+“Additional JS” is the route's unique static closure excluding the initial closure; “loaded JS” is their union, with shared files counted once. All ten measured route entries are lazy in the final Vite manifest. The Budgets Plan remains the largest route payload; Recharts is still route-lazy. Final production output is **79 JS assets / 1,744.8 KiB raw / 536.6 KiB gzip estimate / 474.3 KiB Brotli estimate**, plus **1 CSS asset / 86.2 KiB raw**. The largest JS asset is **198.0 KiB**; none exceed Vite's 500 kB threshold. No duplicate module IDs were emitted.
+
+The largest Rolldown rendered module contributions are Base UI (598.6 KiB), React DOM (523.9 KiB), and Recharts (513.7 KiB); these are pre-minification estimates, not final asset sizes. Thirty vendor chunks are referenced by multiple route closures (1,132.3 KiB raw total, unique files). Storybook is a separate build: it emits 311 JS assets and 1 CSS asset. Its two >500 kB warnings are the `runtime` (792.7 KiB) and `axe` (645.0 KiB) assets, not production application chunks. Addons and the warning threshold remain unchanged.
+
+The Vite 8.4.1/Rolldown vendor-group configuration was retained. Removing the vendor group reduced file count but produced a 1,242.7 KiB initial entry and a warning; disabling `entriesAware` worsened the initial closure to 1,374.1 KiB raw. Neither alternative improved actual route loading.
+
+### Validation
+
+- `npm run profile:build`, standalone production build, and Storybook build passed. Storybook reports the two oversized assets listed above.
+- Formatting, ESLint, dependency analysis (**684 modules, 2,197 dependencies**), and TypeScript checks passed. Two `npm run validate` attempts each reached Vitest and had one failure among 1,490 tests: a `DropdownMenu` keyboard test failed once but passed in isolation; `SettingsPage`'s keyboard theme-selection test failed in the second run and in isolation (expected “Dark”, received “Light”). Neither test or feature was changed for this bundle task.
+- Full Playwright suite: **86/86 passed**. Application accessibility tests: **4/4 passed**.
+- `git diff --check` passed.
 
 ## Incremental refactoring roadmap
 
@@ -134,4 +156,4 @@ The full Playwright suite passed: **85/85 tests**. The four application accessib
 
 ## Audit disposition
 
-**READY TO CLOSE for the F-01 and F-02 implementation follow-ups** — `npm run validate`, the full Playwright suite, application accessibility tests, and `git diff --check` pass. Bundle-size analysis remains a separate performance task. F-03/F-04 are implemented and retain their prior validation results.
+The bundle-profiling follow-up is complete. The prior F-01–F-04 findings and disposition remain; current validation is not fully green because of the unrelated `SettingsPage` unit-test failure noted above.
