@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { server } from '@/test/mocks/server'
 import { render } from '@/test/utils/render'
@@ -22,6 +22,10 @@ const profile = {
 describe('ProfileForm', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
     })
 
     it('renders profile values and the read-only currency choices', () => {
@@ -48,9 +52,18 @@ describe('ProfileForm', () => {
 
     it('shows a server error and pending state', async () => {
         const user = userEvent.setup()
+        let notifyRequestStarted: () => void = () => {}
+        let releaseResponse: () => void = () => {}
+        const requestStarted = new Promise<void>((resolve) => {
+            notifyRequestStarted = resolve
+        })
+        const responseGate = new Promise<void>((resolve) => {
+            releaseResponse = resolve
+        })
         server.use(
             http.patch('http://localhost:8787/profile', async () => {
-                await new Promise((resolve) => setTimeout(resolve, 50))
+                notifyRequestStarted()
+                await responseGate
                 return HttpResponse.json(
                     { error: { code: 'VALIDATION_ERROR', message: 'Profile could not be saved.' } },
                     { status: 422 },
@@ -59,15 +72,22 @@ describe('ProfileForm', () => {
         )
         render(<ProfileForm profile={profile} />)
 
-        await user.clear(screen.getByLabelText('First name'))
-        await user.type(screen.getByLabelText('First name'), 'Grace')
-        await user.clear(screen.getByLabelText('Display name'))
-        await user.type(screen.getByLabelText('Display name'), 'Grace Hopper')
-        await user.click(screen.getByRole('button', { name: 'Save changes' }))
-        expect(await screen.findByRole('button', { name: /saving/i })).toHaveAttribute(
-            'aria-disabled',
-            'true',
-        )
+        try {
+            await user.clear(screen.getByLabelText('First name'))
+            await user.type(screen.getByLabelText('First name'), 'Grace')
+            await user.clear(screen.getByLabelText('Display name'))
+            await user.type(screen.getByLabelText('Display name'), 'Grace Hopper')
+            await user.click(screen.getByRole('button', { name: 'Save changes' }))
+            await requestStarted
+            expect(await screen.findByRole('button', { name: /saving/i })).toHaveAttribute(
+                'aria-disabled',
+                'true',
+            )
+            expect(screen.getByLabelText('First name')).toBeDisabled()
+        } finally {
+            releaseResponse()
+        }
+
         expect(await screen.findByText('Profile could not be saved.')).toBeInTheDocument()
         expect(screen.getByLabelText('First name')).toHaveValue('Grace')
         expect(screen.getByLabelText('Display name')).toHaveValue('Grace Hopper')
@@ -174,24 +194,27 @@ describe('ProfileForm', () => {
         )
         const { rerender } = render(<ProfileForm profile={profile} />)
 
-        await user.clear(screen.getByLabelText('First name'))
-        await user.type(screen.getByLabelText('First name'), 'Grace')
-        await user.click(screen.getByRole('button', { name: 'Save changes' }))
-        await saveStarted
+        try {
+            await user.clear(screen.getByLabelText('First name'))
+            await user.type(screen.getByLabelText('First name'), 'Grace')
+            await user.click(screen.getByRole('button', { name: 'Save changes' }))
+            await saveStarted
 
-        rerender(
-            <ProfileForm
-                profile={{
-                    ...profile,
-                    firstName: 'Refreshed first name',
-                    lastName: 'Byron',
-                    updatedAt: '2026-02-01T00:00:00.000Z',
-                }}
-            />,
-        )
+            rerender(
+                <ProfileForm
+                    profile={{
+                        ...profile,
+                        firstName: 'Refreshed first name',
+                        lastName: 'Byron',
+                        updatedAt: '2026-02-01T00:00:00.000Z',
+                    }}
+                />,
+            )
 
-        expect(screen.getByLabelText('First name')).toHaveValue('Grace')
-        finishSave()
+            expect(screen.getByLabelText('First name')).toHaveValue('Grace')
+        } finally {
+            finishSave()
+        }
 
         expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
         expect(screen.getByLabelText('First name')).toHaveValue('Grace')
@@ -203,11 +226,20 @@ describe('ProfileForm', () => {
         const user = userEvent.setup()
         const apiUrl = 'http://profile-pending.test'
         let patchRequestCount = 0
+        let notifyRequestStarted: () => void = () => {}
+        let releaseResponse: () => void = () => {}
+        const requestStarted = new Promise<void>((resolve) => {
+            notifyRequestStarted = resolve
+        })
+        const responseGate = new Promise<void>((resolve) => {
+            releaseResponse = resolve
+        })
         vi.stubEnv('VITE_API_URL', apiUrl)
         server.use(
             http.patch(`${apiUrl}/profile`, async ({ request }) => {
                 patchRequestCount += 1
-                await new Promise((resolve) => setTimeout(resolve, 100))
+                notifyRequestStarted()
+                await responseGate
                 const values = (await request.json()) as Partial<typeof profile>
                 return HttpResponse.json({
                     data: { ...profile, ...values },
@@ -216,33 +248,42 @@ describe('ProfileForm', () => {
         )
         render(<ProfileForm profile={profile} />)
 
-        await user.clear(screen.getByLabelText('First name'))
-        await user.type(screen.getByLabelText('First name'), 'Grace')
-        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+        try {
+            await user.clear(screen.getByLabelText('First name'))
+            await user.type(screen.getByLabelText('First name'), 'Grace')
+            await user.click(screen.getByRole('button', { name: 'Save changes' }))
+            await requestStarted
+            expect(screen.getByLabelText('First name')).toBeDisabled()
+            expect(screen.getByRole('combobox', { name: 'Preferred currency' })).toBeDisabled()
+            expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled()
+            await user.click(screen.getByRole('button', { name: /saving/i }))
+            expect(patchRequestCount).toBe(1)
+        } finally {
+            releaseResponse()
+        }
 
-        expect(await screen.findByLabelText('First name')).toBeDisabled()
-        expect(screen.getByRole('combobox', { name: 'Preferred currency' })).toBeDisabled()
-        expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled()
-        await user.click(screen.getByRole('button', { name: /saving/i }))
-        await waitFor(() => expect(screen.getByLabelText('First name')).toBeEnabled())
-
+        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
         expect(patchRequestCount).toBe(1)
     })
 
     it('clears optional fields as null when saved', async () => {
         const user = userEvent.setup()
         const fetchSpy = vi.spyOn(globalThis, 'fetch')
-        render(<ProfileForm profile={profile} />)
 
-        await user.clear(screen.getByLabelText('First name'))
-        fetchSpy.mockClear()
-        await user.click(screen.getByRole('button', { name: 'Save changes' }))
-        await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
+        try {
+            render(<ProfileForm profile={profile} />)
 
-        const patchCall = fetchSpy.mock.calls.find(
-            ([url, init]) => String(url).endsWith('/profile') && init?.method === 'PATCH',
-        )
-        expect(JSON.parse(String(patchCall?.[1]?.body))).toMatchObject({ firstName: null })
-        fetchSpy.mockRestore()
+            await user.clear(screen.getByLabelText('First name'))
+            fetchSpy.mockClear()
+            await user.click(screen.getByRole('button', { name: 'Save changes' }))
+            await waitFor(() => expect(fetchSpy).toHaveBeenCalled())
+
+            const patchCall = fetchSpy.mock.calls.find(
+                ([url, init]) => String(url).endsWith('/profile') && init?.method === 'PATCH',
+            )
+            expect(JSON.parse(String(patchCall?.[1]?.body))).toMatchObject({ firstName: null })
+        } finally {
+            fetchSpy.mockRestore()
+        }
     })
 })

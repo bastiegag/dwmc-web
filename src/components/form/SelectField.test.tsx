@@ -1,7 +1,8 @@
 import { Controller, useForm } from 'react-hook-form'
 
+import { waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { render, screen } from '@/test/utils/render'
@@ -14,6 +15,13 @@ const options = [
 ]
 
 describe('SelectField', () => {
+    let restoreMatchMedia: (() => void) | undefined
+
+    afterEach(() => {
+        restoreMatchMedia?.()
+        restoreMatchMedia = undefined
+    })
+
     it('renders a labeled required select and connects description and error', () => {
         render(
             <SelectField
@@ -65,9 +73,16 @@ describe('SelectField', () => {
         )
 
         const trigger = screen.getByRole('combobox', { name: 'Account' })
-        await user.click(trigger)
+        await user.tab()
+        expect(trigger).toHaveFocus()
+        await user.keyboard('{ArrowDown}')
         expect(await screen.findByRole('group', { name: 'Cash accounts' })).toBeInTheDocument()
-        await user.keyboard('{ArrowDown}{Enter}')
+        const checkingOption = screen.getByRole('option', { name: 'Checking' })
+        await waitFor(() => {
+            expect(checkingOption).toHaveAttribute('data-highlighted')
+            expect(checkingOption).toHaveFocus()
+        })
+        await user.keyboard('{Enter}')
 
         expect(onValueChange).toHaveBeenLastCalledWith('checking', expect.anything())
         expect(trigger).toHaveTextContent('Checking')
@@ -126,7 +141,7 @@ describe('SelectField', () => {
     })
 
     it('uses the selection drawer on mobile and returns focus after selection', async () => {
-        const restoreMatchMedia = mockMatchMedia(true)
+        restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()
         const onValueChange = vi.fn()
 
@@ -161,11 +176,10 @@ describe('SelectField', () => {
         expect(onValueChange).toHaveBeenCalledWith('savings', expect.anything())
         expect(screen.queryByRole('dialog', { name: 'Select account' })).not.toBeInTheDocument()
         expect(trigger).toHaveFocus()
-        restoreMatchMedia()
     })
 
     it('associates validation state with the mobile trigger and selection group', async () => {
-        const restoreMatchMedia = mockMatchMedia(true)
+        restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()
 
         render(
@@ -194,11 +208,10 @@ describe('SelectField', () => {
         )
         expect(group).toHaveAttribute('aria-invalid', 'true')
         expect(group).toHaveAttribute('aria-required', 'true')
-        restoreMatchMedia()
     })
 
     it('preserves disabled options in the mobile selection drawer', async () => {
-        const restoreMatchMedia = mockMatchMedia(true)
+        restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()
 
         render(
@@ -212,6 +225,5 @@ describe('SelectField', () => {
         await user.click(screen.getByRole('button', { name: 'Account: Select an option' }))
         await screen.findByRole('dialog', { name: 'Select account' })
         expect(screen.getByRole('radio', { name: 'Closed' })).toBeDisabled()
-        restoreMatchMedia()
     })
 })

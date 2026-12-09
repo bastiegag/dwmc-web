@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { server } from '@/test/mocks/server'
 
@@ -43,6 +43,10 @@ const renderPage = (queryClient = createQueryClient()) => ({
 describe('ProfilePage', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', API_URL)
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
     })
 
     it('renders cached profile data when a background refresh fails and retries', async () => {

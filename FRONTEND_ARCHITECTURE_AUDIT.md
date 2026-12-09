@@ -145,6 +145,16 @@ The Vite 8.4.1/Rolldown vendor-group configuration was retained. Removing the ve
 - Full Playwright suite: **86/86 passed**. Application accessibility tests: **4/4 passed**.
 - `git diff --check` passed.
 
+### Keyboard and asynchronous test reliability
+
+The Settings keyboard test assumed that a mouse-opened Select was ready for a fixed sequence of three ArrowDown events. In the actual keyboard flow, the first ArrowDown opens the Select and initially highlights the selected System option; focus reaches that option asynchronously. The test now opens and navigates with the keyboard, waits for each expected option to be both highlighted and focused, then verifies Dark is displayed, applied to the document, persisted, and focus returns to the trigger. No Select component defect was found.
+
+The intermittent DropdownMenu test treated menu presence and its highlighted marker as proof that Enter would reach the intended action. The focused run still missed the action after waiting only for the marker; waiting for the Rename item to receive focus made activation deterministic. Existing Escape/focus-restoration and disabled-action coverage remains. The related SelectField keyboard test now uses keyboard opening and waits for the intended option's focus and highlight as well.
+
+The ProfileForm pending-state tests used fixed 50 ms and 100 ms response delays. They now signal entry into the MSW handler and hold the response on a deferred promise until pending, disabled-control, and duplicate-submission assertions complete. Each gate is released in `finally`, including the existing refetch/save race test. Environment stubs in the ProfileForm and ProfilePage tests are restored after each test; the Settings and SelectField media-query mocks and the ProfileForm fetch spy also clean up on failure.
+
+No application component changes were required. The five focused files passed **three independent executions** (**28/28 tests per execution**). `npm run validate` passed **three consecutive runs**, each covering **283 test files / 1,490 tests**, formatting, lint, dependency analysis, typechecking, production build, and Storybook build. The full Playwright suite passed **86/86**, and the application accessibility spec passed **4/4**. Existing Storybook chunk-size warnings remain unchanged; no intermittent failures appeared in the required repetitions.
+
 ## Incremental refactoring roadmap
 
 1. **Dead code and obsolete infrastructure:** The twelve unused barrels and confirmed unused re-exports were removed. Do not infer more dead code from the unreliable symbol-scan candidates; require consumer evidence.

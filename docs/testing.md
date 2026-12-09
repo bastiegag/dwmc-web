@@ -98,5 +98,7 @@ deterministic Auth and API route fixtures in `e2e/`.
 - Use accessible queries when possible.
 - Avoid brittle snapshots.
 - Mock network calls consistently.
+- For pending-request states, signal when the MSW handler is entered and hold its response on a deferred promise; release it in `finally` after asserting pending behavior. Do not use fixed network delays.
+- For keyboard-operated popups, wait for the intended item to receive focus or become highlighted before sending an activation key; popup presence alone is not readiness.
 - Keep tests focused and readable.
 - Do not add a new testing framework without a clear reason.

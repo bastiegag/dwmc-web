@@ -47,12 +47,18 @@ describe('DropdownMenu', () => {
         const onRename = vi.fn()
         renderBasicMenu(onRename)
 
-        screen.getByRole('button', { name: 'Actions' }).focus()
+        await user.tab()
+        expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus()
         await user.keyboard('{ArrowDown}')
         expect(await screen.findByRole('menu')).toBeInTheDocument()
+        const renameItem = await screen.findByRole('menuitem', { name: 'Rename' })
+        await waitFor(() => {
+            expect(renameItem).toHaveAttribute('data-highlighted')
+            expect(renameItem).toHaveFocus()
+        })
         await user.keyboard('{Enter}')
 
-        expect(onRename).toHaveBeenCalledTimes(1)
+        await waitFor(() => expect(onRename).toHaveBeenCalledTimes(1))
     })
 
     it('marks disabled actions and does not invoke them', async () => {
