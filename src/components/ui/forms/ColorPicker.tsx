@@ -1,4 +1,4 @@
-import { type FocusEventHandler, forwardRef } from 'react'
+import { type AriaAttributes, type FocusEventHandler, forwardRef } from 'react'
 
 import { cn } from '@/lib/utils'
 import {
@@ -17,6 +17,9 @@ export interface ColorPickerProps {
     disabled?: boolean
     required?: boolean
     invalid?: boolean
+    'aria-label'?: string
+    'aria-invalid'?: AriaAttributes['aria-invalid']
+    'aria-required'?: AriaAttributes['aria-required']
     'aria-describedby'?: string
     'aria-labelledby'?: string
     onOptionClick?: (value: SemanticColor) => void
@@ -32,6 +35,9 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
             disabled = false,
             required = false,
             invalid = false,
+            'aria-label': ariaLabel,
+            'aria-invalid': ariaInvalid,
+            'aria-required': ariaRequired,
             'aria-describedby': ariaDescribedby,
             'aria-labelledby': ariaLabelledby,
             onOptionClick,
@@ -40,11 +46,11 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
     ) => (
         <RadioGroup
             id={id}
-            aria-label="Color"
+            aria-label={ariaLabelledby ? undefined : (ariaLabel ?? 'Color')}
             aria-labelledby={ariaLabelledby}
             aria-describedby={ariaDescribedby}
-            aria-invalid={invalid || undefined}
-            aria-required={required || undefined}
+            aria-invalid={ariaInvalid ?? (invalid || undefined)}
+            aria-required={required ? true : ariaRequired}
             aria-orientation="horizontal"
             value={value}
             disabled={disabled}
@@ -61,8 +67,7 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(
                     value={option.value}
                     onClick={() => onOptionClick?.(option.value)}
                     aria-label={`${option.label} color`}
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={ariaDescribedby}
+                    data-invalid={invalid || undefined}
                     showIndicator={false}
                     className={cn(
                         'size-8 border-0',

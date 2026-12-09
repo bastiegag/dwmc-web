@@ -3,13 +3,13 @@
 **Repository:** `dwmc-web`  
 **Branch:** `feat/visual-design-refinement`  
 **Audit date:** 2026-12-08  
-**Scope:** Initial read-only architecture review plus implementation follow-up for F-03 and F-04. The follow-up standardized imports, narrowed entry points, added automated dependency checks, and retained existing application behavior.
+**Scope:** Initial read-only architecture review plus implementation follow-ups for F-02, F-03, and F-04. The follow-ups preserve existing application behavior while improving shared form associations, import structure, and dependency checks.
 
 ## Executive summary
 
 The frontend has a clear, practical feature-slice architecture. The backend remains authoritative for domain and financial rules, TanStack Query owns server state, and page routes are lazy-loaded. The nested Budgets and Transactions layouts have meaningful shared responsibilities and should remain.
 
-No P1 findings were identified. The implementation follow-up completed F-03 and F-04: import grouping and type-only syntax are lint-enforced, feature entry points are narrower, twelve unused barrel files were removed after graph/reference checks, and the repository now has an alias-aware dependency check. The separate F-01 Dashboard query and F-02 `FormField` accessibility findings remain follow-up work.
+No P1 findings were identified. Implementation follow-ups completed F-02, F-03, and F-04: `FormField` now provides typed control associations, import grouping and type-only syntax are lint-enforced, feature entry points are narrower, twelve unused barrel files were removed after graph/reference checks, and the repository has an alias-aware dependency check. F-01 Dashboard query behavior and bundle-size analysis remain separate follow-up work.
 
 The obsolete archive, `AccountType`, starting-balance, and balance-adjustment references searched for in the frontend were absent. This audit does not recommend a rewrite or a generic CRUD/query abstraction.
 
@@ -61,16 +61,16 @@ The API is illustrative; use the repository's existing query-hook conventions ra
 ### F-02 — Make `FormField` control associations reliable
 
 **Priority:** P2
+**Status:** Implemented.
 
-**Current implementation and evidence:** [FormField.tsx](./src/components/form/FormField.tsx#L26) renders labels, descriptions, and error IDs, but does not itself ensure that its child control receives the corresponding `aria-describedby` / `aria-invalid` associations. [CurrencyInput.tsx](./src/components/form/CurrencyInput.tsx#L190) wires those attributes separately; other composed fields also own similar control-level wiring.
+**Finding at audit time:** [FormField.tsx](./src/components/form/FormField.tsx#L26) rendered labels, descriptions, and error IDs, but did not ensure that its child control received the corresponding associations. [CurrencyInput.tsx](./src/components/form/CurrencyInput.tsx#L190) and other composed fields owned similar control-level wiring.
 
-**Actual consumers:** `FormField` is a shared form composition used by field components; its consumers can compose a control directly and omit the associations even when the visible description/error renders. This is a composition-contract risk, not evidence that existing built-in fields are all inaccessible.
+**Resolution:** `FormField` now uses a typed render prop to provide the control ID, label association, deduplicated `aria-describedby`, invalid, required, and disabled state. Native controls receive those props directly; custom controls map them to their focusable trigger/input, while grouped controls retain `Fieldset`/`FieldLegend` semantics. Built-in field wrappers and direct compositions were migrated, including responsive selection drawers. Caller-provided names and invalid states are preserved, and dynamic error removal clears stale references.
 
-**Recommendation:** Either provide a small explicit control-props/render composition that attaches the generated IDs and invalid state, or document and test the required composition contract. Avoid adding another wrapper layer if an existing `Field` primitive can own the association.
+**Coverage:** Behavioral tests cover labels, descriptions, errors, deduplicated external IDs, dynamic error removal, required/disabled state, custom controls, multiple fields, and representative native and custom field components. Storybook documents native and custom render-prop compositions and field states. Design-system and developer documentation describe when to use `FormField` versus lower-level field primitives.
 
 **Benefit:** Reduces the chance of inaccessible custom forms and avoids repeating association logic across controls.  
-**Complexity / regression risk:** Medium; changing a shared field API can affect many forms.  
-**Required coverage:** Add focused tests alongside the field composition and representative composed controls for label, description, and validation-error associations; include an accessible story example and preserve current focus/error behavior.
+**Complexity / regression risk:** Medium; changing a shared field API can affect many forms.
 
 ### F-03 — Standardize import groups and feature boundaries
 
@@ -121,12 +121,12 @@ The router preserves route-level lazy loading; the final dependency graph still 
 
 The final build emits 14 additional JavaScript chunks and **216.63 KiB (14.2%)** more aggregate raw JavaScript, while the largest asset is unchanged and remains below the **500 KiB** threshold. Route-level lazy imports remain intact, but this chunk-layout increase should be considered when evaluating future bundle changes.
 
-`npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit tests, production build, and Storybook build. Results:
+`npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit and Storybook-interaction tests, production build, and Storybook build. Results:
 
-- Unit and Storybook-interaction suite: **282 test files, 1,463 tests passed**.
-- Dependency analysis: **679 modules, 2,184 dependencies**, no cycles or boundary violations, and no unresolved aliases.
+- Unit and Storybook-interaction suite: **283 test files, 1,478 tests passed**.
+- Dependency analysis: **680 modules, 2,189 dependencies**, no cycles or boundary violations, and no unresolved aliases.
 - Production and Storybook builds: passed.
-- Bundle profile: passed; no asset above 500 KiB.
+- The prior application bundle profile passed with no application asset above 500 KiB. Storybook builds successfully but Vite reports static Storybook chunks above 500 KiB; no bundle comparison was run for F-02.
 
 The full Playwright suite passed: **85/85 tests**. The two Settings tests now use the accessible Theme selector, covering the desktop combobox and mobile selection drawer, including persistence after refresh. The budget primary-action test now verifies section-scoped creation on Plan and the absence of creation actions on Remaining; the shared authenticated fixture supports month-filtered budget sections, cursor-pagination envelopes, and budget-to-section relationships. The four application accessibility tests passed separately (**4/4**).
 
@@ -135,10 +135,10 @@ The full Playwright suite passed: **85/85 tests**. The two Settings tests now us
 1. **Dead code and obsolete infrastructure:** The twelve unused barrels and confirmed unused re-exports were removed. Do not infer more dead code from the unreliable symbol-scan candidates; require consumer evidence.
 2. **Imports and public APIs:** F-03 and F-04 are implemented. Keep ESLint autofix and `npm run check:dependencies` in the quality gate, preserve route-level lazy imports, and maintain focused public entry points.
 3. **Wrappers and component layers:** No removal is recommended for `TransactionItem`; retain the domain adapter and `TransactionRow`. Do not consolidate components merely to reduce small amounts of JSX.
-4. **Design-system consistency and accessibility:** Address `FormField` control/error associations in a dedicated API change with focused tests and a Storybook example. Do not redesign the design system.
+4. **Design-system consistency and accessibility:** F-02 is implemented. Keep using the `FormField` render prop for simple fields and preserve lower-level group semantics; do not redesign the design system. F-01 remains a separate query-lifecycle follow-up.
 5. **State, queries, and cache:** Gate Dashboard transaction-option queries on dialog use. Keep explicit, tested cross-feature invalidation until a measurable duplication problem justifies a narrower shared contract.
 6. **Pages, layouts, and performance:** Keep the existing Transactions/Budgets layouts and lazy routes. Revisit only if profiling or additional feature growth demonstrates a concrete problem; the current bundle profile shows no over-threshold asset.
 
 ## Audit disposition
 
-**READY TO CLOSE for the F-03/F-04 implementation follow-up** — `npm run validate`, the full Playwright suite, and the application accessibility tests all pass. F-01 and F-02 remain separately documented P2 follow-up improvements and were not implemented as part of this work. The bundle-size increase remains a performance consideration, with no asset above the documented threshold.
+**READY TO CLOSE for the F-02 implementation follow-up** — `npm run validate`, the full Playwright suite, and the application accessibility tests all pass. F-01 remains a separately documented P2 follow-up, and bundle-size analysis remains a separate performance task. F-03/F-04 are implemented and retain their prior validation results.

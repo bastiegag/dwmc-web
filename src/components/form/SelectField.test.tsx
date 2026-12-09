@@ -33,6 +33,25 @@ describe('SelectField', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Select an account.')
     })
 
+    it('preserves an external name and deduplicates external description IDs', () => {
+        render(
+            <>
+                <span id="account-help">Use a checking account.</span>
+                <SelectField
+                    id="account"
+                    label="Account"
+                    description="Choose an account."
+                    aria-label="Payment account"
+                    aria-describedby="account-help account-description account-help"
+                    options={options}
+                />
+            </>,
+        )
+
+        const trigger = screen.getByRole('combobox', { name: 'Payment account' })
+        expect(trigger).toHaveAttribute('aria-describedby', 'account-help account-description')
+    })
+
     it('selects a generated grouped option with the keyboard', async () => {
         const user = userEvent.setup()
         const onValueChange = vi.fn()
@@ -142,6 +161,39 @@ describe('SelectField', () => {
         expect(onValueChange).toHaveBeenCalledWith('savings', expect.anything())
         expect(screen.queryByRole('dialog', { name: 'Select account' })).not.toBeInTheDocument()
         expect(trigger).toHaveFocus()
+        restoreMatchMedia()
+    })
+
+    it('associates validation state with the mobile trigger and selection group', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+
+        render(
+            <SelectField
+                id="mobile-account"
+                label="Account"
+                description="Choose an active account."
+                error="Select an account."
+                required
+                options={options}
+            />,
+        )
+
+        const trigger = screen.getByRole('button', { name: 'Account: Select an option' })
+        expect(trigger).toHaveAttribute(
+            'aria-describedby',
+            'mobile-account-description mobile-account-error',
+        )
+        expect(trigger).toHaveAttribute('data-invalid', 'true')
+
+        await user.click(trigger)
+        const group = screen.getByRole('radiogroup', { name: 'Account' })
+        expect(group).toHaveAttribute(
+            'aria-describedby',
+            'mobile-account-description mobile-account-error',
+        )
+        expect(group).toHaveAttribute('aria-invalid', 'true')
+        expect(group).toHaveAttribute('aria-required', 'true')
         restoreMatchMedia()
     })
 

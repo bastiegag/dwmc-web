@@ -1,4 +1,4 @@
-import { type ComponentRef, forwardRef, useState } from 'react'
+import { type AriaAttributes, type ComponentRef, forwardRef, useState } from 'react'
 
 import { Wallet } from 'lucide-react'
 
@@ -10,29 +10,36 @@ import { FINANCE_ICON_REGISTRY } from '@/shared/finance-icons'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
+import { getFieldDescribedBy, isAriaInvalid } from './fieldUtils'
 import { SelectionFieldRow } from './SelectionFieldRow'
 
-export interface IconPickerFieldProps extends Omit<
+export type IconPickerFieldProps = Omit<
     IconPickerProps,
     | 'id'
     | 'required'
     | 'disabled'
     | 'invalid'
+    | 'aria-label'
+    | 'aria-invalid'
+    | 'aria-required'
     | 'aria-labelledby'
     | 'aria-describedby'
     | 'searchQuery'
     | 'onOptionClick'
-> {
-    id: string
-    label: string
-    description?: string
-    error?: string
-    required?: boolean
-    disabled?: boolean
-    className?: string
-    fieldClassName?: string
-    'aria-describedby'?: string
-}
+> &
+    Pick<
+        AriaAttributes,
+        'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-required'
+    > & {
+        id: string
+        label: string
+        description?: string
+        error?: string
+        required?: boolean
+        disabled?: boolean
+        className?: string
+        fieldClassName?: string
+    }
 
 export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconPickerFieldProps>(
     (
@@ -46,6 +53,10 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
             className,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...pickerProps
         },
         ref,
@@ -57,13 +68,13 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
             (option) => option.value === pickerProps.value,
         )
         const SelectedIcon = selectedIcon?.Component ?? Wallet
-        const describedBy =
-            [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-                .filter(Boolean)
-                .join(' ') || undefined
+        const describedBy = getFieldDescribedBy(id, ariaDescribedBy, description, error)
+        const invalid = error ? true : ariaInvalid
+        const isInvalid = isAriaInvalid(invalid)
+        const labelledBy = ariaLabelledBy ?? (!ariaLabel ? `${id}-legend` : undefined)
 
         return (
-            <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
+            <Field invalid={isInvalid} disabled={disabled} className={fieldClassName}>
                 <Fieldset disabled={disabled} className={cn('space-y-1.5', className)}>
                     <FieldLegend id={`${id}-legend`} variant="label">
                         {label}
@@ -88,8 +99,10 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                                     label={label}
                                     value={selectedIcon?.label ?? 'Choose icon'}
                                     disabled={disabled}
+                                    aria-label={ariaLabel}
+                                    aria-labelledby={ariaLabelledBy}
                                     aria-describedby={describedBy}
-                                    data-invalid={Boolean(error) || undefined}
+                                    data-invalid={isInvalid || undefined}
                                     data-required={required || undefined}
                                     leading={
                                         <span className="grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground">
@@ -109,8 +122,11 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                                 id={id}
                                 required={required}
                                 disabled={disabled}
-                                invalid={Boolean(error)}
-                                aria-labelledby={`${id}-legend`}
+                                invalid={isInvalid}
+                                aria-label={ariaLabel}
+                                aria-invalid={invalid}
+                                aria-required={required ? true : ariaRequired}
+                                aria-labelledby={labelledBy}
                                 aria-describedby={describedBy}
                                 searchQuery={search}
                                 onOptionClick={(option) => {
@@ -129,8 +145,11 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                             id={id}
                             required={required}
                             disabled={disabled}
-                            invalid={Boolean(error)}
-                            aria-labelledby={`${id}-legend`}
+                            invalid={isInvalid}
+                            aria-label={ariaLabel}
+                            aria-invalid={invalid}
+                            aria-required={required ? true : ariaRequired}
+                            aria-labelledby={labelledBy}
                             aria-describedby={describedBy}
                         />
                     )}

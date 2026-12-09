@@ -143,6 +143,29 @@ Use the lower-level `Field`, `FieldLabel`,
 a custom composition is needed; do not wrap an already-composed field in
 another field wrapper.
 
+For a single control, compose `FormField` with its typed render prop so the
+control ID, label association, description/error references, invalid
+state, required state, and disabled state stay in one place:
+
+```tsx
+<FormField id="email" label="Email" description="Used for account notices." required>
+    {(controlProps) => <Input {...controlProps} type="email" />}
+</FormField>
+```
+
+Spread `controlProps` onto native inputs. For custom controls, map the relevant
+properties to the actual focusable trigger/input, and map `disabled` or
+`required` to the custom control root when its API requires it. Do not spread
+field props onto decorative wrappers or secondary actions such as a password
+visibility button. Caller-provided `aria-describedby` IDs are merged and
+deduplicated with rendered description/error IDs. Caller-provided `aria-label`
+or `aria-labelledby` names are retained; a rendered error sets
+`aria-invalid="true"` and removes its association when the error clears.
+
+Use `Fieldset` and `FieldLegend` for grouped controls such as radio choices and
+pickers. These lower-level compositions keep their group/legend semantics and
+must associate the description and error with the actual group control.
+
 `SelectField` accepts `options` and `groups` for common choices, or custom
 popup `children` when option rendering needs more control. `ComboboxField`
 accepts string `options` and supports custom option rendering or popup

@@ -24,6 +24,8 @@ export interface DatePickerProps {
     className?: string
     onBlur?: FocusEventHandler<HTMLButtonElement>
     'aria-label'?: string
+    'aria-invalid'?: boolean | 'grammar' | 'spelling'
+    'aria-labelledby'?: string
     'aria-describedby'?: string
     'data-invalid'?: boolean
     'data-required'?: boolean
@@ -43,6 +45,8 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
             className,
             onBlur,
             'aria-label': ariaLabel,
+            'aria-invalid': ariaInvalid,
+            'aria-labelledby': ariaLabelledBy,
             'aria-describedby': ariaDescribedBy,
             'data-invalid': dataInvalid,
             'data-required': dataRequired,
@@ -74,8 +78,9 @@ export const DatePicker = forwardRef<ComponentRef<typeof PopoverTrigger>, DatePi
                 type="button"
                 disabled={disabled}
                 aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
                 aria-describedby={ariaDescribedBy}
-                data-invalid={dataInvalid}
+                data-invalid={dataInvalid || Boolean(ariaInvalid) || undefined}
                 data-required={dataRequired}
                 onBlur={onBlur}
                 className={cn(

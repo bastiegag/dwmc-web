@@ -1,4 +1,4 @@
-import { type ComponentRef, forwardRef, useState } from 'react'
+import { type AriaAttributes, type ComponentRef, forwardRef, useState } from 'react'
 
 import { ColorPicker, type ColorPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
@@ -8,28 +8,35 @@ import { useIsMobile } from '@/shared/media/use-is-mobile'
 import { SEMANTIC_COLOR_OPTIONS, type SemanticColor } from '@/shared/semantic-colors'
 
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
+import { getFieldDescribedBy, isAriaInvalid } from './fieldUtils'
 import { SelectionFieldRow } from './SelectionFieldRow'
 
-export interface ColorPickerFieldProps extends Omit<
+export type ColorPickerFieldProps = Omit<
     ColorPickerProps,
     | 'id'
     | 'required'
     | 'disabled'
     | 'invalid'
+    | 'aria-label'
+    | 'aria-invalid'
+    | 'aria-required'
     | 'aria-labelledby'
     | 'aria-describedby'
     | 'onOptionClick'
-> {
-    id: string
-    label: string
-    description?: string
-    error?: string
-    required?: boolean
-    disabled?: boolean
-    className?: string
-    fieldClassName?: string
-    'aria-describedby'?: string
-}
+> &
+    Pick<
+        AriaAttributes,
+        'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-required'
+    > & {
+        id: string
+        label: string
+        description?: string
+        error?: string
+        required?: boolean
+        disabled?: boolean
+        className?: string
+        fieldClassName?: string
+    }
 
 export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, ColorPickerFieldProps>(
     (
@@ -43,22 +50,26 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
             className,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...pickerProps
         },
         ref,
     ) => {
         const isMobile = useIsMobile()
         const [open, setOpen] = useState(false)
-        const describedBy =
-            [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-                .filter(Boolean)
-                .join(' ') || undefined
+        const describedBy = getFieldDescribedBy(id, ariaDescribedBy, description, error)
+        const invalid = error ? true : ariaInvalid
+        const isInvalid = isAriaInvalid(invalid)
+        const labelledBy = ariaLabelledBy ?? (!ariaLabel ? `${id}-legend` : undefined)
         const selectedColor = SEMANTIC_COLOR_OPTIONS.find(
             (option) => option.value === pickerProps.value,
         )
 
         return (
-            <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
+            <Field invalid={isInvalid} disabled={disabled} className={fieldClassName}>
                 <Fieldset disabled={disabled} className={cn('space-y-1.5', className)}>
                     <FieldLegend id={`${id}-legend`} variant="label">
                         {label}
@@ -80,8 +91,10 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
                                     label={label}
                                     value={selectedColor?.label ?? 'Choose color'}
                                     disabled={disabled}
+                                    aria-label={ariaLabel}
+                                    aria-labelledby={ariaLabelledBy}
                                     aria-describedby={describedBy}
-                                    data-invalid={Boolean(error) || undefined}
+                                    data-invalid={isInvalid || undefined}
                                     data-required={required || undefined}
                                     leading={
                                         <span
@@ -100,8 +113,11 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
                                 id={id}
                                 required={required}
                                 disabled={disabled}
-                                invalid={Boolean(error)}
-                                aria-labelledby={`${id}-legend`}
+                                invalid={isInvalid}
+                                aria-label={ariaLabel}
+                                aria-invalid={invalid}
+                                aria-required={required ? true : ariaRequired}
+                                aria-labelledby={labelledBy}
                                 aria-describedby={describedBy}
                                 onOptionClick={(option) => {
                                     if (option === pickerProps.value) setOpen(false)
@@ -119,8 +135,11 @@ export const ColorPickerField = forwardRef<ComponentRef<typeof ColorPicker>, Col
                             id={id}
                             required={required}
                             disabled={disabled}
-                            invalid={Boolean(error)}
-                            aria-labelledby={`${id}-legend`}
+                            invalid={isInvalid}
+                            aria-label={ariaLabel}
+                            aria-invalid={invalid}
+                            aria-required={required ? true : ariaRequired}
+                            aria-labelledby={labelledBy}
                             aria-describedby={describedBy}
                         />
                     )}

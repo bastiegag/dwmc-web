@@ -30,22 +30,30 @@ const NotesField = ({
     label = 'Notes',
     description,
     error,
+    required,
+    disabled,
     'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-required': ariaRequired,
     ...props
 }: NotesFieldProps) => {
-    const describedBy =
-        [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-            .filter(Boolean)
-            .join(' ') || undefined
-
     return (
-        <FormField id={id} label={label} description={description} error={error}>
-            <Textarea
-                {...props}
-                id={id}
-                aria-invalid={Boolean(error)}
-                aria-describedby={describedBy}
-            />
+        <FormField
+            id={id}
+            label={label}
+            description={description}
+            error={error}
+            required={required}
+            disabled={disabled}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-required={ariaRequired}
+        >
+            {(controlProps) => <Textarea {...props} {...controlProps} />}
         </FormField>
     )
 }

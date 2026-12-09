@@ -111,6 +111,10 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
             onBlur,
             disabled,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...props
         },
         ref,
@@ -184,14 +188,6 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
 
         const message = error ?? (editText === null ? rangeError : null)
 
-        const descriptionId = `${id}-description`
-        const errorId = `${id}-error`
-
-        const describedBy =
-            [ariaDescribedBy, description && descriptionId, message && errorId]
-                .filter(Boolean)
-                .join(' ') || undefined
-
         const emit = (next: Amount) => {
             lastEmitted.current = next
 
@@ -247,24 +243,27 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
                 description={description}
                 required={required}
                 disabled={disabled}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-required={ariaRequired}
             >
-                <Input
-                    {...props}
-                    ref={ref}
-                    id={id}
-                    type="text"
-                    required={required}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    disabled={disabled}
-                    value={editText ?? (committed === null ? '' : formatAmount(committed))}
-                    aria-invalid={Boolean(message)}
-                    aria-describedby={describedBy}
-                    className={className}
-                    onChange={handleChange}
-                    onFocus={handleFocus}
-                    onBlur={handleBlur}
-                />
+                {(controlProps) => (
+                    <Input
+                        {...props}
+                        {...controlProps}
+                        ref={ref}
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={editText ?? (committed === null ? '' : formatAmount(committed))}
+                        className={className}
+                        onChange={handleChange}
+                        onFocus={handleFocus}
+                        onBlur={handleBlur}
+                    />
+                )}
             </FormField>
         )
     },

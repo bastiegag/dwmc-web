@@ -1,4 +1,10 @@
-import { type ChangeEventHandler, type FocusEventHandler, forwardRef, type ReactNode } from 'react'
+import {
+    type AriaAttributes,
+    type ChangeEventHandler,
+    type FocusEventHandler,
+    forwardRef,
+    type ReactNode,
+} from 'react'
 
 import {
     Combobox,
@@ -9,10 +15,12 @@ import {
     ComboboxList,
 } from '@/components/ui'
 
-import { getFieldDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 
-export interface ComboboxFieldProps {
+export interface ComboboxFieldProps extends Pick<
+    AriaAttributes,
+    'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-required'
+> {
     id: string
     label: string
     options: string[]
@@ -33,7 +41,6 @@ export interface ComboboxFieldProps {
     fieldClassName?: string
     onInputChange?: ChangeEventHandler<HTMLInputElement>
     onBlur?: FocusEventHandler<HTMLInputElement>
-    'aria-describedby'?: string
 }
 
 export const ComboboxField = forwardRef<HTMLInputElement, ComboboxFieldProps>(
@@ -60,6 +67,10 @@ export const ComboboxField = forwardRef<HTMLInputElement, ComboboxFieldProps>(
             onInputChange,
             onBlur,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
         },
         ref,
     ) => (
@@ -71,44 +82,46 @@ export const ComboboxField = forwardRef<HTMLInputElement, ComboboxFieldProps>(
             required={required}
             disabled={disabled}
             className={fieldClassName}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-required={ariaRequired}
         >
-            <Combobox
-                items={options}
-                value={value}
-                defaultValue={defaultValue}
-                onValueChange={onValueChange}
-                disabled={disabled}
-            >
-                <ComboboxInput
-                    ref={ref}
-                    id={id}
-                    name={name}
-                    placeholder={placeholder}
-                    required={required}
-                    disabled={disabled}
-                    readOnly={readOnly}
-                    aria-invalid={Boolean(error)}
-                    aria-required={required || undefined}
-                    aria-describedby={getFieldDescribedBy(id, ariaDescribedBy, description, error)}
-                    onChange={onInputChange}
-                    onBlur={onBlur}
-                    className={className}
-                />
-                <ComboboxContent>
-                    {children ?? (
-                        <>
-                            <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
-                            <ComboboxList>
-                                {(option: string) => (
-                                    <ComboboxItem key={option} value={option}>
-                                        {renderOption ? renderOption(option) : option}
-                                    </ComboboxItem>
-                                )}
-                            </ComboboxList>
-                        </>
-                    )}
-                </ComboboxContent>
-            </Combobox>
+            {(controlProps) => (
+                <Combobox
+                    items={options}
+                    value={value}
+                    defaultValue={defaultValue}
+                    onValueChange={onValueChange}
+                    disabled={controlProps.disabled}
+                >
+                    <ComboboxInput
+                        {...controlProps}
+                        ref={ref}
+                        name={name}
+                        placeholder={placeholder}
+                        readOnly={readOnly}
+                        onChange={onInputChange}
+                        onBlur={onBlur}
+                        className={className}
+                    />
+                    <ComboboxContent>
+                        {children ?? (
+                            <>
+                                <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+                                <ComboboxList>
+                                    {(option: string) => (
+                                        <ComboboxItem key={option} value={option}>
+                                            {renderOption ? renderOption(option) : option}
+                                        </ComboboxItem>
+                                    )}
+                                </ComboboxList>
+                            </>
+                        )}
+                    </ComboboxContent>
+                </Combobox>
+            )}
         </FormField>
     ),
 )

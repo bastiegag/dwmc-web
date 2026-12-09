@@ -62,12 +62,7 @@ export const Invalid: Story = {
             error="Enter an amount with at most two decimal places."
             className="w-72"
         >
-            <Input
-                id="input-invalid-amount"
-                defaultValue="12.345"
-                aria-invalid="true"
-                aria-describedby="input-invalid-amount-error"
-            />
+            {(controlProps) => <Input {...controlProps} defaultValue="12.345" />}
         </FormField>
     ),
 }

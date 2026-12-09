@@ -185,6 +185,22 @@ describe('CurrencyInput', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Amount is required')
     })
 
+    it('merges external description IDs with the field description', () => {
+        render(
+            <>
+                <span id="amount-help">Amounts are in Canadian dollars.</span>
+                <CurrencyInput
+                    id="amount"
+                    label="Amount"
+                    description="Enter the amount paid."
+                    aria-describedby="amount-help amount-description"
+                />
+            </>,
+        )
+
+        expect(getInput()).toHaveAttribute('aria-describedby', 'amount-help amount-description')
+    })
+
     it('identifies required values in the label and input semantics', () => {
         render(<CurrencyInput label="Budget amount" required defaultValue="0" />)
 

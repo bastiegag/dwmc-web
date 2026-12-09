@@ -187,9 +187,6 @@ function AccountForm() {
     const [attempted, setAttempted] = useState(false)
     const [submitted, setSubmitted] = useState(false)
     const error = attempted && !account ? 'Choose an account to continue.' : undefined
-    const describedBy = ['account-combobox-description', error && 'account-combobox-error']
-        .filter(Boolean)
-        .join(' ')
 
     return (
         <form
@@ -208,32 +205,29 @@ function AccountForm() {
                 error={error}
                 required
             >
-                <Combobox
-                    items={accounts}
-                    value={account}
-                    onValueChange={(value) => {
-                        setAccount(value)
-                        setSubmitted(false)
-                    }}
-                >
-                    <ComboboxInput
-                        id="account-combobox"
-                        placeholder="Choose an account"
-                        required
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={describedBy}
-                    />
-                    <ComboboxContent>
-                        <ComboboxEmpty>No accounts found.</ComboboxEmpty>
-                        <ComboboxList>
-                            {(item: string) => (
-                                <ComboboxItem key={item} value={item}>
-                                    {item}
-                                </ComboboxItem>
-                            )}
-                        </ComboboxList>
-                    </ComboboxContent>
-                </Combobox>
+                {(controlProps) => (
+                    <Combobox
+                        items={accounts}
+                        value={account}
+                        onValueChange={(value) => {
+                            setAccount(value)
+                            setSubmitted(false)
+                        }}
+                        disabled={controlProps.disabled}
+                    >
+                        <ComboboxInput {...controlProps} placeholder="Choose an account" />
+                        <ComboboxContent>
+                            <ComboboxEmpty>No accounts found.</ComboboxEmpty>
+                            <ComboboxList>
+                                {(item: string) => (
+                                    <ComboboxItem key={item} value={item}>
+                                        {item}
+                                    </ComboboxItem>
+                                )}
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
+                )}
             </FormField>
             <Button type="submit">Continue</Button>
             {submitted && <p role="status">Account selected: {account}.</p>}

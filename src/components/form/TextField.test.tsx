@@ -32,6 +32,26 @@ describe('TextField', () => {
         expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'false')
     })
 
+    it('preserves an external accessible name and merges description IDs', () => {
+        render(
+            <>
+                <span id="email-help">Use your work address.</span>
+                <TextField
+                    id="email"
+                    label="Email"
+                    description="We will send account notices here."
+                    aria-label="Work email"
+                    aria-describedby="email-help email-description email-help"
+                    aria-invalid="grammar"
+                />
+            </>,
+        )
+
+        const input = screen.getByRole('textbox', { name: 'Work email' })
+        expect(input).toHaveAttribute('aria-describedby', 'email-help email-description')
+        expect(input).toHaveAttribute('aria-invalid', 'grammar')
+    })
+
     it('sets aria-describedby to "{id}-error" when error is present', () => {
         render(<TextField id="email" label="Email" error="Required" />)
         expect(screen.getByLabelText('Email')).toHaveAttribute('aria-describedby', 'email-error')

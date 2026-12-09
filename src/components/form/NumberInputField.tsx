@@ -8,7 +8,6 @@ import {
     NumberFieldInput,
 } from '@/components/ui'
 
-import { getFieldDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 
 export interface NumberInputFieldProps extends Omit<
@@ -44,6 +43,10 @@ export const NumberInputField = forwardRef<
             inputClassName,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...numberFieldProps
         },
         ref,
@@ -56,28 +59,30 @@ export const NumberInputField = forwardRef<
             required={required}
             disabled={disabled}
             className={fieldClassName}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-required={ariaRequired}
         >
-            <NumberField {...numberFieldProps} disabled={disabled} required={required}>
-                <NumberFieldGroup className={className}>
-                    <NumberFieldDecrement aria-label={`Decrease ${label}`} />
-                    <NumberFieldInput
-                        ref={ref}
-                        id={id}
-                        required={required}
-                        disabled={disabled}
-                        readOnly={readOnly}
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={getFieldDescribedBy(
-                            id,
-                            ariaDescribedBy,
-                            description,
-                            error,
-                        )}
-                        className={inputClassName}
-                    />
-                    <NumberFieldIncrement aria-label={`Increase ${label}`} />
-                </NumberFieldGroup>
-            </NumberField>
+            {(controlProps) => (
+                <NumberField
+                    {...numberFieldProps}
+                    disabled={controlProps.disabled}
+                    required={controlProps.required}
+                >
+                    <NumberFieldGroup className={className}>
+                        <NumberFieldDecrement aria-label={`Decrease ${label}`} />
+                        <NumberFieldInput
+                            {...controlProps}
+                            ref={ref}
+                            readOnly={readOnly}
+                            className={inputClassName}
+                        />
+                        <NumberFieldIncrement aria-label={`Increase ${label}`} />
+                    </NumberFieldGroup>
+                </NumberField>
+            )}
         </FormField>
     ),
 )

@@ -1,4 +1,4 @@
-import { type FocusEventHandler, forwardRef } from 'react'
+import { type AriaAttributes, type FocusEventHandler, forwardRef } from 'react'
 
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
 import { Check } from 'lucide-react'
@@ -20,6 +20,9 @@ export interface IconPickerProps {
     disabled?: boolean
     required?: boolean
     invalid?: boolean
+    'aria-label'?: string
+    'aria-invalid'?: AriaAttributes['aria-invalid']
+    'aria-required'?: AriaAttributes['aria-required']
     'aria-describedby'?: string
     'aria-labelledby'?: string
     searchQuery?: string
@@ -36,6 +39,9 @@ export const IconPicker = forwardRef<HTMLButtonElement, IconPickerProps>(
             disabled = false,
             required = false,
             invalid = false,
+            'aria-label': ariaLabel,
+            'aria-invalid': ariaInvalid,
+            'aria-required': ariaRequired,
             'aria-describedby': ariaDescribedby,
             'aria-labelledby': ariaLabelledby,
             searchQuery = '',
@@ -53,11 +59,11 @@ export const IconPicker = forwardRef<HTMLButtonElement, IconPickerProps>(
         return (
             <RadioGroup
                 id={id}
-                aria-label="Icon"
+                aria-label={ariaLabelledby ? undefined : (ariaLabel ?? 'Icon')}
                 aria-labelledby={ariaLabelledby}
                 aria-describedby={ariaDescribedby}
-                aria-invalid={invalid || undefined}
-                aria-required={required || undefined}
+                aria-invalid={ariaInvalid ?? (invalid || undefined)}
+                aria-required={required ? true : ariaRequired}
                 aria-orientation="horizontal"
                 value={value}
                 disabled={disabled}
@@ -78,8 +84,7 @@ export const IconPicker = forwardRef<HTMLButtonElement, IconPickerProps>(
                             nativeButton
                             render={<button type="button" />}
                             aria-label={label}
-                            aria-invalid={invalid || undefined}
-                            aria-describedby={ariaDescribedby}
+                            data-invalid={invalid || undefined}
                             className={cn(
                                 'relative flex size-11 items-center justify-center rounded-md border border-input',
                                 'bg-card text-muted-foreground transition-colors motion-reduce:transition-none',

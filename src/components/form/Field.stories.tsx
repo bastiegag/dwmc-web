@@ -13,7 +13,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Layout wrapper that connects a `FieldLabel`, control, `FieldDescription`, and `FieldError`. Pass `invalid` to mark the field, and pair the control with `aria-describedby` and `aria-invalid` so the description and error are announced. Use `Fieldset` with `FieldLegend` to group related controls such as radio options.',
+                    'Low-level layout and semantic primitives for custom or grouped compositions. Use `FormField` and its render prop for routine single-control fields; use `Fieldset` with `FieldLegend` to group related controls such as radio options.',
             },
         },
     },

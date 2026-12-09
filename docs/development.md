@@ -98,6 +98,13 @@ validation and API errors. Use TanStack Query hooks for server state, include
 response-changing filters in query keys, and invalidate every affected key
 before a mutation resolves.
 
+Use the composed field components for routine inputs. For custom single-control
+compositions, use `FormField`'s render prop and apply its control props to the
+actual interactive element; use `Fieldset`/`FieldLegend` for grouped controls.
+See the [design-system form guidance](design-system.md#form-fields-and-currency-input)
+for native and custom-control examples and the rules for preserving caller
+accessibility attributes.
+
 Use the shared `apiClient` for backend requests. Do not call `fetch` directly
 from feature components or use Supabase tables for domain data. Backend-owned
 financial calculations and authorization must not be reimplemented in the

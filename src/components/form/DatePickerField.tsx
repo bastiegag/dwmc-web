@@ -2,13 +2,10 @@ import { type ComponentRef, forwardRef } from 'react'
 
 import { DatePicker, type DatePickerProps } from '@/components/ui'
 
-import { getFieldDescribedBy } from './fieldUtils'
+import { isAriaInvalid, mergeDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 
-export interface DatePickerFieldProps extends Omit<
-    DatePickerProps,
-    'id' | 'className' | 'aria-label'
-> {
+export interface DatePickerFieldProps extends Omit<DatePickerProps, 'id' | 'className'> {
     id: string
     label: string
     description?: string
@@ -31,6 +28,9 @@ export const DatePickerField = forwardRef<ComponentRef<typeof DatePicker>, DateP
             className,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
             ...datePickerProps
         },
         ref,
@@ -43,29 +43,39 @@ export const DatePickerField = forwardRef<ComponentRef<typeof DatePicker>, DateP
             required={required}
             disabled={disabled}
             className={fieldClassName}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
         >
-            <>
-                <DatePicker
-                    {...datePickerProps}
-                    ref={ref}
-                    id={id}
-                    disabled={disabled}
-                    aria-describedby={[
-                        getFieldDescribedBy(id, ariaDescribedBy, description, error),
-                        required ? `${id}-required` : undefined,
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    data-invalid={Boolean(error) || undefined}
-                    data-required={required || undefined}
-                    className={className}
-                />
-                {required && (
-                    <span id={`${id}-required`} className="sr-only">
-                        Required
-                    </span>
-                )}
-            </>
+            {(controlProps) => {
+                const describedBy = mergeDescribedBy(
+                    controlProps['aria-describedby'],
+                    controlProps.required ? `${id}-required` : undefined,
+                )
+
+                return (
+                    <>
+                        <DatePicker
+                            {...datePickerProps}
+                            ref={ref}
+                            id={controlProps.id}
+                            disabled={controlProps.disabled}
+                            aria-label={controlProps['aria-label']}
+                            aria-labelledby={controlProps['aria-labelledby']}
+                            aria-describedby={describedBy}
+                            data-invalid={isAriaInvalid(controlProps['aria-invalid']) || undefined}
+                            data-required={controlProps.required || undefined}
+                            className={className}
+                        />
+                        {controlProps.required && (
+                            <span id={`${id}-required`} className="sr-only">
+                                Required
+                            </span>
+                        )}
+                    </>
+                )
+            }}
         </FormField>
     ),
 )

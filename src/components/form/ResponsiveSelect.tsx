@@ -1,4 +1,5 @@
 import {
+    type AriaAttributes,
     type ComponentPropsWithoutRef,
     type ComponentRef,
     type FocusEventHandler,
@@ -23,6 +24,7 @@ import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
 
+import { isAriaInvalid } from './fieldUtils'
 import { SelectionFieldRow } from './SelectionFieldRow'
 import { SelectionMenuOption } from './SelectionMenuOption'
 
@@ -50,29 +52,31 @@ export type ResponsiveSelectSearch = {
 export type ResponsiveSelectProps = Omit<
     ComponentPropsWithoutRef<typeof Select>,
     'children' | 'value' | 'defaultValue' | 'onValueChange' | 'disabled' | 'required'
-> & {
-    id: string
-    label: string
-    value?: string | null
-    defaultValue?: string
-    onValueChange?: (value: string, ...details: unknown[]) => void
-    onBlur?: FocusEventHandler<HTMLButtonElement>
-    placeholder?: string
-    valueLabel?: ReactNode
-    options?: ResponsiveSelectOption[]
-    groups?: ResponsiveSelectGroup[]
-    mobileOptions?: ResponsiveSelectOption[]
-    search?: ResponsiveSelectSearch
-    disabled?: boolean
-    required?: boolean
-    invalid?: boolean
-    describedBy?: string
-    leading?: ReactNode
-    title?: string
-    className?: string
-    contentProps?: Omit<SelectContentProps, 'children'>
-    children?: ReactNode
-}
+> &
+    Pick<
+        AriaAttributes,
+        'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-required'
+    > & {
+        id: string
+        label: string
+        value?: string | null
+        defaultValue?: string
+        onValueChange?: (value: string, ...details: unknown[]) => void
+        onBlur?: FocusEventHandler<HTMLButtonElement>
+        placeholder?: string
+        valueLabel?: ReactNode
+        options?: ResponsiveSelectOption[]
+        groups?: ResponsiveSelectGroup[]
+        mobileOptions?: ResponsiveSelectOption[]
+        search?: ResponsiveSelectSearch
+        disabled?: boolean
+        required?: boolean
+        leading?: ReactNode
+        title?: string
+        className?: string
+        contentProps?: Omit<SelectContentProps, 'children'>
+        children?: ReactNode
+    }
 
 const getNodeText = (node: ReactNode): string => {
     if (node == null || typeof node === 'boolean') return ''
@@ -101,8 +105,11 @@ export const ResponsiveSelect = forwardRef<
             search,
             disabled,
             required,
-            invalid,
-            describedBy,
+            'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             leading,
             title,
             className,
@@ -186,8 +193,10 @@ export const ResponsiveSelect = forwardRef<
                             value={displayValue}
                             ariaValueLabel={accessibleValue}
                             disabled={disabled}
-                            aria-describedby={describedBy}
-                            data-invalid={invalid || undefined}
+                            aria-label={ariaLabel}
+                            aria-labelledby={ariaLabelledBy}
+                            aria-describedby={ariaDescribedBy}
+                            data-invalid={isAriaInvalid(ariaInvalid) || undefined}
                             data-required={required || undefined}
                             onBlur={onBlur}
                             leading={selectedLeading}
@@ -196,7 +205,11 @@ export const ResponsiveSelect = forwardRef<
                     }
                 >
                     <RadioGroup
-                        aria-label={label}
+                        aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? label)}
+                        aria-labelledby={ariaLabelledBy}
+                        aria-describedby={ariaDescribedBy}
+                        aria-invalid={ariaInvalid}
+                        aria-required={required ? true : ariaRequired}
                         value={selectedValue ?? ''}
                         onValueChange={handleValueChange}
                         className="gap-0"
@@ -254,11 +267,12 @@ export const ResponsiveSelect = forwardRef<
                 <SelectTrigger
                     ref={ref}
                     id={id}
-                    aria-label={label}
-                    aria-invalid={invalid || undefined}
-                    aria-required={required || undefined}
-                    aria-describedby={describedBy}
-                    data-invalid={invalid || undefined}
+                    aria-label={ariaLabel}
+                    aria-labelledby={ariaLabelledBy}
+                    aria-invalid={ariaInvalid}
+                    aria-required={required ? true : ariaRequired}
+                    aria-describedby={ariaDescribedBy}
+                    data-invalid={isAriaInvalid(ariaInvalid) || undefined}
                     onBlur={onBlur}
                     className={cn(hasLeadingOptions && 'h-14', className)}
                 >

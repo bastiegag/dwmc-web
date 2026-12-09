@@ -2,12 +2,11 @@ import { forwardRef, type TextareaHTMLAttributes } from 'react'
 
 import { Textarea } from '@/components/ui'
 
-import { getFieldDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 
 export interface TextareaFieldProps extends Omit<
     TextareaHTMLAttributes<HTMLTextAreaElement>,
-    'id' | 'aria-invalid' | 'aria-describedby'
+    'id'
 > {
     id: string
     label: string
@@ -29,6 +28,10 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
             className,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...props
         },
         ref,
@@ -41,17 +44,15 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaFieldProps>
             required={required}
             disabled={disabled}
             className={fieldClassName}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-required={ariaRequired}
         >
-            <Textarea
-                {...props}
-                ref={ref}
-                id={id}
-                required={required}
-                disabled={disabled}
-                aria-invalid={Boolean(error)}
-                aria-describedby={getFieldDescribedBy(id, ariaDescribedBy, description, error)}
-                className={className}
-            />
+            {(controlProps) => (
+                <Textarea {...props} {...controlProps} ref={ref} className={className} />
+            )}
         </FormField>
     ),
 )

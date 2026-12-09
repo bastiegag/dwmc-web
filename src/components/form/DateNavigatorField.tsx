@@ -8,13 +8,10 @@ import { Button, DatePicker, type DatePickerProps } from '@/components/ui'
 
 import { cn } from '@/lib/utils'
 
-import { getFieldDescribedBy } from './fieldUtils'
+import { isAriaInvalid, mergeDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 
-export interface DateNavigatorFieldProps extends Omit<
-    DatePickerProps,
-    'id' | 'className' | 'aria-label'
-> {
+export interface DateNavigatorFieldProps extends Omit<DatePickerProps, 'id' | 'className'> {
     id: string
     label: string
     description?: string
@@ -45,6 +42,9 @@ export const DateNavigatorField = forwardRef<
             className,
             isDateDisabled,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
             date,
             onSelect,
             disabledDates,
@@ -66,13 +66,11 @@ export const DateNavigatorField = forwardRef<
                 : []),
             ...(isDateDisabled ? [isDateDisabled] : []),
         ]
-        const describedBy =
-            [
-                getFieldDescribedBy(id, ariaDescribedBy, description, error),
-                required && `${id}-required`,
-            ]
-                .filter(Boolean)
-                .join(' ') || undefined
+        const accessibleName =
+            ariaLabel ??
+            (selectedDate
+                ? `Choose transaction date: ${format(selectedDate, 'PPPP', { locale })}`
+                : 'Choose transaction date')
 
         return (
             <FormField
@@ -83,62 +81,78 @@ export const DateNavigatorField = forwardRef<
                 required={required}
                 disabled={disabled}
                 className={fieldClassName}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                aria-label={accessibleName}
+                aria-labelledby={ariaLabelledBy}
             >
-                <div className="flex min-w-0 items-center gap-1">
-                    <Button
-                        type="button"
-                        variant="link"
-                        icon
-                        className="size-11"
-                        disabled={disabled || isDateDisabled?.(previousDate)}
-                        aria-label="Previous day"
-                        onBlur={onBlur}
-                        onClick={() => onSelect(previousDate)}
-                    >
-                        <ChevronLeft aria-hidden="true" />
-                    </Button>
-                    <DatePicker
-                        ref={ref}
-                        id={id}
-                        date={selectedDate}
-                        onSelect={onSelect}
-                        onBlur={onBlur}
-                        disabled={disabled}
-                        disabledDates={calendarDisabledDates}
-                        locale={locale}
-                        dateFormat={dateFormat}
-                        placeholder="Choose a date"
-                        aria-label={
-                            selectedDate
-                                ? `Choose transaction date: ${format(selectedDate, 'PPPP', { locale })}`
-                                : 'Choose transaction date'
-                        }
-                        aria-describedby={describedBy}
-                        data-invalid={Boolean(error) || undefined}
-                        data-required={required || undefined}
-                        className={cn(
-                            'h-12 min-w-0 flex-1 justify-center border-x-0 bg-transparent px-2 text-center shadow-none',
-                            className,
-                        )}
-                    />
-                    <Button
-                        type="button"
-                        variant="link"
-                        icon
-                        className="size-11"
-                        disabled={disabled || isDateDisabled?.(nextDate)}
-                        aria-label="Next day"
-                        onBlur={onBlur}
-                        onClick={() => onSelect(nextDate)}
-                    >
-                        <ChevronRight aria-hidden="true" />
-                    </Button>
-                </div>
-                {required ? (
-                    <span id={`${id}-required`} className="sr-only">
-                        Required
-                    </span>
-                ) : null}
+                {(controlProps) => {
+                    const describedBy = mergeDescribedBy(
+                        controlProps['aria-describedby'],
+                        controlProps.required ? `${id}-required` : undefined,
+                    )
+
+                    return (
+                        <>
+                            <div className="flex min-w-0 items-center gap-1">
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    icon
+                                    className="size-11"
+                                    disabled={
+                                        controlProps.disabled || isDateDisabled?.(previousDate)
+                                    }
+                                    aria-label="Previous day"
+                                    onBlur={onBlur}
+                                    onClick={() => onSelect(previousDate)}
+                                >
+                                    <ChevronLeft aria-hidden="true" />
+                                </Button>
+                                <DatePicker
+                                    ref={ref}
+                                    id={controlProps.id}
+                                    date={selectedDate}
+                                    onSelect={onSelect}
+                                    onBlur={onBlur}
+                                    disabled={controlProps.disabled}
+                                    disabledDates={calendarDisabledDates}
+                                    locale={locale}
+                                    dateFormat={dateFormat}
+                                    placeholder="Choose a date"
+                                    aria-label={controlProps['aria-label']}
+                                    aria-labelledby={controlProps['aria-labelledby']}
+                                    aria-describedby={describedBy}
+                                    data-invalid={
+                                        isAriaInvalid(controlProps['aria-invalid']) || undefined
+                                    }
+                                    data-required={controlProps.required || undefined}
+                                    className={cn(
+                                        'h-12 min-w-0 flex-1 justify-center border-x-0 bg-transparent px-2 text-center shadow-none',
+                                        className,
+                                    )}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="link"
+                                    icon
+                                    className="size-11"
+                                    disabled={controlProps.disabled || isDateDisabled?.(nextDate)}
+                                    aria-label="Next day"
+                                    onBlur={onBlur}
+                                    onClick={() => onSelect(nextDate)}
+                                >
+                                    <ChevronRight aria-hidden="true" />
+                                </Button>
+                            </div>
+                            {controlProps.required ? (
+                                <span id={`${id}-required`} className="sr-only">
+                                    Required
+                                </span>
+                            ) : null}
+                        </>
+                    )
+                }}
             </FormField>
         )
     },

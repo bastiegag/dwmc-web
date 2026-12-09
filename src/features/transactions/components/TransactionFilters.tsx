@@ -123,16 +123,20 @@ export const TransactionFilters = ({
             />
 
             <FormField id="filter-search" label="Search">
-                <div className="flex gap-2">
-                    <Input
-                        id="filter-search"
-                        className="min-w-0 flex-1"
-                        placeholder="merchant or note"
-                        maxLength={120}
-                        value={values.search}
-                        onChange={(event) => onChange({ ...values, search: event.target.value })}
-                    />
-                </div>
+                {(controlProps) => (
+                    <div className="flex gap-2">
+                        <Input
+                            {...controlProps}
+                            className="min-w-0 flex-1"
+                            placeholder="merchant or note"
+                            maxLength={120}
+                            value={values.search}
+                            onChange={(event) =>
+                                onChange({ ...values, search: event.target.value })
+                            }
+                        />
+                    </div>
+                )}
             </FormField>
         </div>
     )

@@ -1,4 +1,5 @@
 import {
+    type AriaAttributes,
     Children,
     type ComponentPropsWithoutRef,
     type ComponentRef,
@@ -10,7 +11,6 @@ import {
 
 import { type Select, type SelectContentProps, type SelectTrigger } from '@/components/ui'
 
-import { getFieldDescribedBy } from './fieldUtils'
 import { FormField } from './FormField'
 import {
     ResponsiveSelect,
@@ -46,6 +46,10 @@ export interface SelectFieldProps extends Omit<
     contentProps?: Omit<SelectContentProps, 'children'>
     onBlur?: React.FocusEventHandler<HTMLButtonElement>
     'aria-describedby'?: string
+    'aria-invalid'?: AriaAttributes['aria-invalid']
+    'aria-label'?: string
+    'aria-labelledby'?: string
+    'aria-required'?: AriaAttributes['aria-required']
 }
 
 export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, SelectFieldProps>(
@@ -72,12 +76,15 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
             onValueChange,
             onBlur,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...selectProps
         },
         ref,
     ) => {
         const [uncontrolledValue, setUncontrolledValue] = useState(value ?? defaultValue)
-        const describedBy = getFieldDescribedBy(id, ariaDescribedBy, description, error)
         const selectedValue = value !== undefined ? value : uncontrolledValue
         const allOptions = [
             ...(options ?? []),
@@ -125,31 +132,41 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
                 required={required}
                 disabled={disabled}
                 className={fieldClassName}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-required={ariaRequired}
             >
-                <ResponsiveSelect
-                    {...selectProps}
-                    id={id}
-                    label={label}
-                    value={value}
-                    defaultValue={defaultValue}
-                    onValueChange={handleValueChange}
-                    required={required}
-                    disabled={disabled}
-                    ref={ref}
-                    onBlur={onBlur}
-                    placeholder={placeholder}
-                    valueLabel={selectedLabel}
-                    options={options}
-                    groups={groups}
-                    search={search}
-                    title={title}
-                    mobileOptions={mobileOptions}
-                    invalid={Boolean(error)}
-                    describedBy={describedBy}
-                    className={className}
-                    contentProps={contentProps}
-                    children={children}
-                />
+                {(controlProps) => (
+                    <ResponsiveSelect
+                        {...selectProps}
+                        id={controlProps.id}
+                        label={label}
+                        value={value}
+                        defaultValue={defaultValue}
+                        onValueChange={handleValueChange}
+                        required={controlProps.required}
+                        disabled={controlProps.disabled}
+                        aria-describedby={controlProps['aria-describedby']}
+                        aria-invalid={controlProps['aria-invalid']}
+                        aria-label={controlProps['aria-label']}
+                        aria-labelledby={controlProps['aria-labelledby']}
+                        aria-required={controlProps['aria-required']}
+                        ref={ref}
+                        onBlur={onBlur}
+                        placeholder={placeholder}
+                        valueLabel={selectedLabel}
+                        options={options}
+                        groups={groups}
+                        search={search}
+                        title={title}
+                        mobileOptions={mobileOptions}
+                        className={className}
+                        contentProps={contentProps}
+                        children={children}
+                    />
+                )}
             </FormField>
         )
     },

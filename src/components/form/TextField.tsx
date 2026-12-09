@@ -22,15 +22,14 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             disabled,
             className,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...props
         },
         ref,
     ) => {
-        const describedBy =
-            [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-                .filter(Boolean)
-                .join(' ') || undefined
-
         return (
             <FormField
                 id={id}
@@ -39,17 +38,15 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                 error={error}
                 required={required}
                 disabled={disabled}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-required={ariaRequired}
             >
-                <Input
-                    {...props}
-                    ref={ref}
-                    id={id}
-                    required={required}
-                    disabled={disabled}
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={describedBy}
-                    className={className}
-                />
+                {(controlProps) => (
+                    <Input {...props} {...controlProps} ref={ref} className={className} />
+                )}
             </FormField>
         )
     },

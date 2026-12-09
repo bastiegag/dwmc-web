@@ -34,4 +34,23 @@ describe('PasswordField', () => {
         render(<PasswordField id="password" label="Password" error="Required" />)
         expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
     })
+
+    it('associates descriptions and errors with the password input, not its visibility button', () => {
+        render(
+            <PasswordField
+                id="password"
+                label="Password"
+                description="Use at least twelve characters."
+                error="Password is too short."
+            />,
+        )
+
+        expect(screen.getByLabelText('Password')).toHaveAttribute(
+            'aria-describedby',
+            'password-description password-error',
+        )
+        expect(screen.getByRole('button', { name: 'Show password' })).not.toHaveAttribute(
+            'aria-describedby',
+        )
+    })
 })

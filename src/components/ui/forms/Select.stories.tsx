@@ -109,9 +109,6 @@ function AccountForm() {
     const [attempted, setAttempted] = useState(false)
     const [submitted, setSubmitted] = useState(false)
     const error = attempted && !account ? 'Choose an account to continue.' : undefined
-    const describedBy = ['account-select-description', error && 'account-select-error']
-        .filter(Boolean)
-        .join(' ')
 
     return (
         <form
@@ -130,30 +127,36 @@ function AccountForm() {
                 error={error}
                 required
             >
-                <Select
-                    value={account}
-                    onValueChange={(value) => {
-                        setAccount(value)
-                        setSubmitted(false)
-                    }}
-                    required
-                >
-                    <SelectTrigger
-                        id="account-select"
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={describedBy}
-                        data-invalid={Boolean(error) || undefined}
+                {(controlProps) => (
+                    <Select
+                        value={account}
+                        onValueChange={(value) => {
+                            setAccount(value)
+                            setSubmitted(false)
+                        }}
+                        required={controlProps.required}
+                        disabled={controlProps.disabled}
                     >
-                        <SelectValue placeholder="Choose an account" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {accounts.map((item) => (
-                            <SelectItem key={item} value={item}>
-                                {item}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                        <SelectTrigger
+                            id={controlProps.id}
+                            aria-label={controlProps['aria-label']}
+                            aria-labelledby={controlProps['aria-labelledby']}
+                            aria-invalid={controlProps['aria-invalid']}
+                            aria-required={controlProps['aria-required']}
+                            aria-describedby={controlProps['aria-describedby']}
+                            data-invalid={Boolean(error) || undefined}
+                        >
+                            <SelectValue placeholder="Choose an account" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {accounts.map((item) => (
+                                <SelectItem key={item} value={item}>
+                                    {item}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
             </FormField>
             <Button type="submit">Continue</Button>
             {submitted && <p role="status">Account selected: {account}.</p>}

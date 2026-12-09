@@ -1,8 +1,14 @@
-import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from 'react'
+import {
+    type AriaAttributes,
+    type ComponentPropsWithoutRef,
+    forwardRef,
+    type ReactNode,
+} from 'react'
 
 import { RadioGroup, RadioGroupItem } from '@/components/ui'
 
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, Fieldset } from './Field'
+import { getFieldDescribedBy, isAriaInvalid } from './fieldUtils'
 
 export interface RadioGroupFieldOption {
     value: string
@@ -10,26 +16,30 @@ export interface RadioGroupFieldOption {
     disabled?: boolean
 }
 
-export interface RadioGroupFieldProps extends Omit<
+export type RadioGroupFieldProps = Omit<
     ComponentPropsWithoutRef<typeof RadioGroup>,
     | 'id'
     | 'children'
     | 'className'
+    | 'aria-label'
     | 'aria-labelledby'
     | 'aria-describedby'
     | 'aria-invalid'
     | 'aria-required'
-> {
-    id: string
-    label: string
-    options: RadioGroupFieldOption[]
-    description?: string
-    error?: string
-    required?: boolean
-    className?: string
-    fieldClassName?: string
-    'aria-describedby'?: string
-}
+> &
+    Pick<
+        AriaAttributes,
+        'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-required'
+    > & {
+        id: string
+        label: string
+        options: RadioGroupFieldOption[]
+        description?: string
+        error?: string
+        required?: boolean
+        className?: string
+        fieldClassName?: string
+    }
 
 export const RadioGroupField = forwardRef<HTMLButtonElement, RadioGroupFieldProps>(
     (
@@ -46,14 +56,17 @@ export const RadioGroupField = forwardRef<HTMLButtonElement, RadioGroupFieldProp
             value,
             defaultValue,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...radioGroupProps
         },
         ref,
     ) => {
-        const describedBy =
-            [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-                .filter(Boolean)
-                .join(' ') || undefined
+        const describedBy = getFieldDescribedBy(id, ariaDescribedBy, description, error)
+        const invalid = error ? true : (ariaInvalid ?? false)
+        const labelledBy = ariaLabelledBy ?? (!ariaLabel ? `${id}-legend` : undefined)
         const selectedValue = value !== undefined ? value : defaultValue
         const focusIndex = Math.max(
             0,
@@ -61,7 +74,11 @@ export const RadioGroupField = forwardRef<HTMLButtonElement, RadioGroupFieldProp
         )
 
         return (
-            <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
+            <Field
+                invalid={error ? true : isAriaInvalid(ariaInvalid)}
+                disabled={disabled}
+                className={fieldClassName}
+            >
                 <Fieldset disabled={disabled}>
                     <FieldLegend id={`${id}-legend`}>
                         {label}
@@ -78,10 +95,11 @@ export const RadioGroupField = forwardRef<HTMLButtonElement, RadioGroupFieldProp
                         defaultValue={defaultValue}
                         disabled={disabled}
                         required={required}
-                        aria-labelledby={`${id}-legend`}
+                        aria-label={ariaLabel}
+                        aria-labelledby={labelledBy}
                         aria-describedby={describedBy}
-                        aria-invalid={Boolean(error)}
-                        aria-required={required || undefined}
+                        aria-invalid={invalid}
+                        aria-required={required ? true : ariaRequired}
                         className={className}
                     >
                         {options.map((option, index) => {

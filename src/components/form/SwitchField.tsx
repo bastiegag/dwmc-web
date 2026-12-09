@@ -2,11 +2,11 @@ import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 're
 
 import { Switch } from '@/components/ui'
 
-import { Field, FieldDescription, FieldError, FieldLabel } from './Field'
+import { FormField } from './FormField'
 
 export interface SwitchFieldProps extends Omit<
     ComponentPropsWithoutRef<typeof Switch>,
-    'id' | 'className' | 'aria-invalid' | 'aria-describedby'
+    'id' | 'className'
 > {
     id: string
     label: string
@@ -14,7 +14,6 @@ export interface SwitchFieldProps extends Omit<
     error?: string
     className?: string
     fieldClassName?: string
-    'aria-describedby'?: string
 }
 
 export const SwitchField = forwardRef<ComponentRef<typeof Switch>, SwitchFieldProps>(
@@ -29,44 +28,34 @@ export const SwitchField = forwardRef<ComponentRef<typeof Switch>, SwitchFieldPr
             className,
             fieldClassName,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...props
         },
         ref,
-    ) => {
-        const describedBy =
-            [ariaDescribedBy, description && `${id}-description`, error && `${id}-error`]
-                .filter(Boolean)
-                .join(' ') || undefined
-
-        return (
-            <Field invalid={Boolean(error)} disabled={disabled} className={fieldClassName}>
-                <div className="flex items-center gap-2">
-                    <Switch
-                        {...props}
-                        ref={ref}
-                        id={id}
-                        required={required}
-                        disabled={disabled}
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={describedBy}
-                        className={className}
-                    />
-                    <FieldLabel htmlFor={id}>
-                        {label}
-                        {required && (
-                            <span className="ml-1 text-destructive-border" aria-hidden="true">
-                                *
-                            </span>
-                        )}
-                    </FieldLabel>
-                </div>
-                {description && (
-                    <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
-                )}
-                <FieldError id={`${id}-error`}>{error}</FieldError>
-            </Field>
-        )
-    },
+    ) => (
+        <FormField
+            id={id}
+            label={label}
+            description={description}
+            error={error}
+            required={required}
+            disabled={disabled}
+            labelPosition="after"
+            className={fieldClassName}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-required={ariaRequired}
+        >
+            {(controlProps) => (
+                <Switch {...props} {...controlProps} ref={ref} className={className} />
+            )}
+        </FormField>
+    ),
 )
 
 SwitchField.displayName = 'SwitchField'
