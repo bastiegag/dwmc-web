@@ -34,6 +34,7 @@ import { MAX_MONEY_AMOUNT } from '@/shared/money'
 type TransactionFormProps = {
     accounts: Account[]
     sections: SectionWithCategories[]
+    optionsAvailable?: TransactionOptionAvailability
     initialValues?: TransactionFormValues
     isPending?: boolean
     isDeletePending?: boolean
@@ -43,9 +44,15 @@ type TransactionFormProps = {
     onSubmit: (values: TransactionFormValues) => Promise<void> | void
 }
 
+export type TransactionOptionAvailability = {
+    accounts: boolean
+    categories: boolean
+}
+
 export const TransactionForm = ({
     accounts,
     sections,
+    optionsAvailable,
     initialValues,
     isPending = false,
     isDeletePending = false,
@@ -63,6 +70,8 @@ export const TransactionForm = ({
         }
         return initialValues.accountId ? [] : ['accountId']
     }, [initialValues])
+    const accountsAvailable = optionsAvailable?.accounts ?? true
+    const categoriesAvailable = optionsAvailable?.categories ?? true
     const formSchema = useMemo(
         () => createTransactionFormSchema(allowMissingAccountFields, initialValues?.type),
         [allowMissingAccountFields, initialValues?.type],
@@ -229,6 +238,7 @@ export const TransactionForm = ({
                                 label="Account"
                                 name={field.name}
                                 accounts={accounts}
+                                disabled={!accountsAvailable}
                                 required={!hasMissingOriginalAccount}
                                 value={field.value ?? null}
                                 valueLabel={
@@ -262,6 +272,7 @@ export const TransactionForm = ({
                                     label="Category (optional)"
                                     name={field.name}
                                     sections={sections}
+                                    disabled={!categoriesAvailable}
                                     value={field.value ?? null}
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}
@@ -295,6 +306,7 @@ export const TransactionForm = ({
                                     label="From account"
                                     name={field.name}
                                     accounts={accounts}
+                                    disabled={!accountsAvailable}
                                     required={!hasMissingOriginalSource}
                                     value={field.value ?? null}
                                     valueLabel={
@@ -324,6 +336,7 @@ export const TransactionForm = ({
                                     label="To account"
                                     name={field.name}
                                     accounts={accounts}
+                                    disabled={!accountsAvailable}
                                     required={!hasMissingOriginalDestination}
                                     value={field.value ?? null}
                                     valueLabel={

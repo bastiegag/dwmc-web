@@ -7,11 +7,53 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { dashboardQueryKeys } from '@/features/dashboard/hooks/use-monthly-summary'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+import type { MonthlySummary } from '@/features/dashboard/types/summary.types'
+import { useCreateTransaction } from '@/features/transactions'
 
 import { PrimaryActionButton } from '@/shared/primary-action'
-import { createTransaction } from '@/test/fixtures/domain'
+import {
+    createAccount,
+    createSectionWithCategories,
+    createTransaction,
+} from '@/test/fixtures/domain'
 import { server } from '@/test/mocks/server'
 import { MonthLocationProbe, render } from '@/test/utils/render'
+
+const summaryWithUnlistedRecentCategory: MonthlySummary = {
+    month: '2026-06',
+    period: {
+        startDate: '2026-06-01',
+        endDate: '2026-06-30',
+    },
+    totals: {
+        incomeTotal: 0,
+        expenseTotal: 25,
+        transferTotal: 0,
+        netTotal: -25,
+        transactionCount: 1,
+    },
+    topExpenseCategories: [],
+    topIncomeCategories: [],
+    accountBreakdown: [],
+    recentTransactions: [
+        {
+            id: 'tx-unlisted-category',
+            type: 'EXPENSE',
+            amount: 25,
+            date: '2026-06-30',
+            merchant: 'Recent expense',
+            note: null,
+            accountId: null,
+            categoryId: 'unlisted-category',
+            category: {
+                id: 'unlisted-category',
+                name: 'Other',
+                icon: 'shopping-bag',
+                sectionId: 's1',
+            },
+        },
+    ],
+}
 
 const RefreshDashboardSummary = () => {
     const queryClient = useQueryClient()
@@ -22,6 +64,26 @@ const RefreshDashboardSummary = () => {
             onClick={() => void queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all })}
         >
             Refresh dashboard summary
+        </button>
+    )
+}
+
+const TriggerTransactionMutation = () => {
+    const mutation = useCreateTransaction()
+
+    return (
+        <button
+            type="button"
+            onClick={() =>
+                mutation.mutate({
+                    type: 'EXPENSE',
+                    amount: 1,
+                    date: '2026-06-15',
+                    accountId: 'a1',
+                })
+            }
+        >
+            Trigger transaction mutation
         </button>
     )
 }
@@ -78,6 +140,108 @@ describe('DashboardPage', () => {
         )
     })
 
+    it('uses summary section colors without loading transaction options while the dialog is closed', async () => {
+        let accountRequests = 0
+        let sectionRequests = 0
+        server.use(
+            http.get('http://localhost:8787/accounts*', () => {
+                accountRequests += 1
+                return HttpResponse.json({ data: [] })
+            }),
+            http.get('http://localhost:8787/sections*', () => {
+                sectionRequests += 1
+                return HttpResponse.json({ data: [], nextCursor: null })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+
+        expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
+        expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass(
+            'bg-destructive',
+        )
+        expect(accountRequests).toBe(0)
+        expect(sectionRequests).toBe(0)
+        expect(screen.queryByText('Loading transaction options...')).not.toBeInTheDocument()
+        expect(screen.queryByText(/Could not load accounts/)).not.toBeInTheDocument()
+    })
+
+    it('loads section colors only when a recent category is missing from summary metadata', async () => {
+        let accountRequests = 0
+        let sectionRequests = 0
+        let sectionSearchParams: URLSearchParams | undefined
+        let finishSectionResponse: (() => void) | undefined
+        const sectionResponseWait = new Promise<void>((resolve) => {
+            finishSectionResponse = resolve
+        })
+
+        server.use(
+            http.get('http://localhost:8787/summary/monthly*', () =>
+                HttpResponse.json({ data: summaryWithUnlistedRecentCategory }),
+            ),
+            http.get('http://localhost:8787/accounts*', () => {
+                accountRequests += 1
+                return HttpResponse.json({ data: [] })
+            }),
+            http.get('http://localhost:8787/sections*', async ({ request }) => {
+                sectionRequests += 1
+                sectionSearchParams = new URL(request.url).searchParams
+                await sectionResponseWait
+                return HttpResponse.json({
+                    data: [createSectionWithCategories([], { id: 's1', color: 'warning' })],
+                    nextCursor: null,
+                })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+
+        const transactionBadge = await screen.findByRole('img', { name: 'expense transaction' })
+        expect(transactionBadge).toHaveClass('bg-muted')
+        expect(screen.queryByText('Loading transaction options...')).not.toBeInTheDocument()
+        expect(sectionRequests).toBe(1)
+        expect(accountRequests).toBe(0)
+        expect(sectionSearchParams?.get('includeCategories')).toBe('true')
+        expect(sectionSearchParams?.has('enabled')).toBe(false)
+
+        finishSectionResponse?.()
+        await waitFor(() => expect(transactionBadge).toHaveClass('bg-warning'))
+    })
+
+    it('retries a section-color lookup when recent category metadata is incomplete', async () => {
+        const user = userEvent.setup()
+        let sectionRequests = 0
+        server.use(
+            http.get('http://localhost:8787/summary/monthly*', () =>
+                HttpResponse.json({ data: summaryWithUnlistedRecentCategory }),
+            ),
+            http.get('http://localhost:8787/sections*', () => {
+                sectionRequests += 1
+                if (sectionRequests === 1) {
+                    return HttpResponse.json(
+                        { error: { message: 'Sections unavailable' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({
+                    data: [createSectionWithCategories([], { id: 's1', color: 'warning' })],
+                    nextCursor: null,
+                })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+
+        expect(await screen.findByText('Could not load category colors')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Retry categories' }))
+        await waitFor(() =>
+            expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass(
+                'bg-warning',
+            ),
+        )
+        expect(sectionRequests).toBe(2)
+    })
+
     it('shows the empty state for a month with no activity', async () => {
         vi.useFakeTimers({ toFake: ['Date'] })
         vi.setSystemTime(new Date(2026, 1, 15, 12))
@@ -130,6 +294,7 @@ describe('DashboardPage', () => {
 
         await user.click(await screen.findByTestId('primary-action-button'))
         expect(await screen.findByText('Loading transaction options...')).toBeInTheDocument()
+        expect(screen.getByRole('combobox', { name: 'Account' })).toBeDisabled()
 
         finishAccountsResponse()
         await waitFor(() =>
@@ -160,6 +325,8 @@ describe('DashboardPage', () => {
             </>,
         )
 
+        expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
+        expect(requestCount).toBe(0)
         await user.click(await screen.findByTestId('primary-action-button'))
         expect(await screen.findByText('Accounts unavailable')).toBeInTheDocument()
         expect(screen.getByRole('dialog', { name: 'New Transaction' })).toBeInTheDocument()
@@ -169,6 +336,46 @@ describe('DashboardPage', () => {
             expect(screen.queryByText('Accounts unavailable')).not.toBeInTheDocument(),
         )
         expect(requestCount).toBe(2)
+    })
+
+    it('re-enables account options after a transaction mutation while the dialog is closed', async () => {
+        const user = userEvent.setup()
+        let accountRequests = 0
+        let transactionCreates = 0
+        server.use(
+            http.get('http://localhost:8787/accounts*', () => {
+                accountRequests += 1
+                return HttpResponse.json({ data: [createAccount()] })
+            }),
+            http.post('http://localhost:8787/transactions', () => {
+                transactionCreates += 1
+                return HttpResponse.json({ data: createTransaction() }, { status: 201 })
+            }),
+        )
+
+        render(
+            <>
+                <DashboardPage />
+                <PrimaryActionButton />
+                <TriggerTransactionMutation />
+            </>,
+        )
+
+        expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
+        expect(accountRequests).toBe(0)
+
+        await user.click(screen.getByTestId('primary-action-button'))
+        expect(await screen.findByRole('combobox', { name: 'Account' })).toBeEnabled()
+        await waitFor(() => expect(accountRequests).toBe(1))
+
+        await user.click(screen.getByRole('button', { name: 'Close transaction dialog' }))
+        await user.click(screen.getByRole('button', { name: 'Trigger transaction mutation' }))
+        await waitFor(() => expect(transactionCreates).toBe(1))
+
+        const requestsBeforeReopen = accountRequests
+        await user.click(screen.getByTestId('primary-action-button'))
+        expect(await screen.findByRole('combobox', { name: 'Account' })).toBeEnabled()
+        await waitFor(() => expect(accountRequests).toBeGreaterThan(requestsBeforeReopen))
     })
 
     it('keeps visible summary data when a background refresh fails', async () => {
@@ -296,10 +503,23 @@ describe('DashboardPage', () => {
         const user = userEvent.setup()
         let releaseDetail: (() => void) | undefined
         let requestCount = 0
+        let accountOptionRequests = 0
+        let sectionOptionRequests = 0
         const detailWait = new Promise<void>((resolve) => {
             releaseDetail = resolve
         })
         server.use(
+            http.get('http://localhost:8787/accounts*', () => {
+                accountOptionRequests += 1
+                return HttpResponse.json({ data: [createAccount()] })
+            }),
+            http.get('http://localhost:8787/sections*', () => {
+                sectionOptionRequests += 1
+                return HttpResponse.json({
+                    data: [createSectionWithCategories()],
+                    nextCursor: null,
+                })
+            }),
             http.get('http://localhost:8787/transactions/tx1', async () => {
                 requestCount += 1
                 await detailWait
@@ -314,9 +534,16 @@ describe('DashboardPage', () => {
         )
 
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+        expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
+        expect(accountOptionRequests).toBe(0)
+        expect(sectionOptionRequests).toBe(0)
         await user.click(await screen.findByRole('button', { name: /Grocery Store/ }))
 
         expect(await screen.findByText('Loading transaction details')).toBeInTheDocument()
+        await waitFor(() => {
+            expect(accountOptionRequests).toBe(1)
+            expect(sectionOptionRequests).toBe(1)
+        })
         expect(screen.queryByLabelText('Merchant (optional)')).not.toBeInTheDocument()
         expect(requestCount).toBe(1)
 

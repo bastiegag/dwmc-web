@@ -33,6 +33,27 @@ const chooseOption = async (
 }
 
 describe('TransactionForm', () => {
+    it('disables account and category controls until their options are available', () => {
+        render(
+            <TransactionForm
+                accounts={[]}
+                sections={[]}
+                optionsAvailable={{ accounts: false, categories: false }}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        const accountControl =
+            screen.queryByRole('combobox', { name: 'Account' }) ??
+            screen.getByRole('button', { name: /^Account:/ })
+        const categoryControl =
+            screen.queryByRole('combobox', { name: 'Category (optional)' }) ??
+            screen.getByRole('button', { name: /^Category \(optional\):/ })
+
+        expect(accountControl).toBeDisabled()
+        expect(categoryControl).toBeDisabled()
+    })
+
     it('allows editing a historical transaction with a deleted account relation', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()

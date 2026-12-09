@@ -266,6 +266,10 @@ export const TransactionsLayout = () => {
                 mode={activeTransaction ? 'edit' : 'create'}
                 accounts={accounts}
                 sections={sections}
+                optionsAvailable={{
+                    accounts: accountsQuery.data !== undefined,
+                    categories: sectionsQuery.data !== undefined,
+                }}
                 optionsState={transactionOptionsState}
                 initialValues={dialogInitialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}

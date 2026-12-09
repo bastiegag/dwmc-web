@@ -39,9 +39,37 @@ export const DashboardPage = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { user } = useAuth()
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
+    const data = summaryQuery.data
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
-    const { accountsQuery, sectionsQuery, sectionColorsById } = useTransactionOptions()
+    const isDialogOpen = dialogMode !== null
+    const summarySectionColorsById = useMemo(() => {
+        const colors: Record<string, string> = {}
+        for (const { section } of [
+            ...(data?.topExpenseCategories ?? []),
+            ...(data?.topIncomeCategories ?? []),
+        ]) {
+            if (section) colors[section.id] = section.color
+        }
+        return colors
+    }, [data?.topExpenseCategories, data?.topIncomeCategories])
+    const hasMissingRecentSectionColor =
+        data?.recentTransactions.some(
+            ({ category }) =>
+                category?.sectionId && summarySectionColorsById[category.sectionId] === undefined,
+        ) ?? false
+    const {
+        accountsQuery,
+        sectionsQuery,
+        sectionColorsById: optionSectionColorsById,
+    } = useTransactionOptions({
+        accountsEnabled: isDialogOpen,
+        sectionsEnabled: isDialogOpen || hasMissingRecentSectionColor,
+    })
+    const sectionColorsById = useMemo(
+        () => ({ ...summarySectionColorsById, ...optionSectionColorsById }),
+        [summarySectionColorsById, optionSectionColorsById],
+    )
     const createTransaction = useCreateTransaction()
     const updateTransaction = useUpdateTransaction()
     const deleteTransaction = useDeleteTransaction()
@@ -73,9 +101,7 @@ export const DashboardPage = () => {
         onClick: openCreate,
     })
 
-    const data = summaryQuery.data
     const isEmpty = data?.totals.transactionCount === 0
-    const isDialogOpen = dialogMode !== null
     const transactionOptionsState = (
         <TransactionOptionsState
             accounts={{
@@ -92,7 +118,7 @@ export const DashboardPage = () => {
                 error: sectionsQuery.error,
                 onRetry: () => void sectionsQuery.refetch(),
             }}
-            showLoading={dialogMode === 'create'}
+            showLoading={isDialogOpen}
         />
     )
 
@@ -182,7 +208,27 @@ export const DashboardPage = () => {
                     />
                 ) : null}
 
-                {!isDialogOpen ? transactionOptionsState : null}
+                {!isDialogOpen && hasMissingRecentSectionColor && sectionsQuery.error ? (
+                    <Alert
+                        variant={sectionsQuery.data ? 'warning' : 'destructive'}
+                        role={sectionsQuery.data ? 'status' : undefined}
+                        title={
+                            sectionsQuery.data
+                                ? 'Category colors could not be refreshed'
+                                : 'Could not load category colors'
+                        }
+                        description={getErrorMessage(
+                            sectionsQuery.error,
+                            'Unable to load category colors for recent transactions.',
+                        )}
+                        action={{
+                            label: 'Retry categories',
+                            disabled: sectionsQuery.isFetching,
+                            onClick: () => void sectionsQuery.refetch(),
+                        }}
+                        className="mb-0"
+                    />
+                ) : null}
 
                 {!summaryQuery.isLoading && data && isEmpty ? (
                     <EmptyState
@@ -222,6 +268,10 @@ export const DashboardPage = () => {
                 mode={dialogMode === 'edit' ? 'edit' : 'create'}
                 accounts={accountsQuery.data ?? []}
                 sections={sectionsQuery.data ?? []}
+                optionsAvailable={{
+                    accounts: accountsQuery.data !== undefined,
+                    categories: sectionsQuery.data !== undefined,
+                }}
                 optionsState={transactionOptionsState}
                 initialValues={dialogInitialValues}
                 isPending={createTransaction.isPending || updateTransaction.isPending}

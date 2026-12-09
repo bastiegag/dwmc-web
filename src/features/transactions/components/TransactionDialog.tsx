@@ -7,13 +7,14 @@ import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 
-import TransactionForm from './TransactionForm'
+import TransactionForm, { type TransactionOptionAvailability } from './TransactionForm'
 
 type TransactionDialogProps = {
     open: boolean
     mode: 'create' | 'edit'
     accounts: Account[]
     sections: SectionWithCategories[]
+    optionsAvailable?: TransactionOptionAvailability
     initialValues?: TransactionFormValues | null
     isPending?: boolean
     isDeletePending?: boolean
@@ -32,6 +33,7 @@ export const TransactionDialog = ({
     mode,
     accounts,
     sections,
+    optionsAvailable,
     initialValues,
     isPending = false,
     isDeletePending = false,
@@ -84,6 +86,7 @@ export const TransactionDialog = ({
                     <TransactionForm
                         accounts={accounts}
                         sections={sections}
+                        optionsAvailable={optionsAvailable}
                         initialValues={initialValues ?? undefined}
                         isPending={isPending}
                         isDeletePending={isDeletePending}

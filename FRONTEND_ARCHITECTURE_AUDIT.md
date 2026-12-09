@@ -9,7 +9,7 @@
 
 The frontend has a clear, practical feature-slice architecture. The backend remains authoritative for domain and financial rules, TanStack Query owns server state, and page routes are lazy-loaded. The nested Budgets and Transactions layouts have meaningful shared responsibilities and should remain.
 
-No P1 findings were identified. Implementation follow-ups completed F-02, F-03, and F-04: `FormField` now provides typed control associations, import grouping and type-only syntax are lint-enforced, feature entry points are narrower, twelve unused barrel files were removed after graph/reference checks, and the repository has an alias-aware dependency check. F-01 Dashboard query behavior and bundle-size analysis remain separate follow-up work.
+No P1 findings were identified. Implementation follow-ups completed F-01 through F-04: the Dashboard defers transaction-option queries until needed and derives recent-transaction colors from summary metadata when available; `FormField` provides typed control associations; import grouping and type-only syntax are lint-enforced; feature entry points are narrower; twelve unused barrel files were removed after graph/reference checks; and the repository has an alias-aware dependency check. Bundle-size analysis remains a separate follow-up.
 
 The obsolete archive, `AccountType`, starting-balance, and balance-adjustment references searched for in the frontend were absent. This audit does not recommend a rewrite or a generic CRUD/query abstraction.
 
@@ -35,28 +35,21 @@ The initial inventory counts use tracked files from `git ls-files src`; dependen
 ### F-01 — Defer Dashboard transaction-option queries until needed
 
 **Priority:** P2
+**Status:** Implemented.
 
-**Current implementation and evidence:** [DashboardPage.tsx](./src/features/dashboard/pages/DashboardPage.tsx#L40) calls `useTransactionOptions()` on the Dashboard route. That hook starts account and section queries ([use-transaction-options.ts](./src/features/transactions/hooks/use-transaction-options.ts#L5)). The options state is constructed in [DashboardPage.tsx](./src/features/dashboard/pages/DashboardPage.tsx#L74) while the transaction dialog is closed.
+**Finding and evidence:** The Dashboard called `useTransactionOptions()` unconditionally, starting account and section queries alongside the monthly summary. The account list is used only by transaction forms. Recent transactions use category section IDs for their badge colors, so section data also had a Dashboard display consumer.
 
-**Actual consumer:** The Dashboard uses the options for transaction create/edit interactions, not for rendering its ordinary summary. React Query caching can avoid a network request in some visits, so this is an eager query dependency rather than a claim that every visit always makes two requests.
+**Summary completeness review:** The backend's [summary.repository.ts](../../dwmc-api/src/modules/summary/summary.repository.ts) reads all transactions and recent transactions with the same month predicate. [summary.service.ts](../../dwmc-api/src/modules/summary/summary.service.ts) builds the expense and income category breakdowns from every categorized monthly transaction, without truncating them, and includes each category's section color. Recent transaction category objects include a section ID but not its color. Thus, for a consistent summary response, the category breakdowns provide colors for all recent income/expense categories. The Dashboard also checks for any recent category whose section color is absent and enables the sections query as a fallback; this covers incomplete summary data or a write between the backend's separate summary queries.
 
-**Recommendation:** Enable the options queries only while the create/edit dialog is open, or move their ownership into a dialog subtree mounted only for that workflow. Preserve existing loading, retry, and edit behavior.
+**Implementation:** `useAccounts` and `useSections` accept optional `enabled` settings that do not alter query keys or API parameters. `useTransactionOptions` supports independent account and section enablement. On a normal Dashboard visit, only the monthly summary request runs; its category metadata supplies recent-transaction colors. Sections are enabled only when the summary misses a required color, and both accounts and sections are enabled while the transaction dialog is open. The Dashboard no longer renders transaction-form loading/errors while the dialog is closed. Select controls stay disabled until their option data exists, while successful empty lists remain distinguishable from loading or failed queries. Closing the dialog disables the queries without clearing their cache. The Transactions layout keeps both option queries enabled by default and continues to use the same query keys and invalidation behavior.
 
-**Illustrative change:**
+**Request behavior:** Before the change, a cold Dashboard visit started the monthly summary, account, and section requests. After the change, a normal visit starts only the monthly summary request; a missing recent-category color conditionally starts the sections request. Opening a transaction dialog enables both option requests (subject to existing cache data). React Query caching can suppress network requests in either case.
 
-```tsx
-// Current shape: options are requested for the whole Dashboard lifetime.
-const transactionOptions = useTransactionOptions()
+**Remaining dependency:** The current API response can omit section color from an individual recent-category object, so the Dashboard retains a conditional sections-query fallback for a recent category absent from summary category metadata. A future backend enhancement could include the section's ID and color on each recent transaction category, eliminating this fallback without changing frontend behavior.
 
-// Desired shape: query is enabled only for the transaction workflow.
-const transactionOptions = useTransactionOptions({ enabled: isTransactionDialogOpen })
-```
-
-The API is illustrative; use the repository's existing query-hook conventions rather than adding a generic query abstraction.
-
-**Benefit:** Avoids unrelated account/section query work and loading/error state on Dashboard-only visits.  
-**Complexity / regression risk:** Low–medium; query enablement and dialog lifecycle must remain coordinated.  
-**Required coverage:** Verify the Dashboard alone does not start option queries; opening create/edit loads them; cached options remain usable; loading and API errors remain recoverable.
+**Benefit:** Avoids the account request and usually the sections request during Dashboard-only visits while preserving recent-transaction colors and form recovery states.
+**Complexity / regression risk:** Low–medium; independent query enablement, incomplete summary data, and dialog lifecycle are covered by focused tests.
+**Coverage:** Verifies no initial option requests when summary metadata is sufficient, conditional section fallback and retry, deferred account loading, dialog loading/errors, and disabled controls while option data is unavailable.
 
 ### F-02 — Make `FormField` control associations reliable
 
@@ -121,24 +114,24 @@ The router preserves route-level lazy loading; the final dependency graph still 
 
 The final build emits 14 additional JavaScript chunks and **216.63 KiB (14.2%)** more aggregate raw JavaScript, while the largest asset is unchanged and remains below the **500 KiB** threshold. Route-level lazy imports remain intact, but this chunk-layout increase should be considered when evaluating future bundle changes.
 
-`npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit and Storybook-interaction tests, production build, and Storybook build. Results:
+`npm run validate` passed formatting, ESLint, dependency analysis, TypeScript build/type-check, unit and Storybook-interaction tests, production build, and Storybook build after the F-01 changes. Results:
 
-- Unit and Storybook-interaction suite: **283 test files, 1,478 tests passed**.
-- Dependency analysis: **680 modules, 2,189 dependencies**, no cycles or boundary violations, and no unresolved aliases.
+- Unit and Storybook-interaction suite: **283 test files, 1,483 tests passed**.
+- Dependency analysis: **680 modules, 2,191 dependencies**, no cycles or boundary violations, and no unresolved aliases.
 - Production and Storybook builds: passed.
 - The prior application bundle profile passed with no application asset above 500 KiB. Storybook builds successfully but Vite reports static Storybook chunks above 500 KiB; no bundle comparison was run for F-02.
 
-The full Playwright suite passed: **85/85 tests**. The two Settings tests now use the accessible Theme selector, covering the desktop combobox and mobile selection drawer, including persistence after refresh. The budget primary-action test now verifies section-scoped creation on Plan and the absence of creation actions on Remaining; the shared authenticated fixture supports month-filtered budget sections, cursor-pagination envelopes, and budget-to-section relationships. The four application accessibility tests passed separately (**4/4**).
+The full Playwright suite passed: **85/85 tests**. The four application accessibility tests passed separately (**4/4**). Dashboard coverage verifies that summary section metadata avoids account/section requests on the normal path, a missing recent-category color conditionally loads sections, and dialog opening, retry, caching, and post-mutation reopening remain functional. `git diff --check` passed.
 
 ## Incremental refactoring roadmap
 
 1. **Dead code and obsolete infrastructure:** The twelve unused barrels and confirmed unused re-exports were removed. Do not infer more dead code from the unreliable symbol-scan candidates; require consumer evidence.
 2. **Imports and public APIs:** F-03 and F-04 are implemented. Keep ESLint autofix and `npm run check:dependencies` in the quality gate, preserve route-level lazy imports, and maintain focused public entry points.
 3. **Wrappers and component layers:** No removal is recommended for `TransactionItem`; retain the domain adapter and `TransactionRow`. Do not consolidate components merely to reduce small amounts of JSX.
-4. **Design-system consistency and accessibility:** F-02 is implemented. Keep using the `FormField` render prop for simple fields and preserve lower-level group semantics; do not redesign the design system. F-01 remains a separate query-lifecycle follow-up.
-5. **State, queries, and cache:** Gate Dashboard transaction-option queries on dialog use. Keep explicit, tested cross-feature invalidation until a measurable duplication problem justifies a narrower shared contract.
+4. **Design-system consistency and accessibility:** F-02 is implemented. Keep using the `FormField` render prop for simple fields and preserve lower-level group semantics; do not redesign the design system.
+5. **State, queries, and cache:** F-01 is implemented: derive Dashboard category colors from summary metadata, with a sections-query fallback only when a recent category lacks a color; enable account/section options for transaction dialogs. Keep explicit, tested cross-feature invalidation until a measurable duplication problem justifies a narrower shared contract.
 6. **Pages, layouts, and performance:** Keep the existing Transactions/Budgets layouts and lazy routes. Revisit only if profiling or additional feature growth demonstrates a concrete problem; the current bundle profile shows no over-threshold asset.
 
 ## Audit disposition
 
-**READY TO CLOSE for the F-02 implementation follow-up** — `npm run validate`, the full Playwright suite, and the application accessibility tests all pass. F-01 remains a separately documented P2 follow-up, and bundle-size analysis remains a separate performance task. F-03/F-04 are implemented and retain their prior validation results.
+**READY TO CLOSE for the F-01 and F-02 implementation follow-ups** — `npm run validate`, the full Playwright suite, application accessibility tests, and `git diff --check` pass. Bundle-size analysis remains a separate performance task. F-03/F-04 are implemented and retain their prior validation results.
