@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { InputGroup, InputGroupAddon, InputGroupButton } from './InputGroup'
+
 import { Input } from './Input'
+import { InputGroup, InputGroupAddon, InputGroupButton } from './InputGroup'
 const meta = {
     title: 'Design System/Primitives/Forms/Input Group',
     component: InputGroup,

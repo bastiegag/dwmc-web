@@ -1,5 +1,7 @@
 import { ChevronRight, Tag } from 'lucide-react'
+
 import type { Budget } from '@/features/budgets/types/budget.types'
+
 import { formatCurrency } from '@/lib/format-currency'
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'

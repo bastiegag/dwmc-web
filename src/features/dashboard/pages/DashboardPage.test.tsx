@@ -1,14 +1,17 @@
-import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
+import { useQueryClient } from '@tanstack/react-query'
+
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useQueryClient } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
-import { render, MonthLocationProbe } from '@/test/utils/render'
-import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
-import { server } from '@/test/mocks/server'
-import { createTransaction } from '@/test/fixtures/domain'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { dashboardQueryKeys } from '@/features/dashboard/hooks/use-monthly-summary'
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+
 import { PrimaryActionButton } from '@/shared/primary-action'
+import { createTransaction } from '@/test/fixtures/domain'
+import { server } from '@/test/mocks/server'
+import { MonthLocationProbe, render } from '@/test/utils/render'
 
 const RefreshDashboardSummary = () => {
     const queryClient = useQueryClient()

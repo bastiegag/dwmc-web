@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
-import { CategoryItem } from './CategoryItem'
+
 import type { Category } from '@/features/categories/types'
+
 import { ThemeProvider } from '@/shared/theme'
+
+import { CategoryItem } from './CategoryItem'
 
 const category: Category = {
     id: 'category-groceries',

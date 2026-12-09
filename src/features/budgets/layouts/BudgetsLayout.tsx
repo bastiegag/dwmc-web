@@ -1,11 +1,13 @@
 import { Outlet, useLocation } from 'react-router-dom'
-import { Alert } from '@/components/ui'
+
 import { QueryState } from '@/components/feedback'
-import { PageHeader } from '@/components/layout'
-import { SectionNavigation } from '@/components/layout'
+import { PageHeader, SectionNavigation } from '@/components/layout'
+import { Alert } from '@/components/ui'
+
 import { useBudgetMonthData } from '@/features/budgets/hooks/use-budget-month-data'
-import { useSelectedMonth } from '@/shared/month'
+
 import { getErrorMessage } from '@/shared/errors'
+import { useSelectedMonth } from '@/shared/month'
 
 export const BudgetsLayout = () => {
     const location = useLocation()

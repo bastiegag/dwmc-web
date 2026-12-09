@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
-import { SectionCard } from './SectionCard'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { ThemeProvider } from '@/shared/theme'
+
+import { SectionCard } from './SectionCard'
 
 const categories: Category[] = [
     {

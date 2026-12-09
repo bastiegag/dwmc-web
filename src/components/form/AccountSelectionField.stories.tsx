@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { AccountSelectionField } from './AccountSelectionField'
 
 const accounts: Account[] = [

@@ -1,6 +1,7 @@
 import { NavLink, type To } from 'react-router-dom'
 
 import { Stack } from '@/components/ui'
+
 import { cn } from '@/lib/utils'
 
 export interface SectionNavigationItem {

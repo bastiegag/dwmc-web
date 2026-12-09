@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { render, screen } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { createBudget } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 
 const renderProgress = (budget: ReturnType<typeof createBudget>, onSelect = vi.fn()) => {

@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { TransactionDialog } from '@/features/transactions/components/TransactionDialog'
+
 import { createAccount } from '@/test/fixtures/domain'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 
 const initialValues = {
     type: 'EXPENSE' as const,

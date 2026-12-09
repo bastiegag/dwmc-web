@@ -1,7 +1,10 @@
 import { useState } from 'react'
+
+import { ConfirmDialog, FormDrawer } from '@/components/ui'
+
 import type { CategoryFormSubmitValues, CategoryFormValues } from '@/features/categories/schemas'
 import type { Category, SectionWithCategories } from '@/features/categories/types'
-import { ConfirmDialog, FormDrawer } from '@/components/ui'
+
 import { CategoryForm } from './CategoryForm'
 
 type CategoryDialogProps = {

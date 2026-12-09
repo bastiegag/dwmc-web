@@ -1,15 +1,23 @@
-import { Children, forwardRef, isValidElement, useState } from 'react'
-import type { ComponentPropsWithoutRef, ComponentRef, ReactNode } from 'react'
-import { FormField } from './FormField'
+import {
+    Children,
+    type ComponentPropsWithoutRef,
+    type ComponentRef,
+    forwardRef,
+    isValidElement,
+    type ReactNode,
+    useState,
+} from 'react'
+
+import { type Select, type SelectContentProps, type SelectTrigger } from '@/components/ui'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 import {
     ResponsiveSelect,
     type ResponsiveSelectGroup,
     type ResponsiveSelectOption,
     type ResponsiveSelectSearch,
 } from './ResponsiveSelect'
-import { Select, SelectTrigger } from '@/components/ui'
-import type { SelectContentProps } from '@/components/ui'
 
 export type SelectFieldOption = ResponsiveSelectOption
 

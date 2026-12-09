@@ -1,10 +1,12 @@
 import { Controller, useForm } from 'react-hook-form'
+
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
-import { IconPickerField } from './IconPickerField'
-import type { IconPickerFieldProps } from './IconPickerField'
+import { render, screen } from '@/test/utils/render'
+
+import { IconPickerField, type IconPickerFieldProps } from './IconPickerField'
 
 describe('IconPickerField', () => {
     it('labels the icon group and links descriptions and errors', () => {

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+
 import { BudgetPlanningSummary } from './BudgetPlanningSummary'
 
 const createSummary = (names: string[], amounts: number[] = []) =>

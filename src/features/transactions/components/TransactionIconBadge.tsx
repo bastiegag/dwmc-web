@@ -1,8 +1,10 @@
 import { ArrowLeftRight, Wallet } from 'lucide-react'
+
+import type { TransactionType } from '@/features/transactions/types/transaction.types'
+
 import { cn } from '@/lib/utils'
 import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
-import type { TransactionType } from '@/features/transactions/types/transaction.types'
 
 type Props = {
     type: TransactionType

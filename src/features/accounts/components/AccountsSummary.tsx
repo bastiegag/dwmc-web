@@ -1,9 +1,12 @@
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- Keyboard focus is required to scroll the carousel. */
-import { useRef, useState, type UIEvent } from 'react'
+import { type UIEvent, useRef, useState } from 'react'
+
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { formatCurrency } from '@/lib/format-currency'
+
 import type { Account } from '@/features/accounts/types/account.types'
 import { calculateAccountsSummary } from '@/features/accounts/utils/calculate-accounts-summary'
+
+import { formatCurrency } from '@/lib/format-currency'
 
 type AccountsSummaryProps = {
     accounts: Account[]

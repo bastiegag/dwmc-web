@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { createCategory } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { CategoryItem } from './CategoryItem'
 
 describe('CategoryItem', () => {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetSectionDialog } from './BudgetSectionDialog'
 

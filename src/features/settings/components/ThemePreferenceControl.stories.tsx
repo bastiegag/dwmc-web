@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
-import { ThemeProvider, type Theme } from '@/shared/theme'
+
+import { type Theme, ThemeProvider } from '@/shared/theme'
+
 import { ThemePreferenceControl } from './ThemePreferenceControl'
 
 const renderThemePreference = (theme: Theme) => () => (

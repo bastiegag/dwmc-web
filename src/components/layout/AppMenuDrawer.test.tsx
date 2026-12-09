@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { fireEvent, MonthLocationProbe, render, screen, waitFor } from '@/test/utils/render'
+
 import { AppMenuDrawer } from './AppMenuDrawer'
 
 describe('AppMenuDrawer', () => {

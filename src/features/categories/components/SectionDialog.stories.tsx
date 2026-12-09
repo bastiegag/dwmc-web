@@ -1,8 +1,11 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { SectionDialog } from './SectionDialog'
+
 import { createSectionWithCategories } from '@/test/fixtures/domain'
+
+import { SectionDialog } from './SectionDialog'
 
 const section = createSectionWithCategories([], { name: 'Needs', color: 'secondary' })
 

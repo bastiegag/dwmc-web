@@ -1,13 +1,15 @@
-import { forwardRef } from 'react'
-import type { ComponentRef } from 'react'
+import { type ComponentRef, forwardRef } from 'react'
+
 import { format, isValid } from 'date-fns'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { enCA } from 'date-fns/locale'
-import { Button, DatePicker } from '@/components/ui'
-import type { DatePickerProps } from '@/components/ui'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+import { Button, DatePicker, type DatePickerProps } from '@/components/ui'
+
 import { cn } from '@/lib/utils'
-import { FormField } from './FormField'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 
 export interface DateNavigatorFieldProps extends Omit<
     DatePickerProps,

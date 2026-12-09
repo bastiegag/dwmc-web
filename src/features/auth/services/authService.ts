@@ -1,6 +1,10 @@
+import {
+    AuthServiceError,
+    type LoginCredentials,
+    type SignupCredentials,
+} from '@/features/auth/types'
+
 import { supabase } from '@/lib/supabase'
-import { AuthServiceError } from '@/features/auth/types'
-import type { LoginCredentials, SignupCredentials } from '@/features/auth/types'
 
 type AuthOperation = 'login' | 'signup' | 'recovery' | 'reset' | 'logout' | 'session'
 

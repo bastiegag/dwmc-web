@@ -1,5 +1,6 @@
 import { SelectField } from '@/components/form'
-import { useTheme, type Theme } from '@/shared/theme'
+
+import { type Theme, useTheme } from '@/shared/theme'
 
 const themeOptions: Array<{ value: Theme; label: string; description: string }> = [
     {

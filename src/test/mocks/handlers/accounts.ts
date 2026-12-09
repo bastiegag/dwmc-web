@@ -1,9 +1,10 @@
+import { http, HttpResponse } from 'msw'
+
 import type {
     Account,
     CreateAccountPayload,
     UpdateAccountPayload,
 } from '@/features/accounts/types/account.types'
-import { http, HttpResponse } from 'msw'
 
 const API_URL = 'http://localhost:8787'
 const TIMESTAMP = '2026-01-01T00:00:00.000Z'

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useUpdateAccount } from '@/features/accounts/hooks/use-update-account'
+
 import { accountQueryKeys } from '@/features/accounts/hooks/use-accounts'
+import { useUpdateAccount } from '@/features/accounts/hooks/use-update-account'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useUpdateAccount', () => {
     beforeEach(() => {

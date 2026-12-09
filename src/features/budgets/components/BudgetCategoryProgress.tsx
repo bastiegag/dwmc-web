@@ -1,6 +1,8 @@
-import { CircularProgress } from '@/components/ui'
 import { FinanceSelectionBadge } from '@/components/form'
+import { CircularProgress } from '@/components/ui'
+
 import type { Budget } from '@/features/budgets/types/budget.types'
+
 import { formatCurrency } from '@/lib/format-currency'
 import { isSemanticColor } from '@/shared/semantic-colors'
 

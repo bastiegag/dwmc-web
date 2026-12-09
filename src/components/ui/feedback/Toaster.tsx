@@ -1,11 +1,12 @@
-import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import {
     CircleCheckIcon,
     CircleXIcon,
     InfoIcon,
-    TriangleAlertIcon,
     Loader2Icon,
+    TriangleAlertIcon,
 } from 'lucide-react'
+import { Toaster as Sonner, type ToasterProps } from 'sonner'
+
 import { useTheme } from '@/shared/theme'
 
 const defaultClassNames = {

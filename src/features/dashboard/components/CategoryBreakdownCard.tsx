@@ -1,8 +1,10 @@
-import { Card, CircularProgress } from '@/components/ui'
 import { FinanceSelectionBadge } from '@/components/form'
+import { Card, CircularProgress } from '@/components/ui'
+
+import type { SummaryCategoryBreakdown } from '@/features/dashboard/types/summary.types'
+
 import { formatCurrency } from '@/lib/format-currency'
 import { isSemanticColor } from '@/shared/semantic-colors'
-import type { SummaryCategoryBreakdown } from '@/features/dashboard/types/summary.types'
 
 type Props = {
     title: string

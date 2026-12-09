@@ -1,21 +1,30 @@
-import { forwardRef, useState, type ReactNode } from 'react'
-import type { ComponentPropsWithoutRef, ComponentRef, FocusEventHandler } from 'react'
+import {
+    type ComponentPropsWithoutRef,
+    type ComponentRef,
+    type FocusEventHandler,
+    forwardRef,
+    type ReactNode,
+    useState,
+} from 'react'
+
 import {
     Select,
     SelectContent,
+    type SelectContentProps,
     SelectGroup,
     SelectGroupLabel,
     SelectItem,
     SelectTrigger,
     SelectValue,
 } from '@/components/ui'
-import type { SelectContentProps } from '@/components/ui'
 import { RadioGroup } from '@/components/ui/forms/RadioGroup'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
+
+import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
+
 import { SelectionFieldRow } from './SelectionFieldRow'
 import { SelectionMenuOption } from './SelectionMenuOption'
-import { cn } from '@/lib/utils'
 
 export type ResponsiveSelectOption = {
     value: string

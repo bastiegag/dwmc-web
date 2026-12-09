@@ -1,5 +1,7 @@
 import { ChevronRight, LockKeyhole, Tag } from 'lucide-react'
+
 import type { Category } from '@/features/categories/types'
+
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import {
     getSemanticColorClassName,

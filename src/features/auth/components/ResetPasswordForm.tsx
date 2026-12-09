@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { PasswordField, FormError } from '@/components/form'
+
+import { FormError, PasswordField } from '@/components/form'
 import { Alert, AppLink, Button } from '@/components/ui'
+
 import { useResetPassword } from '@/features/auth/hooks'
-import { resetPasswordSchema, type ResetPasswordInput } from '@/features/auth/schemas'
+import { type ResetPasswordInput, resetPasswordSchema } from '@/features/auth/schemas'
 
 export const ResetPasswordForm = () => {
     const { resetPassword, isPending, isSuccess } = useResetPassword()

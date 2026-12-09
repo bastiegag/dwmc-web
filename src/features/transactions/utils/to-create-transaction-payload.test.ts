@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+
+import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 import {
     toCreateTransactionPayload,
     toUpdateTransactionPayload,
 } from '@/features/transactions/utils/to-create-transaction-payload'
-import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
 
 const values = (overrides: Partial<TransactionFormValues>): TransactionFormValues => ({
     type: 'EXPENSE',

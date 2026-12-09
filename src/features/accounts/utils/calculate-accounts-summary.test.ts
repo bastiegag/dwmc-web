@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { createAccount } from '@/test/fixtures/domain'
+
 import { calculateAccountsSummary } from './calculate-accounts-summary'
 
 describe('calculateAccountsSummary', () => {

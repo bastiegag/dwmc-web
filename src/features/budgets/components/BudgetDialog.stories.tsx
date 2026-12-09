@@ -1,12 +1,15 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, within } from 'storybook/test'
 import { waitFor } from '@testing-library/react'
+import { expect, fn, userEvent, within } from 'storybook/test'
+
+import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
+import type { SectionWithCategories } from '@/features/categories/types'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetDialog } from './BudgetDialog'
-import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import type { SectionWithCategories } from '@/features/categories/types'
-import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const sections: SectionWithCategories[] = [
     {

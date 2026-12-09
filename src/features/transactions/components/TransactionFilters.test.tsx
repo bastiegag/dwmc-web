@@ -1,11 +1,14 @@
 import { useState } from 'react'
+
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@/test/utils/render'
-import { mockMatchMedia } from '@/test/utils/mock-match-media'
+
+import type { Account } from '@/features/accounts/types/account.types'
 import TransactionFilters from '@/features/transactions/components/TransactionFilters'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
-import type { Account } from '@/features/accounts/types/account.types'
+
+import { mockMatchMedia } from '@/test/utils/mock-match-media'
+import { render, screen, waitFor } from '@/test/utils/render'
 
 const checkingAccount: Account = {
     id: 'account-1',

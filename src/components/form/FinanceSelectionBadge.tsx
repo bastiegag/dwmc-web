@@ -1,4 +1,5 @@
 import { Wallet } from 'lucide-react'
+
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 

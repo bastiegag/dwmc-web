@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { axe } from 'vitest-axe'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+
 import { LoginForm } from '@/features/auth/components/LoginForm'
 import { useLogin } from '@/features/auth/hooks'
+
+import { render } from '@/test/utils/render'
 
 const { locationState, navigateMock } = vi.hoisted(() => ({
     locationState: { current: null as unknown },

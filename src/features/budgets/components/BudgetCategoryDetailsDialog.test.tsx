@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
+import { describe, expect, it, vi } from 'vitest'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { createBudget } from '@/test/fixtures/domain'
+import { render, screen, waitFor } from '@/test/utils/render'
+
 import { BudgetCategoryDetailsDialog } from './BudgetCategoryDetailsDialog'
 
 describe('BudgetCategoryDetailsDialog', () => {

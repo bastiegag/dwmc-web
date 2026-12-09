@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getBudgetSections } from '@/features/budgets/api/budget-sections.api'
 
 export const budgetSectionQueryKeys = {

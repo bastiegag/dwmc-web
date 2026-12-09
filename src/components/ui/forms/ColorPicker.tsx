@@ -1,10 +1,12 @@
-import { forwardRef, type FocusEventHandler } from 'react'
+import { type FocusEventHandler, forwardRef } from 'react'
+
 import { cn } from '@/lib/utils'
 import {
     isSemanticColor,
     SEMANTIC_COLOR_OPTIONS,
     type SemanticColor,
 } from '@/shared/semantic-colors'
+
 import { RadioGroup, RadioGroupItem } from './RadioGroup'
 
 export interface ColorPickerProps {

@@ -1,7 +1,18 @@
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent, FocusEvent, InputHTMLAttributes } from 'react'
+import {
+    type ChangeEvent,
+    type FocusEvent,
+    forwardRef,
+    type InputHTMLAttributes,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 
 import { Input } from '@/components/ui'
+
 import { FormField } from './FormField'
 
 type Amount = string | null

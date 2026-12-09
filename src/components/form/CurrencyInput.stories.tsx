@@ -1,7 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Button } from '@/components/ui'
+
 import { CurrencyInput } from './CurrencyInput'
 
 const meta = {

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { AccountForm } from './AccountForm'
+
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
+
+import { AccountForm } from './AccountForm'
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',

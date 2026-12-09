@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { createAccount } from '@/test/fixtures/domain'
+import { fireEvent, render, screen } from '@/test/utils/render'
+
 import { AccountsSummary } from './AccountsSummary'
 
 describe('AccountsSummary', () => {

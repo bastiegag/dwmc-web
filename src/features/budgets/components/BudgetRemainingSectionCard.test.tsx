@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, within } from '@/test/utils/render'
-import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
-import { formatCurrency } from '@/lib/format-currency'
+import { describe, expect, it, vi } from 'vitest'
+
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { formatCurrency } from '@/lib/format-currency'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+import { render, screen, within } from '@/test/utils/render'
+
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
 
 describe('BudgetRemainingSectionCard', () => {

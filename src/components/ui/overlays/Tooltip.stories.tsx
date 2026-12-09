@@ -1,7 +1,9 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tooltip'
+
 import { Button } from '../actions/Button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tooltip'
 
 const meta = {
     title: 'Design System/Primitives/Overlays/Tooltip',

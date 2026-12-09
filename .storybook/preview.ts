@@ -1,9 +1,10 @@
 /// <reference types="vite/client" />
 
-import type { Preview } from '@storybook/react'
-import { withThemeByClassName } from '@storybook/addon-themes'
-import { mswLoader } from 'msw-storybook-addon/csf3'
 import '../src/styles/globals.css'
+
+import { withThemeByClassName } from '@storybook/addon-themes'
+import type { Preview } from '@storybook/react'
+import { mswLoader } from 'msw-storybook-addon/csf3'
 
 const preview: Preview = {
     initialGlobals: {

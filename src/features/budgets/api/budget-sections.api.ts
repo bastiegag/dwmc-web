@@ -1,10 +1,11 @@
-import { apiClient } from '@/lib/api-client'
-import { fetchAllCursorPages } from '@/features/categories/api/cursor-pagination'
 import type {
     BudgetSection,
     CreateBudgetSectionPayload,
     UpdateBudgetSectionPayload,
 } from '@/features/budgets/types/budget.types'
+
+import { apiClient } from '@/lib/api-client'
+import { fetchAllCursorPages } from '@/lib/fetch-all-cursor-pages'
 
 export const getBudgetSections = (month: string): Promise<BudgetSection[]> =>
     fetchAllCursorPages<BudgetSection>('/budget-sections', { month })

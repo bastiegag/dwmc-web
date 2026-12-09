@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
-import { SectionCard } from './SectionCard'
+import { describe, expect, it, vi } from 'vitest'
+
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
+import { SectionCard } from './SectionCard'
 
 describe('SectionCard', () => {
     it('renders the section and categories and edits from the pencil button', async () => {

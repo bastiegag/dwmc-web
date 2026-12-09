@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import TransactionList from './TransactionList'
+
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+
+import TransactionList from './TransactionList'
 
 const baseTransaction: Transaction = {
     id: 'transaction-expense',

@@ -1,5 +1,6 @@
-import type { Category } from './category.types'
 import type { SemanticColor } from '@/shared/semantic-colors'
+
+import type { Category } from './category.types'
 
 export type Section = {
     id: string

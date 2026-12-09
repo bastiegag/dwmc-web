@@ -1,8 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
+
 import { FormField } from '@/components/form'
-import { Button } from '@/components/ui/actions/Button'
 import {
     Select,
     SelectContent,
@@ -13,6 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui'
+import { Button } from '@/components/ui/actions/Button'
 
 const accounts = ['Everyday spending', 'Savings', 'Travel fund']
 

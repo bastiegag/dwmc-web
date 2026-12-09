@@ -1,6 +1,9 @@
 import { createRef } from 'react'
+
 import { describe, expect, it } from 'vitest'
+
 import { render, screen } from '@/test/utils/render'
+
 import { Stack } from './Stack'
 
 describe('Stack', () => {

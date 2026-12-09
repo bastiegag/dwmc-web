@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
+
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { CategoryDialog, SectionDialog } from '@/features/categories/components'
+
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 
 const sections = [createSectionWithCategories()]
 

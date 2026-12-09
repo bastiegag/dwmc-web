@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useMemo } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+
 import { Check, Trash2 } from 'lucide-react'
+
 import {
     AccountSelectionField,
     CategorySelectionField,
@@ -12,21 +13,23 @@ import {
     FieldLegend,
     Fieldset,
     FormError,
-    TextField,
     TextareaField,
+    TextField,
 } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter, RadioGroup, RadioGroupItem } from '@/components/ui'
+
+import type { Account } from '@/features/accounts/types'
+import type { SectionWithCategories } from '@/features/categories/types'
 import {
     createTransactionFormSchema,
+    defaultTransactionFormValues,
     type TransactionAccountField,
     type TransactionFormInput,
     type TransactionFormValues,
-    defaultTransactionFormValues,
 } from '@/features/transactions/schemas/transaction.schema'
-import { MAX_MONEY_AMOUNT } from '@/shared/money'
+
 import { formatLocalDate, isValidDateOnly, parseDateOnly } from '@/shared/date/date.utils'
-import type { Account } from '@/features/accounts'
-import type { SectionWithCategories } from '@/features/categories/types'
+import { MAX_MONEY_AMOUNT } from '@/shared/money'
 
 type TransactionFormProps = {
     accounts: Account[]

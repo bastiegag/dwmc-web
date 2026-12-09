@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+
 import { groupBudgetsBySection } from './group-budgets-by-section'
 
 describe('groupBudgetsBySection', () => {

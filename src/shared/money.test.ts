@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { fromMoneyCents, toMoneyCents } from './money'
 
 describe('decimal-safe money arithmetic', () => {

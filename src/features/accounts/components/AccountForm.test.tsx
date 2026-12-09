@@ -1,12 +1,14 @@
-import { describe, it, expect, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { act, render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { AccountForm } from '@/features/accounts/components/AccountForm'
 import {
     accountFormSchema,
     type AccountFormValues,
 } from '@/features/accounts/schemas/account.schema'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { act, render, screen } from '@/test/utils/render'
 
 const validAccount: AccountFormValues = {
     name: 'Account',

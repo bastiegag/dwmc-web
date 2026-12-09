@@ -1,19 +1,21 @@
 import { useEffect } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import { CategorySelectionField, CurrencyInput, SelectField } from '@/components/form'
 import { FormError } from '@/components/form/FormError'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
-import { MAX_MONEY_AMOUNT } from '@/shared/money'
-import { formatMonthLabel } from '@/shared/month'
-import type { Budget } from '@/features/budgets/types/budget.types'
-import type { BudgetSection } from '@/features/budgets/types/budget.types'
+
 import {
-    budgetFormSchema,
     type BudgetFormInput,
+    budgetFormSchema,
     type BudgetFormValues,
 } from '@/features/budgets/schemas/budget.schema'
+import { type Budget, type BudgetSection } from '@/features/budgets/types/budget.types'
 import type { SectionWithCategories } from '@/features/categories/types'
+
+import { MAX_MONEY_AMOUNT } from '@/shared/money'
+import { formatMonthLabel } from '@/shared/month'
 
 type Props = {
     sections: SectionWithCategories[]

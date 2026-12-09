@@ -1,13 +1,13 @@
-import { forwardRef, useState } from 'react'
-import type { ComponentRef } from 'react'
-import { ColorPicker } from '@/components/ui'
-import type { ColorPickerProps } from '@/components/ui'
+import { type ComponentRef, forwardRef, useState } from 'react'
+
+import { ColorPicker, type ColorPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
+
 import { cn } from '@/lib/utils'
-import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
+import { SEMANTIC_COLOR_OPTIONS, type SemanticColor } from '@/shared/semantic-colors'
+
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
-import type { SemanticColor } from '@/shared/semantic-colors'
 import { SelectionFieldRow } from './SelectionFieldRow'
 
 export interface ColorPickerFieldProps extends Omit<

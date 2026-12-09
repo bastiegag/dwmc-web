@@ -1,5 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MemoryRouter } from 'react-router-dom'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { DesktopSidebar } from './DesktopSidebar'
 
 const SidebarStory = ({ route }: { route: string }) => (

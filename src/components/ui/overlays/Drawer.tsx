@@ -1,18 +1,19 @@
 import {
+    type ComponentPropsWithoutRef,
+    type ComponentRef,
     createContext,
     forwardRef,
+    type HTMLAttributes,
+    type PointerEvent as ReactPointerEvent,
     useCallback,
     useContext,
     useEffect,
     useRef,
     useState,
-    type ComponentPropsWithoutRef,
-    type ComponentRef,
-    type HTMLAttributes,
-    type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import type { DialogPopupState } from '@base-ui/react/dialog'
+
+import { Dialog as DialogPrimitive, type DialogPopupState } from '@base-ui/react/dialog'
+
 import { cn } from '@/lib/utils'
 
 type DrawerRootProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Root>

@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { render } from '@/test/utils/render'
+
 import { AppLayout } from './AppLayout'
 
 const mockLogout = vi.fn()

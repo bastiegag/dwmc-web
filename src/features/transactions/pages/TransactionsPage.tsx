@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert } from '@/components/ui'
+
 import { QueryState } from '@/components/feedback'
-import { useTransactions } from '@/features/transactions/hooks'
-import TransactionList from '@/features/transactions/components/TransactionList'
+import { Alert } from '@/components/ui'
+
 import EmptyTransactionsState from '@/features/transactions/components/EmptyTransactionsState'
 import { PaginationControls } from '@/features/transactions/components/PaginationControls'
-import { getErrorMessage } from '@/shared/errors'
-import { toTransactionRequestParams } from '@/features/transactions/utils/transaction-url-state'
+import TransactionList from '@/features/transactions/components/TransactionList'
+import { useTransactions } from '@/features/transactions/hooks'
 import { useTransactionsLayoutContext } from '@/features/transactions/layouts/transactions-layout-context'
+import { toTransactionRequestParams } from '@/features/transactions/utils/transaction-url-state'
+
+import { getErrorMessage } from '@/shared/errors'
 
 export const TransactionsPage = () => {
     const { month, filters, selectionKey, sectionColorsById, reportCount, openEdit } =

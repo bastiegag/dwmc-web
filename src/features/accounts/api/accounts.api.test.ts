@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { apiClient } from '@/lib/api-client'
 import { createAccount as createAccountFixture } from '@/test/fixtures/domain'
+
 import {
     createAccount,
     deleteAccount,

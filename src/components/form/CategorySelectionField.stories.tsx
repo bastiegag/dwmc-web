@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import type { SectionWithCategories } from '@/features/categories/types/section.types'
+
 import { CategorySelectionField } from './CategorySelectionField'
 
 const sections: SectionWithCategories[] = [

@@ -1,4 +1,5 @@
-import { expect, test, type Route } from '@playwright/test'
+import { expect, type Route, test } from '@playwright/test'
+
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 import {
     chooseIconOption,

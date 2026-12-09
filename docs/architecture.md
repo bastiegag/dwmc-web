@@ -56,7 +56,10 @@ navigation.
 Feature folders commonly contain `api/`, `components/`, `hooks/`, `pages/`,
 `schemas/`, `types/`, and a public `index.ts`. The exact folders vary by
 feature; follow the existing slice rather than creating empty layers. Imports
-between features should use the public `index.ts` boundary.
+between features should use a public root or scoped `index.ts` entry point,
+such as `@/features/budgets/hooks` or `@/features/accounts/types`. Keep
+same-feature implementation imports local instead of routing them through the
+feature's root barrel.
 
 ## Providers and routing
 
@@ -163,6 +166,20 @@ the layout.
 - Put genuinely cross-feature behavior in `src/shared/`.
 - Keep reusable UI primitives outside feature folders.
 - Keep backend-derived financial values authoritative in API responses.
+- Use public root or scoped feature entry points for application-to-feature and
+  cross-feature imports; do not import another feature's private implementation.
+- Keep route-level lazy imports in `src/app/router/router.tsx` so each route
+  remains a separate loading boundary.
+- Keep feature root barrels focused on actual consumers and prefer explicit
+  exports over wildcard exports. Do not expose private components just to
+  shorten local imports.
+
+Import grouping, type-only imports, and barrel sorting are enforced by ESLint.
+The order is React/React-related packages, other external packages, `@/app`,
+`@/components`, `@/features`, shared aliases (`@/lib`, `@/shared`, `@/test`,
+and `@/stories`), then relative imports. Keep side-effect import execution
+order intact. Run `npm run check:dependencies` to check TypeScript path alias
+resolution, dependency cycles, and application/feature boundaries.
 
 For frontend conventions, testing, API integration, routing details, and design
 system rules, see [development](development.md), [testing](testing.md),

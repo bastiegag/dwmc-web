@@ -1,9 +1,9 @@
-import { forwardRef } from 'react'
-import type { ComponentRef } from 'react'
-import { DatePicker } from '@/components/ui'
-import type { DatePickerProps } from '@/components/ui'
-import { FormField } from './FormField'
+import { type ComponentRef, forwardRef } from 'react'
+
+import { DatePicker, type DatePickerProps } from '@/components/ui'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 
 export interface DatePickerFieldProps extends Omit<
     DatePickerProps,

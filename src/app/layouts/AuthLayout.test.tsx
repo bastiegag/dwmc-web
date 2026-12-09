@@ -1,6 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
+
+import { fireEvent, render, screen } from '@testing-library/react'
+
 import { ThemeProvider, useTheme } from '@/shared/theme'
+
 import { AuthLayout } from './AuthLayout'
 
 const ThemeOverrideProbe = () => {

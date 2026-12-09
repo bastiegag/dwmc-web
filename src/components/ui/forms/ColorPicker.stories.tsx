@@ -1,9 +1,13 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { Field, FieldError, FieldLegend, Fieldset } from '@/components/form'
-import { ColorPicker } from './ColorPicker'
+
 import type { SemanticColor } from '@/shared/semantic-colors'
+
+import { ColorPicker } from './ColorPicker'
 
 const meta = {
     title: 'Design System/Primitives/Forms/Color Picker',

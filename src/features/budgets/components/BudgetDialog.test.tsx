@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, within, waitFor } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { BudgetDialog } from '@/features/budgets/components/BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import { createBudgetSection, createSectionWithCategories } from '@/test/fixtures/domain'
+
 import { formatMonthLabel } from '@/shared/month'
+import { createBudgetSection, createSectionWithCategories } from '@/test/fixtures/domain'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 
 const sections = [createSectionWithCategories()]
 const budgetSections = [createBudgetSection()]

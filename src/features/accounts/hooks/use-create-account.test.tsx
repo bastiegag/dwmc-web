@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useCreateAccount } from '@/features/accounts/hooks/use-create-account'
+
 import { accountQueryKeys } from '@/features/accounts/hooks/use-accounts'
+import { useCreateAccount } from '@/features/accounts/hooks/use-create-account'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useCreateAccount', () => {
     beforeEach(() => {

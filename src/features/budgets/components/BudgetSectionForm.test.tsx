@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
-import { BudgetSectionForm } from './BudgetSectionForm'
+import { describe, expect, it, vi } from 'vitest'
+
 import { formatMonthLabel } from '@/shared/month'
+import { render, screen } from '@/test/utils/render'
+
+import { BudgetSectionForm } from './BudgetSectionForm'
 
 describe('BudgetSectionForm', () => {
     it('trims and submits a section name with the captured month', async () => {

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
-import { formatCurrency } from '@/lib/format-currency'
+
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { formatCurrency } from '@/lib/format-currency'
+import { createBudget } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { BudgetRemainingSummary } from './BudgetRemainingSummary'
 
 describe('BudgetRemainingSummary', () => {

@@ -1,10 +1,11 @@
-import { apiClient } from '@/lib/api-client'
 import type {
     Category,
     CreateCategoryInput,
     UpdateCategoryInput,
 } from '@/features/categories/types'
-import { fetchAllCursorPages } from './cursor-pagination'
+
+import { apiClient } from '@/lib/api-client'
+import { fetchAllCursorPages } from '@/lib/fetch-all-cursor-pages'
 
 export const getCategories = async () => {
     return fetchAllCursorPages<Category>('/categories')

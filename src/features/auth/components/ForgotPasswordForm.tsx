@@ -1,10 +1,12 @@
-import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { TextField, FormError } from '@/components/form'
+
+import { FormError, TextField } from '@/components/form'
 import { AppLink, Button } from '@/components/ui'
+
 import { useForgotPassword } from '@/features/auth/hooks'
-import { forgotPasswordSchema, type ForgotPasswordInput } from '@/features/auth/schemas'
+import { type ForgotPasswordInput, forgotPasswordSchema } from '@/features/auth/schemas'
 
 export const ForgotPasswordForm = () => {
     const { forgotPassword, isPending } = useForgotPassword()

@@ -1,9 +1,10 @@
-import { Moon, Monitor, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from 'lucide-react'
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { Button } from '@/components/ui'
-import { useTheme, type Theme } from '@/shared/theme'
+
 import { cn } from '@/lib/utils'
+import { type Theme, useTheme } from '@/shared/theme'
 
 export type ThemeToggleProps = Omit<
     ComponentPropsWithoutRef<typeof Button>,

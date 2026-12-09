@@ -1,6 +1,7 @@
-import { Card, AppLink } from '@/components/ui'
+import { AppLink, Card } from '@/components/ui'
+
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
-import { TransactionRow } from '@/features/transactions/components/TransactionRow'
+import { TransactionRow } from '@/features/transactions'
 
 type Props = {
     transactions: SummaryRecentTransaction[]

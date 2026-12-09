@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import userEvent from '@testing-library/user-event'
 import { screen, waitFor } from '@testing-library/react'
-import { ProfileForm } from './ProfileForm'
-import { render } from '@/test/utils/render'
-import { server } from '@/test/mocks/server'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { server } from '@/test/mocks/server'
+import { render } from '@/test/utils/render'
+
+import { ProfileForm } from './ProfileForm'
 
 const profile = {
     id: 'profile-1',

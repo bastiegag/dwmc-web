@@ -1,13 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createBudgetSection as makeBudgetSection } from '@/test/fixtures/domain'
+import { server } from '@/test/mocks/server'
+
 import {
     createBudgetSection,
     deleteBudgetSection,
     getBudgetSections,
     updateBudgetSection,
 } from './budget-sections.api'
-import { server } from '@/test/mocks/server'
-import { createBudgetSection as makeBudgetSection } from '@/test/fixtures/domain'
 
 describe('budget sections API', () => {
     beforeEach(() => {

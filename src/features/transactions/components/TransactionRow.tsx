@@ -1,12 +1,15 @@
 import { ChevronRight } from 'lucide-react'
-import { TransactionIconBadge } from './TransactionIconBadge'
+
 import type { TransactionType } from '@/features/transactions/types/transaction.types'
-import { formatCurrency } from '@/lib/format-currency'
-import { isValidDateOnly } from '@/shared/date'
 import {
     formatTransactionDate,
     getTransactionDateKey,
 } from '@/features/transactions/utils/transaction-date'
+
+import { formatCurrency } from '@/lib/format-currency'
+import { isValidDateOnly } from '@/shared/date'
+
+import { TransactionIconBadge } from './TransactionIconBadge'
 
 type Props = {
     type: TransactionType

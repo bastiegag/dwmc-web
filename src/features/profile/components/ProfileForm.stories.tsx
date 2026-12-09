@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { delay, http, HttpResponse } from 'msw'
 import { expect } from 'storybook/test'
-import { ProfileForm } from './ProfileForm'
+
 import type { UserProfile } from '@/features/profile/types/profile.types'
-import { withAppProviders } from '../../../../.storybook/with-app-providers'
+
 import { ThemeProvider } from '@/shared/theme'
+
+import { withAppProviders } from '../../../../.storybook/with-app-providers'
+import { ProfileForm } from './ProfileForm'
 
 const profile: UserProfile = {
     id: 'profile-story',

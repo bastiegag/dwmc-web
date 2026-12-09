@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { IconPickerField, FormError, SelectField, TextField } from '@/components/form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
+import { FormError, IconPickerField, SelectField, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+
 import {
     categoryFormSchema,
     type CategoryFormSubmitValues,

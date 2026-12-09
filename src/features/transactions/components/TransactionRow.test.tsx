@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@/test/utils/render'
-import { TransactionRow } from './TransactionRow'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { render, screen } from '@/test/utils/render'
+
+import { TransactionRow } from './TransactionRow'
 
 describe('TransactionRow', () => {
     it('uses the category row treatment and adds a decorative chevron only when interactive', () => {

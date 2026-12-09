@@ -1,8 +1,8 @@
-import { forwardRef } from 'react'
-import type { HTMLAttributes } from 'react'
-import { Button } from '../actions/Button'
-import type { ButtonProps } from '../actions/Button'
+import { forwardRef, type HTMLAttributes } from 'react'
+
 import { cn } from '@/lib/utils'
+
+import { Button, type ButtonProps } from '../actions/Button'
 
 export type InputGroupProps = HTMLAttributes<HTMLDivElement>
 

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { TransactionRow } from './TransactionRow'
+
 import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
+import { TransactionRow } from './TransactionRow'
 
 const meta = {
     title: 'Design System/Product/Transactions/Transaction Row',

@@ -1,6 +1,7 @@
-import { forwardRef } from 'react'
-import type { ComponentPropsWithoutRef, ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import { Switch } from '@/components/ui'
+
 import { Field, FieldDescription, FieldError, FieldLabel } from './Field'
 
 export interface SwitchFieldProps extends Omit<

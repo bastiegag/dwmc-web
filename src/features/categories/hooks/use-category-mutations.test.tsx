@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
+
+import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { useCreateCategory } from '@/features/categories/hooks/use-create-category'
-import { useUpdateCategory } from '@/features/categories/hooks/use-update-category'
-import { useDeleteCategory } from '@/features/categories/hooks/use-delete-category'
 import { useCreateSection } from '@/features/categories/hooks/use-create-section'
-import { useUpdateSection } from '@/features/categories/hooks/use-update-section'
+import { useDeleteCategory } from '@/features/categories/hooks/use-delete-category'
 import { useDeleteSection } from '@/features/categories/hooks/use-delete-section'
 import { categoryQueryKeys, sectionQueryKeys } from '@/features/categories/hooks/use-sections'
-import { budgetQueryKeys } from '@/features/budgets'
+import { useUpdateCategory } from '@/features/categories/hooks/use-update-category'
+import { useUpdateSection } from '@/features/categories/hooks/use-update-section'
 import { dashboardQueryKeys } from '@/features/dashboard'
 import { transactionQueryKeys } from '@/features/transactions'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 const apiMocks = vi.hoisted(() => ({
     createCategoryMock: vi.fn().mockResolvedValue(undefined),

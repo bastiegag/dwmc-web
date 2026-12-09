@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { QueryState } from '@/components/feedback'
-import { SectionList } from './SectionList'
-import { EmptyCategoriesState } from './EmptyCategoriesState'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { ThemeProvider } from '@/shared/theme'
+
+import { EmptyCategoriesState } from './EmptyCategoriesState'
+import { SectionList } from './SectionList'
 
 const sections: SectionWithCategories[] = [
     {

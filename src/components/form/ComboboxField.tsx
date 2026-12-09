@@ -1,5 +1,5 @@
-import { forwardRef } from 'react'
-import type { ChangeEventHandler, FocusEventHandler, ReactNode } from 'react'
+import { type ChangeEventHandler, type FocusEventHandler, forwardRef, type ReactNode } from 'react'
+
 import {
     Combobox,
     ComboboxContent,
@@ -8,8 +8,9 @@ import {
     ComboboxItem,
     ComboboxList,
 } from '@/components/ui'
-import { FormField } from './FormField'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 
 export interface ComboboxFieldProps {
     id: string

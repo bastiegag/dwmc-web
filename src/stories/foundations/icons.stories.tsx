@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-    Delete,
     Banknote,
     CalendarDays,
     Check,
     CircleAlert,
     CircleHelp,
     CreditCard,
+    Delete,
     Menu,
     Pencil,
     Plus,

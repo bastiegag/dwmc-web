@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import {
     ColorPickerField,
     CurrencyInput,
@@ -9,13 +10,15 @@ import {
     TextField,
 } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
-import { MAX_MONEY_AMOUNT } from '@/shared/money'
+
 import {
-    accountFormSchema,
     type AccountFormInput,
+    accountFormSchema,
     type AccountFormSubmission,
     type AccountFormValues,
 } from '@/features/accounts/schemas/account.schema'
+
+import { MAX_MONEY_AMOUNT } from '@/shared/money'
 
 type AccountFormProps = {
     initialValues?: AccountFormValues

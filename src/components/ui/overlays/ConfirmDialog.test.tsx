@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+
 import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
 import { render, screen, waitFor, within } from '@/test/utils/render'
+
 import { ConfirmDialog } from './ConfirmDialog'
 
 const renderConfirmDialog = (

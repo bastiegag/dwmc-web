@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
+import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
-import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
 
 const profile = {
     id: 'profile-1',

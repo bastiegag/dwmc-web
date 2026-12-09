@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { screen, waitFor } from '@testing-library/react'
-import { MonthLocationProbe } from '@/test/utils/render'
-import { server } from '@/test/mocks/server'
-import { createBudget } from '@/test/fixtures/domain'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { BudgetRouteHarness } from '@/features/budgets/test-utils/BudgetRouteHarness'
 import { renderBudgetRoutes as render } from '@/features/budgets/test-utils/render-budget-routes'
+
+import { createBudget } from '@/test/fixtures/domain'
+import { server } from '@/test/mocks/server'
+import { MonthLocationProbe } from '@/test/utils/render'
 
 describe('BudgetsLayout', () => {
     beforeEach(() => {

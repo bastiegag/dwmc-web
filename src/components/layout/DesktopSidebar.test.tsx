@@ -1,5 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DesktopSidebar } from '@/components/layout/DesktopSidebar'
+
 import {
     MonthLocationProbe,
     render,
@@ -7,7 +10,6 @@ import {
     screen,
     within,
 } from '@/test/utils/render'
-import { DesktopSidebar } from '@/components/layout/DesktopSidebar'
 
 describe('DesktopSidebar', () => {
     beforeEach(() => {

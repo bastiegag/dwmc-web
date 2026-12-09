@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { isSupportedMoneyAmount } from '@/shared/money'
 
 const budgetAmountSchema = z

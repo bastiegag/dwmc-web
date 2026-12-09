@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, within } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AccountsPage } from '@/features/accounts/pages/AccountsPage'
-import { createAccount } from '@/test/fixtures/domain'
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { createAccount } from '@/test/fixtures/domain'
+import { render, screen, within } from '@/test/utils/render'
 
 const createMock = vi.fn().mockResolvedValue(undefined)
 const updateMock = vi.fn().mockResolvedValue(undefined)

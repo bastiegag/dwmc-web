@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, within } from '@/test/utils/render'
-import { RecentTransactionsCard } from './RecentTransactionsCard'
+import { describe, expect, it, vi } from 'vitest'
+
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { render, screen, within } from '@/test/utils/render'
+
+import { RecentTransactionsCard } from './RecentTransactionsCard'
 
 const transactions: SummaryRecentTransaction[] = [
     {

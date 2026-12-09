@@ -1,5 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MemoryRouter } from 'react-router-dom'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { AppBottomNavigation } from './AppBottomNavigation'
 
 const BottomNavigationStory = ({ route }: { route: string }) => (

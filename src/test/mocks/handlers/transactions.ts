@@ -1,8 +1,10 @@
 import { http, HttpResponse } from 'msw'
+
 import type {
     CreateTransactionPayload,
     UpdateTransactionPayload,
 } from '@/features/transactions/types/transaction.types'
+
 import { createAccount } from '@/test/fixtures/domain'
 
 const API_URL = 'http://localhost:8787'

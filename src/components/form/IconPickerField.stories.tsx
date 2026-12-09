@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { Button } from '@/components/ui'
-import { IconPickerField } from './IconPickerField'
+
 import type { FinanceIconName } from '@/shared/finance-icons'
+
+import { IconPickerField } from './IconPickerField'
 
 const meta = {
     title: 'Design System/Form Fields/Icon Picker Field',

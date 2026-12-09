@@ -1,5 +1,7 @@
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { authService } from '@/features/auth/services'
+
 import { supabase } from '@/lib/supabase'
 
 afterEach(() => {

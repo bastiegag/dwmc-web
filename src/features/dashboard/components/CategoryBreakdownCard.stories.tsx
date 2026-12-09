@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { CategoryBreakdownCard } from './CategoryBreakdownCard'
+
 import type { SummaryCategoryBreakdown } from '@/features/dashboard/types/summary.types'
+
+import { CategoryBreakdownCard } from './CategoryBreakdownCard'
 
 const meta = {
     title: 'Design System/Product/Dashboard/Category Breakdown Card',

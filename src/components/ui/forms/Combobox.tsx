@@ -1,6 +1,8 @@
 import * as React from 'react'
+
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { Check, ChevronsUpDown } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 export const Combobox = ComboboxPrimitive.Root

@@ -1,8 +1,11 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { CategoryDialog } from './CategoryDialog'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
+import { CategoryDialog } from './CategoryDialog'
 
 const sections: SectionWithCategories[] = [
     {

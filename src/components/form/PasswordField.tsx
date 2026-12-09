@@ -1,9 +1,11 @@
-import { forwardRef, useState } from 'react'
-import type { InputHTMLAttributes } from 'react'
+import { forwardRef, type InputHTMLAttributes, useState } from 'react'
+
 import { Eye, EyeOff } from 'lucide-react'
 
-import { Input, Button } from '@/components/ui'
+import { Button, Input } from '@/components/ui'
+
 import { cn } from '@/lib/utils'
+
 import { FormField } from './FormField'
 
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {

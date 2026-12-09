@@ -1,7 +1,9 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ResponsiveSelect } from './ResponsiveSelect'
+
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
+import { ResponsiveSelect } from './ResponsiveSelect'
 
 const options = [
     { value: 'checking', label: 'Everyday spending' },

@@ -1,6 +1,8 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group'
+import { type ComponentPropsWithoutRef, forwardRef } from 'react'
+
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
+import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group'
+
 import { cn } from '@/lib/utils'
 
 export interface RadioGroupProps extends Omit<

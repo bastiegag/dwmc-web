@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
+
 import { Container, SkipLink } from '@/components/layout'
+
 import { useTheme } from '@/shared/theme'
 
 export const AuthLayout = () => {

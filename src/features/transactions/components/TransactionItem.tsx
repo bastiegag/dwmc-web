@@ -1,5 +1,6 @@
-import { TransactionRow } from './TransactionRow'
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+
+import { TransactionRow } from './TransactionRow'
 
 type TransactionItemProps = {
     transaction: Transaction

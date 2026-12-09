@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useUpdateBudget } from '@/features/budgets/hooks/use-update-budget'
+
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { useUpdateBudget } from '@/features/budgets/hooks/use-update-budget'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useUpdateBudget', () => {
     beforeEach(() => {

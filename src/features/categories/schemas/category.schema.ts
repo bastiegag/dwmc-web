@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { isFinanceIconName, type FinanceIconName } from '@/shared/finance-icons'
+
+import { type FinanceIconName, isFinanceIconName } from '@/shared/finance-icons'
 
 export const categoryFormSchema = z.object({
     name: z

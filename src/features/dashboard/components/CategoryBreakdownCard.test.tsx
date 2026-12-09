@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@/test/utils/render'
-import { CategoryBreakdownCard } from './CategoryBreakdownCard'
+
 import type { SummaryCategoryBreakdown } from '@/features/dashboard/types/summary.types'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { render, screen } from '@/test/utils/render'
+
+import { CategoryBreakdownCard } from './CategoryBreakdownCard'
 
 const categories: SummaryCategoryBreakdown[] = [
     {

@@ -1,6 +1,9 @@
+import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { useState } from 'react'
+
+import { Button } from './Button'
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -14,7 +17,6 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './DropdownMenu'
-import { Button } from './Button'
 
 const meta = {
     title: 'Design System/Primitives/Actions/Dropdown Menu',

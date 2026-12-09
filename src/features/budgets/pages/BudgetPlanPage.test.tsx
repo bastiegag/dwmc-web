@@ -1,8 +1,3 @@
-import { describe, it, beforeEach, expect, vi } from 'vitest'
-import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { PrimaryActionButton } from '@/shared/primary-action'
-import { useSelectedMonth } from '@/shared/month'
 import {
     fireEvent,
     screen,
@@ -10,17 +5,23 @@ import {
     waitForElementToBeRemoved,
     within,
 } from '@testing-library/react'
-import { MonthLocationProbe } from '@/test/utils/render'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { BudgetRouteHarness } from '@/features/budgets/test-utils/BudgetRouteHarness'
 import { renderBudgetRoutes as render } from '@/features/budgets/test-utils/render-budget-routes'
-import { server } from '@/test/mocks/server'
+
+import { formatMonthLabel, useSelectedMonth } from '@/shared/month'
+import { PrimaryActionButton } from '@/shared/primary-action'
 import {
     createBudget,
     createBudgetSection,
     createCategory,
     createSectionWithCategories,
 } from '@/test/fixtures/domain'
-import { formatMonthLabel } from '@/shared/month'
+import { server } from '@/test/mocks/server'
+import { MonthLocationProbe } from '@/test/utils/render'
 
 const SetSelectedMonth = ({ month }: { month: string }) => {
     const { setMonth } = useSelectedMonth()

@@ -1,12 +1,15 @@
-import { forwardRef, type FocusEventHandler } from 'react'
+import { type FocusEventHandler, forwardRef } from 'react'
+
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
 import { Check } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import {
     FINANCE_ICON_REGISTRY,
-    isFinanceIconName,
     type FinanceIconName,
+    isFinanceIconName,
 } from '@/shared/finance-icons'
+
 import { RadioGroup } from './RadioGroup'
 
 export interface IconPickerProps {

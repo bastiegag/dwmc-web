@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
 import { Inbox } from 'lucide-react'
+import { fn } from 'storybook/test'
+
 import { Button } from '../actions/Button'
 import { EmptyState } from './EmptyState'
 

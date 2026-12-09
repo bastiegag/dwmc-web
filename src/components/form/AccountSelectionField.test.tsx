@@ -1,8 +1,11 @@
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { render, screen } from '@/test/utils/render'
+
 import { AccountSelectionField } from './AccountSelectionField'
 
 const accounts: Account[] = [

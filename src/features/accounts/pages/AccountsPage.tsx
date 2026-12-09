@@ -1,23 +1,26 @@
-import { useMemo, useState, useCallback } from 'react'
-import { Alert } from '@/components/ui'
+import { useCallback, useMemo, useState } from 'react'
+
 import { QueryState } from '@/components/feedback'
-import type { Account } from '@/features/accounts/types/account.types'
-import type { AccountFormSubmission } from '@/features/accounts/schemas/account.schema'
-import {
-    useAccounts,
-    useCreateAccount,
-    useUpdateAccount,
-    useDeleteAccount,
-} from '@/features/accounts/hooks'
+import { PageHeader } from '@/components/layout'
+import { Alert } from '@/components/ui'
+
 import {
     AccountDialog,
     AccountList,
     AccountsSummary,
     EmptyAccountsState,
 } from '@/features/accounts/components'
-import { PageHeader } from '@/components/layout'
-import { usePrimaryAction } from '@/shared/primary-action'
+import {
+    useAccounts,
+    useCreateAccount,
+    useDeleteAccount,
+    useUpdateAccount,
+} from '@/features/accounts/hooks'
+import type { AccountFormSubmission } from '@/features/accounts/schemas/account.schema'
+import type { Account } from '@/features/accounts/types/account.types'
+
 import { getErrorMessage } from '@/shared/errors'
+import { usePrimaryAction } from '@/shared/primary-action'
 
 export const AccountsPage = () => {
     const accountsQuery = useAccounts()

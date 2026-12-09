@@ -1,12 +1,15 @@
-import { useMemo, useState, useCallback } from 'react'
-import { Alert, Button } from '@/components/ui'
+import { useCallback, useMemo, useState } from 'react'
+
 import { QueryState } from '@/components/feedback'
+import { PageHeader } from '@/components/layout'
+import { Alert, Button } from '@/components/ui'
+
 import {
-    type CategoryFormSubmitValues,
-    type CategoryFormValues,
-    type SectionFormValues,
-} from '@/features/categories/schemas'
-import type { Category, SectionWithCategories } from '@/features/categories/types'
+    CategoryDialog,
+    EmptyCategoriesState,
+    SectionDialog,
+    SectionList,
+} from '@/features/categories/components'
 import {
     useCreateCategory,
     useCreateSection,
@@ -17,12 +20,12 @@ import {
     useUpdateSection,
 } from '@/features/categories/hooks'
 import {
-    CategoryDialog,
-    EmptyCategoriesState,
-    SectionDialog,
-    SectionList,
-} from '@/features/categories/components'
-import { PageHeader } from '@/components/layout'
+    type CategoryFormSubmitValues,
+    type CategoryFormValues,
+    type SectionFormValues,
+} from '@/features/categories/schemas'
+import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { getErrorMessage } from '@/shared/errors'
 
 export const CategoriesPage = () => {

@@ -1,7 +1,9 @@
+import { useState } from 'react'
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
+
 import { Button } from '../actions/Button'
 import { Input } from '../forms/Input'
 import {

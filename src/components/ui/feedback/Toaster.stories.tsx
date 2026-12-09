@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { toast } from 'sonner'
+
+import { ThemeProvider } from '@/shared/theme'
+
 import { Button } from '../actions/Button'
 import { Toaster } from './Toaster'
-import { ThemeProvider } from '@/shared/theme'
 
 const meta = {
     title: 'Design System/Primitives/Feedback/Toaster',

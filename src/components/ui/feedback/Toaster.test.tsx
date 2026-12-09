@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render } from '@/test/utils/render'
+
 import { Toaster } from '@/components/ui'
+
+import { render } from '@/test/utils/render'
 
 const themeState = {
     current: undefined as string | undefined,

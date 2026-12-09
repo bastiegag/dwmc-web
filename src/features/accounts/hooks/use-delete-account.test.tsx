@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useDeleteAccount } from '@/features/accounts/hooks/use-delete-account'
+
 import { accountQueryKeys } from '@/features/accounts/hooks/use-accounts'
+import { useDeleteAccount } from '@/features/accounts/hooks/use-delete-account'
 import { dashboardQueryKeys } from '@/features/dashboard'
 import { transactionQueryKeys } from '@/features/transactions'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useDeleteAccount', () => {
     beforeEach(() => {

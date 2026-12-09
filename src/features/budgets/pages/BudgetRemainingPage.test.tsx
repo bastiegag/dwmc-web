@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { screen, waitFor, within } from '@testing-library/react'
-import { server } from '@/test/mocks/server'
-import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
-import { formatCurrency } from '@/lib/format-currency'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { BudgetRouteHarness } from '@/features/budgets/test-utils/BudgetRouteHarness'
 import { renderBudgetRoutes as render } from '@/features/budgets/test-utils/render-budget-routes'
+
+import { formatCurrency } from '@/lib/format-currency'
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+import { server } from '@/test/mocks/server'
 
 describe('BudgetRemainingPage', () => {
     beforeEach(() => {

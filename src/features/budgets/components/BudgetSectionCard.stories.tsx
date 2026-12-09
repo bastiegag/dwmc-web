@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { createBudget, createBudgetSection } from '@/test/fixtures/domain'
+
 import { BudgetSectionCard } from './BudgetSectionCard'
 
 const budgets = [

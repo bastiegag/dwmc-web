@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
 import { updateAccount } from '@/features/accounts/api/accounts.api'
-import { accountQueryKeys } from './use-accounts'
 import type { UpdateAccountPayload } from '@/features/accounts/types/account.types'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { accountQueryKeys } from './use-accounts'
 
 export const useUpdateAccount = () => {
     const queryClient = useQueryClient()

@@ -1,11 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
+
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { formatCurrency } from '@/lib/format-currency'
 import { createAccount } from '@/test/fixtures/domain'
 import { server } from '@/test/mocks/server'
-import { formatCurrency } from '@/lib/format-currency'
+import { render, screen, waitFor, within } from '@/test/utils/render'
+
 import { AccountDialog } from './AccountDialog'
 
 const editValues = {

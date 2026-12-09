@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@/test/utils/render'
+
 import { TransactionList } from '@/features/transactions/components/TransactionList'
+
 import { createTransaction } from '@/test/fixtures/domain'
+import { render, screen, within } from '@/test/utils/render'
 
 describe('TransactionList', () => {
     it('groups dates without changing the order of dates or transactions', () => {

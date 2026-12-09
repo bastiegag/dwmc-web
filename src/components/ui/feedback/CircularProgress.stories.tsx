@@ -1,7 +1,10 @@
-import { Check } from 'lucide-react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Check } from 'lucide-react'
+
 import { FinanceSelectionBadge } from '@/components/form'
+
 import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
 import { CircularProgress } from './CircularProgress'
 import type { ProgressColor } from './Progress'
 

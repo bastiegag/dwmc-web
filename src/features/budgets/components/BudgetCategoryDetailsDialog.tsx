@@ -1,4 +1,5 @@
 import { AlertTriangle, X } from 'lucide-react'
+
 import {
     Button,
     Dialog,
@@ -8,7 +9,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui'
+
 import type { Budget } from '@/features/budgets/types/budget.types'
+
 import { formatCurrency } from '@/lib/format-currency'
 
 type BudgetCategoryDetailsDialogProps = {

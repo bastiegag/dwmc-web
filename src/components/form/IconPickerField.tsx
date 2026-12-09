@@ -1,12 +1,14 @@
-import { forwardRef, useState } from 'react'
-import type { ComponentRef } from 'react'
+import { type ComponentRef, forwardRef, useState } from 'react'
+
 import { Wallet } from 'lucide-react'
-import { IconPicker } from '@/components/ui'
-import type { IconPickerProps } from '@/components/ui'
+
+import { IconPicker, type IconPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
+
+import { cn } from '@/lib/utils'
 import { FINANCE_ICON_REGISTRY } from '@/shared/finance-icons'
 import { useIsMobile } from '@/shared/media/use-is-mobile'
-import { cn } from '@/lib/utils'
+
 import { Field, FieldDescription, FieldError, FieldLegend, Fieldset } from './Field'
 import { SelectionFieldRow } from './SelectionFieldRow'
 

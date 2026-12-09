@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
+
 import {
     Button,
     Dialog,
@@ -8,7 +8,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui'
-import type { Account } from '@/features/accounts'
+
+import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import TransactionFilters from '@/features/transactions/components/TransactionFilters'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'

@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+
 import { createAccount, createCategory } from '@/test/fixtures/domain'
 
 const API_URL = 'http://localhost:8787'

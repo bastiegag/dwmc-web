@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from './pages/login.page.js'
+import { expect, test } from '@playwright/test'
+
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { LoginPage } from './pages/login.page.js'
 
 test.describe('App Layout', () => {
     test.beforeEach(async ({ page }) => {

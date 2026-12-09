@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { updateSection } from '@/features/categories/api'
 import type { UpdateSectionInput } from '@/features/categories/types'
-import { budgetQueryKeys } from '@/features/budgets'
-import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 
 export const useUpdateSection = () => {
     const queryClient = useQueryClient()

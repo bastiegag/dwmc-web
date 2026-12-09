@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { TransactionItem } from './TransactionItem'
+
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+
 import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
+import { TransactionItem } from './TransactionItem'
 
 const transaction: Transaction = {
     id: 'transaction-groceries',

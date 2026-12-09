@@ -1,8 +1,9 @@
-import { forwardRef } from 'react'
-import type { TextareaHTMLAttributes } from 'react'
+import { forwardRef, type TextareaHTMLAttributes } from 'react'
+
 import { Textarea } from '@/components/ui'
-import { FormField } from './FormField'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 
 export interface TextareaFieldProps extends Omit<
     TextareaHTMLAttributes<HTMLTextAreaElement>,

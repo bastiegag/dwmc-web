@@ -1,10 +1,13 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import TransactionFilters from './TransactionFilters'
+
 import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
+
+import TransactionFilters from './TransactionFilters'
 
 const accounts: Account[] = [
     {

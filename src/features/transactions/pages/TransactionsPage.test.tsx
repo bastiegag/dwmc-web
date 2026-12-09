@@ -1,21 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ReactNode } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+
 import { waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { format } from 'date-fns'
 import { enCA } from 'date-fns/locale'
-import { useQueryClient } from '@tanstack/react-query'
-import { Route, Routes, useLocation } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
-import { render, screen } from '@/test/utils/render'
-import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage'
-import { TransactionsOverviewPage } from '@/features/transactions/pages/TransactionsOverviewPage'
-import { TransactionsLayout } from '@/features/transactions/layouts/TransactionsLayout'
-import { PrimaryActionButton } from '@/shared/primary-action'
-import { formatLocalDate } from '@/shared/date'
-import { server } from '@/test/mocks/server'
-import { createTransaction } from '@/test/fixtures/domain'
+import type { ReactNode } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { transactionQueryKeys } from '@/features/transactions/hooks/use-transactions'
+import { TransactionsLayout } from '@/features/transactions/layouts/TransactionsLayout'
+import { TransactionsOverviewPage } from '@/features/transactions/pages/TransactionsOverviewPage'
+import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage'
+
+import { formatLocalDate } from '@/shared/date'
+import { PrimaryActionButton } from '@/shared/primary-action'
+import { createTransaction } from '@/test/fixtures/domain'
+import { server } from '@/test/mocks/server'
+import { render, screen } from '@/test/utils/render'
 
 const LocationProbe = () => {
     const location = useLocation()

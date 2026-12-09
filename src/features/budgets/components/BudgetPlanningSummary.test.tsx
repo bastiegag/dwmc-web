@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { render, screen } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
+
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
-import { BudgetPlanningSummary } from './BudgetPlanningSummary'
+
+import { createBudget } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { getBudgetSectionColorMap } from './budget-planning-summary-colors'
+import { BudgetPlanningSummary } from './BudgetPlanningSummary'
 
 vi.mock('recharts', () => {
     const Container = ({ children }: { children: ReactNode }) => <div>{children}</div>

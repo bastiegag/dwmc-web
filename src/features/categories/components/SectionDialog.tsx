@@ -1,7 +1,10 @@
 import { useState } from 'react'
+
+import { ConfirmDialog, FormDrawer } from '@/components/ui'
+
 import type { SectionFormValues } from '@/features/categories/schemas'
 import type { SectionWithCategories } from '@/features/categories/types'
-import { ConfirmDialog, FormDrawer } from '@/components/ui'
+
 import { SectionForm } from './SectionForm'
 
 type SectionDialogProps = {

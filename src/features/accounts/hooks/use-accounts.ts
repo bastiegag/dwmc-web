@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getAccount, getAccounts } from '@/features/accounts/api/accounts.api'
 
 export const accountQueryKeys = {

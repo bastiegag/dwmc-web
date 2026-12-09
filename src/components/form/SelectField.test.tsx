@@ -1,8 +1,11 @@
 import { Controller, useForm } from 'react-hook-form'
+
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
+import { render, screen } from '@/test/utils/render'
+
 import { SelectField } from './SelectField'
 
 const options = [

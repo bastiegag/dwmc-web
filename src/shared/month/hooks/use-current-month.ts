@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+
 import { getCurrentMonth } from '../utils/month.utils'
 
 const MAX_TIMEOUT_DELAY = 2_147_483_647

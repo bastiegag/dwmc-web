@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import TransactionForm from './TransactionForm'
-import type { Account } from '@/features/accounts'
+
+import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
+
+import TransactionForm from './TransactionForm'
 
 const accounts: Account[] = [
     {

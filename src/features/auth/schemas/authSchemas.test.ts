@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+
 import {
-    loginSchema,
-    signupSchema,
     forgotPasswordSchema,
+    loginSchema,
     resetPasswordSchema,
+    signupSchema,
 } from '@/features/auth/schemas'
 
 describe('loginSchema', () => {

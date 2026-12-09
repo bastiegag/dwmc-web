@@ -1,5 +1,6 @@
-import { Card } from '@/components/ui'
 import { PageHeader } from '@/components/layout'
+import { Card } from '@/components/ui'
+
 import { ThemePreferenceControl } from '../components/ThemePreferenceControl'
 
 export const SettingsPage = () => (

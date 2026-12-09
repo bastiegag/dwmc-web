@@ -1,6 +1,7 @@
 import { z } from 'zod'
+
+import { type FinanceIconName, isFinanceIconName } from '@/shared/finance-icons'
 import { isSupportedMoneyAmount } from '@/shared/money'
-import { isFinanceIconName, type FinanceIconName } from '@/shared/finance-icons'
 import { isSemanticColor, type SemanticColor } from '@/shared/semantic-colors'
 
 const currentBalanceSchema = z

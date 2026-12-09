@@ -1,9 +1,13 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { Field, FieldError, FieldLegend, Fieldset } from '@/components/form'
-import { IconPicker } from './IconPicker'
+
 import type { FinanceIconName } from '@/shared/finance-icons'
+
+import { IconPicker } from './IconPicker'
 
 const meta = {
     title: 'Design System/Primitives/Forms/Icon Picker',

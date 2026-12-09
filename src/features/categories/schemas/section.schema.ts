@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { isSemanticColor, type SemanticColor } from '@/shared/semantic-colors'
 
 export const sectionFormSchema = z.object({

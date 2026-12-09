@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
 import { render } from '@/test/utils/render'
+
 import { SummaryCards } from './SummaryCards'
 
 describe('SummaryCards', () => {

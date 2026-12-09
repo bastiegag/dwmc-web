@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import { ColorPickerField, FormError, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+
 import { sectionFormSchema, type SectionFormValues } from '@/features/categories/schemas'
 
 type SectionFormProps = {

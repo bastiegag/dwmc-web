@@ -1,9 +1,10 @@
-import { apiClient } from '@/lib/api-client'
 import type {
     Account,
     CreateAccountPayload,
     UpdateAccountPayload,
 } from '@/features/accounts/types/account.types'
+
+import { apiClient } from '@/lib/api-client'
 
 export const getAccounts = async (): Promise<Account[]> => {
     const response = await apiClient<{ data: Account[] }>('/accounts')

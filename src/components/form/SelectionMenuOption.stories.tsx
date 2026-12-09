@@ -1,7 +1,10 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { RadioGroup } from '@/components/ui/forms/RadioGroup'
+
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectionMenuOption } from './SelectionMenuOption'
 

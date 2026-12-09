@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ReactNode } from 'react'
+
 import { Stack, type StackProps } from './Stack'
 
 const meta = {

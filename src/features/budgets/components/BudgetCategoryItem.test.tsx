@@ -1,9 +1,11 @@
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
-import { createBudget } from '@/test/fixtures/domain'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { createBudget } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { BudgetCategoryItem } from './BudgetCategoryItem'
 
 const renderItem = (budget: ReturnType<typeof createBudget>, onEdit: () => void) =>

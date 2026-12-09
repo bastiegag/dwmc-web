@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import AccountCard from '@/features/accounts/components/AccountCard'
-import { createAccount } from '@/test/fixtures/domain'
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { getFinanceIconOption } from '@/shared/finance-icons'
 import { getSemanticColorClassName } from '@/shared/semantic-colors'
+import { createAccount } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
 
 describe('AccountCard', () => {
     it('shows the current balance, a semantic rounded-square icon, and opens edit on click', async () => {

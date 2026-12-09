@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
 import { deleteBudget } from '@/features/budgets/api/budgets.api'
-import { budgetQueryKeys } from './use-budgets'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { budgetQueryKeys } from './use-budgets'
 
 export const useDeleteBudget = () => {
     const queryClient = useQueryClient()

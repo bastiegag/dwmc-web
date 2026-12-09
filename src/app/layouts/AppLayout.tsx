@@ -1,14 +1,17 @@
 import { Outlet, useLocation } from 'react-router-dom'
-import { useLogout } from '@/features/auth'
-import { PrimaryActionProvider } from '@/shared/primary-action'
-import { MonthNavigator, useSelectedMonth } from '@/shared/month'
+
 import {
-    AppTopBar,
     AppBottomNavigation,
-    DesktopSidebar,
+    AppTopBar,
     ContextualFloatingActionButton,
+    DesktopSidebar,
     SkipLink,
 } from '@/components/layout'
+
+import { useLogout } from '@/features/auth'
+
+import { MonthNavigator, useSelectedMonth } from '@/shared/month'
+import { PrimaryActionProvider } from '@/shared/primary-action'
 
 const monthNavRoutes = ['/budgets']
 

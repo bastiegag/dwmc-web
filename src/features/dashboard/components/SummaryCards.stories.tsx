@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { SummaryCards } from './SummaryCards'
 
 const meta = {

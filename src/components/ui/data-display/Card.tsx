@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+
 import { cn } from '@/lib/utils'
 
 interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

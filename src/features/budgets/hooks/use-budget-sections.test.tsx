@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { createBudgetSection } from '@/test/fixtures/domain'
+
 import {
     budgetSectionQueryKeys,
     useBudgetSections,
 } from '@/features/budgets/hooks/use-budget-sections'
 import { useCreateBudgetSection } from '@/features/budgets/hooks/use-create-budget-section'
-import { useUpdateBudgetSection } from '@/features/budgets/hooks/use-update-budget-section'
 import { useDeleteBudgetSection } from '@/features/budgets/hooks/use-delete-budget-section'
+import { useUpdateBudgetSection } from '@/features/budgets/hooks/use-update-budget-section'
+
+import { createBudgetSection } from '@/test/fixtures/domain'
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('budget section hooks', () => {
     beforeEach(() => {

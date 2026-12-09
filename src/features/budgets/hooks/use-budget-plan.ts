@@ -1,20 +1,22 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useSections } from '@/features/categories'
+
+import { useBudgetSections } from '@/features/budgets/hooks/use-budget-sections'
+import { useBudgets } from '@/features/budgets/hooks/use-budgets'
 import { useCreateBudget } from '@/features/budgets/hooks/use-create-budget'
 import { useCreateBudgetSection } from '@/features/budgets/hooks/use-create-budget-section'
 import { useDeleteBudget } from '@/features/budgets/hooks/use-delete-budget'
 import { useDeleteBudgetSection } from '@/features/budgets/hooks/use-delete-budget-section'
 import { useUpdateBudget } from '@/features/budgets/hooks/use-update-budget'
 import { useUpdateBudgetSection } from '@/features/budgets/hooks/use-update-budget-section'
-import { useBudgets } from '@/features/budgets/hooks/use-budgets'
-import { useBudgetSections } from '@/features/budgets/hooks/use-budget-sections'
+import { useBudgetsLayoutContext } from '@/features/budgets/layouts/budgets-layout-context'
 import type {
     BudgetFormInput,
     BudgetFormValues,
     BudgetSectionFormValues,
 } from '@/features/budgets/schemas/budget.schema'
 import type { Budget, BudgetSection } from '@/features/budgets/types/budget.types'
-import { useBudgetsLayoutContext } from '@/features/budgets/layouts/budgets-layout-context'
+import { useSections } from '@/features/categories'
+
 import { getErrorMessage } from '@/shared/errors'
 
 type BudgetSectionRef = Pick<BudgetSection, 'id' | 'name' | 'month'>

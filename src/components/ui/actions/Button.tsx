@@ -1,9 +1,10 @@
-import { forwardRef } from 'react'
-import type { ButtonHTMLAttributes, ReactElement } from 'react'
+import { type ButtonHTMLAttributes, forwardRef, type ReactElement } from 'react'
+
 import { Button as BaseButton } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { LoadingSpinner } from '@/components/feedback'
+import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(

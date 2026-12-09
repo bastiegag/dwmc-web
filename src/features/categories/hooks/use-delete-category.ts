@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { deleteCategory } from '@/features/categories/api'
-import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 import { dashboardQueryKeys } from '@/features/dashboard'
 import { transactionQueryKeys } from '@/features/transactions'
-import { budgetQueryKeys } from '@/features/budgets'
+
+import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 
 export const useDeleteCategory = () => {
     const queryClient = useQueryClient()

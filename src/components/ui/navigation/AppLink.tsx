@@ -1,4 +1,5 @@
 import { Link, type LinkProps } from 'react-router-dom'
+
 import { cn } from '@/lib/utils'
 
 export type AppLinkProps = LinkProps

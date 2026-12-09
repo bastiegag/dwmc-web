@@ -1,7 +1,8 @@
-import { forwardRef } from 'react'
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, Fieldset } from './Field'
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from 'react'
+
 import { RadioGroup, RadioGroupItem } from '@/components/ui'
+
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, Fieldset } from './Field'
 
 export interface RadioGroupFieldOption {
     value: string

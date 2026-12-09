@@ -1,5 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+
 import { cn } from '@/lib/utils'
+
 import type { ProgressColor } from './Progress'
 
 export type CircularProgressSize = 'sm' | 'md' | 'lg'

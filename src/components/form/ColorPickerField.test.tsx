@@ -1,10 +1,12 @@
 import { Controller, useForm } from 'react-hook-form'
+
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
-import { ColorPickerField } from './ColorPickerField'
-import type { ColorPickerFieldProps } from './ColorPickerField'
+import { render, screen } from '@/test/utils/render'
+
+import { ColorPickerField, type ColorPickerFieldProps } from './ColorPickerField'
 
 describe('ColorPickerField', () => {
     it('uses a legend for the picker group and associates validation text', () => {

@@ -1,7 +1,8 @@
 import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
-import { BudgetSectionCard } from './BudgetSectionCard'
+
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
+import { BudgetSectionCard } from './BudgetSectionCard'
 
 type BudgetListProps =
     | {

@@ -1,7 +1,10 @@
 import { Wallet } from 'lucide-react'
+
 import { Card, Progress } from '@/components/ui'
-import { formatCurrency } from '@/lib/format-currency'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
+import { formatCurrency } from '@/lib/format-currency'
 import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 

@@ -1,11 +1,13 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { ConfirmDialog, DrawerBody, FormDrawer } from '@/components/ui'
+import { type ReactNode, useState } from 'react'
+
 import { QueryState } from '@/components/feedback'
-import TransactionForm from './TransactionForm'
-import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
-import type { Account } from '@/features/accounts'
+import { ConfirmDialog, DrawerBody, FormDrawer } from '@/components/ui'
+
+import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories'
+import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
+
+import TransactionForm from './TransactionForm'
 
 type TransactionDialogProps = {
     open: boolean

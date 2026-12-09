@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deleteTransaction } from '@/features/transactions/api/transactions.api'
-import { transactionQueryKeys } from './use-transactions'
+
 import { accountQueryKeys } from '@/features/accounts'
-import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { dashboardQueryKeys } from '@/features/dashboard'
+import { deleteTransaction } from '@/features/transactions/api/transactions.api'
+
+import { transactionQueryKeys } from './use-transactions'
 
 export const useDeleteTransaction = () => {
     const queryClient = useQueryClient()

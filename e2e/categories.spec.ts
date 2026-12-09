@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { chooseIconOption, chooseOption } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
 
-const selectSection = async (page: import('@playwright/test').Page, name: string) => {
+const selectSection = async (page: Page, name: string) => {
     await chooseOption(page, 'Section', name)
 }
 

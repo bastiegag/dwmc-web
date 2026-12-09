@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { apiClient } from '@/lib/api-client'
+import { createTransaction as createTransactionFixture } from '@/test/fixtures/domain'
+
 import {
     createTransaction,
     deleteTransaction,
@@ -6,8 +10,6 @@ import {
     getTransactions,
     updateTransaction,
 } from './transactions.api'
-import { apiClient } from '@/lib/api-client'
-import { createTransaction as createTransactionFixture } from '@/test/fixtures/domain'
 
 vi.mock('@/lib/api-client', () => ({
     apiClient: vi.fn(),

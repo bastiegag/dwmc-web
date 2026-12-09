@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { renderMonthAwareNavigation, screen } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AppBottomNavigation } from '@/components/layout'
+
+import { renderMonthAwareNavigation, screen } from '@/test/utils/render'
 
 describe('AppBottomNavigation', () => {
     beforeEach(() => {

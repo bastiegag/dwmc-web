@@ -1,5 +1,7 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
+
 import { cn } from '@/lib/utils'
 
 export type ProgressColor =

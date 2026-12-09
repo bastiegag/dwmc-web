@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
+import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
+import type { SectionWithCategories } from '@/features/categories/types'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { BudgetForm } from './BudgetForm'
-import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
-import type { SectionWithCategories } from '@/features/categories/types'
-import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const sections: SectionWithCategories[] = [
     {

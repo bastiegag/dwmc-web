@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
+
+import { formatCurrency } from '../src/lib/format-currency'
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { chooseOption, waitForDrawerAnimation } from './form-helpers.js'
 import { LoginPage } from './pages/login.page.js'
-import { formatCurrency } from '../src/lib/format-currency'
 
 type Account = {
     id: string

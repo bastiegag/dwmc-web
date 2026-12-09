@@ -1,16 +1,16 @@
-import { forwardRef, useState } from 'react'
-import type { ComponentRef, FocusEventHandler } from 'react'
-import { CalendarIcon } from 'lucide-react'
-import { format } from 'date-fns'
-import { enCA } from 'date-fns/locale'
-import type { Locale } from 'date-fns'
+import { type ComponentRef, type FocusEventHandler, forwardRef, useState } from 'react'
 import type { Matcher } from 'react-day-picker'
 
+import { format, type Locale } from 'date-fns'
+import { enCA } from 'date-fns/locale'
+import { CalendarIcon } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/shared/media/use-is-mobile'
+
 import { Calendar } from '../data-display/Calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '../overlays/Popover'
 import { SelectionDrawer } from '../overlays/SelectionDrawer'
-import { useIsMobile } from '@/shared/media/use-is-mobile'
 
 export interface DatePickerProps {
     date?: Date

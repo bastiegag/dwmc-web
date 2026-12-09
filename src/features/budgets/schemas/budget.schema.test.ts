@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { budgetFormSchema, budgetSectionFormSchema } from './budget.schema'
 
 const validInput = {

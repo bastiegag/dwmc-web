@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Calendar } from './Calendar'
 
 const selectedDate = new Date(2026, 8, 15)

@@ -1,4 +1,5 @@
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { AccountCard } from './AccountCard'
 
 type AccountListProps = {

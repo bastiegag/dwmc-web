@@ -1,9 +1,9 @@
-import { forwardRef } from 'react'
-import type { ComponentRef, FocusEventHandler } from 'react'
+import { type ComponentRef, type FocusEventHandler, forwardRef } from 'react'
+
+import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectField } from './SelectField'
-import type { Category } from '@/features/categories/types/category.types'
-import type { SectionWithCategories } from '@/features/categories/types/section.types'
 
 const NO_CATEGORY_VALUE = '__no_category__'
 

@@ -1,8 +1,12 @@
 import { Pencil, Plus } from 'lucide-react'
+
 import { Button, Card } from '@/components/ui'
-import { formatCurrency } from '@/lib/format-currency'
-import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
+
 import type { Budget } from '@/features/budgets/types/budget.types'
+import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { formatCurrency } from '@/lib/format-currency'
+
 import { BudgetCategoryItem } from './BudgetCategoryItem'
 
 type BudgetSectionCardProps = {

@@ -1,7 +1,9 @@
+import { Controller, useForm } from 'react-hook-form'
+
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useForm, Controller } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+
 import { CurrencyInput } from './CurrencyInput'
 
 const getInput = () => screen.getByRole<HTMLInputElement>('textbox')

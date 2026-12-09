@@ -1,9 +1,10 @@
 import { Alert, Button } from '@/components/ui'
+
 import { BudgetDialog } from '@/features/budgets/components/BudgetDialog'
-import EmptyBudgetsState from '@/features/budgets/components/EmptyBudgetsState'
 import { BudgetList } from '@/features/budgets/components/BudgetList'
 import { BudgetPlanningSummary } from '@/features/budgets/components/BudgetPlanningSummary'
 import { BudgetSectionDialog } from '@/features/budgets/components/BudgetSectionDialog'
+import EmptyBudgetsState from '@/features/budgets/components/EmptyBudgetsState'
 import { useBudgetPlan } from '@/features/budgets/hooks/use-budget-plan'
 
 export const BudgetPlanPage = () => {

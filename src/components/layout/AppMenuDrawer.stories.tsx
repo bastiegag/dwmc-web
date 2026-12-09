@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
-import type { ComponentProps, ReactNode } from 'react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import { type ComponentProps, type ReactNode, useEffect } from 'react'
 import { MemoryRouter } from 'react-router-dom'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test'
+
 import { AppMenuDrawer } from './AppMenuDrawer'
 
 const MenuStory = (args: ComponentProps<typeof AppMenuDrawer>) => (

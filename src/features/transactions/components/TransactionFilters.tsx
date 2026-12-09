@@ -1,11 +1,12 @@
-import { Input } from '@/components/ui'
 import { FinanceSelectionBadge, FormField, SelectField } from '@/components/form'
+import { Input } from '@/components/ui'
+
+import type { Account } from '@/features/accounts/types'
+import type { SectionWithCategories } from '@/features/categories/types'
 import type {
     TransactionFilterValues,
     TransactionType,
 } from '@/features/transactions/types/transaction.types'
-import type { Account } from '@/features/accounts'
-import type { SectionWithCategories } from '@/features/categories/types'
 
 const ALL_FILTERS_VALUE = '__all__'
 

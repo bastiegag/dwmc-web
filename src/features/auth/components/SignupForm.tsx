@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router-dom'
-import { TextField, PasswordField, FormError } from '@/components/form'
+
+import { FormError, PasswordField, TextField } from '@/components/form'
 import { Alert, AppLink, Button } from '@/components/ui'
+
 import { useSignup } from '@/features/auth/hooks'
-import { signupSchema, type SignupInput } from '@/features/auth/schemas'
+import { type SignupInput, signupSchema } from '@/features/auth/schemas'
 
 export const SignupForm = () => {
     const navigate = useNavigate()

@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+
 import { BudgetsLayout } from '@/features/budgets/layouts/BudgetsLayout'
 import { BudgetPlanPage } from '@/features/budgets/pages/BudgetPlanPage'
 import { BudgetRemainingPage } from '@/features/budgets/pages/BudgetRemainingPage'

@@ -1,8 +1,12 @@
 import { AlertTriangle } from 'lucide-react'
+
 import { Card } from '@/components/ui'
-import { formatCurrency } from '@/lib/format-currency'
+
 import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
+
+import { formatCurrency } from '@/lib/format-currency'
+
 import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 
 type BudgetRemainingSectionCardProps = {

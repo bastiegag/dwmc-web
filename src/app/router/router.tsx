@@ -1,12 +1,15 @@
-import { lazy, Suspense, type ComponentType } from 'react'
-import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom'
-import { NotFoundPage } from '@/app/pages/NotFoundPage'
-import { AuthLayout } from '@/app/layouts/AuthLayout'
+import { type ComponentType, lazy, Suspense } from 'react'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
+
 import { AppLayout } from '@/app/layouts/AppLayout'
-import { ProtectedRoute } from '@/features/auth/routes/ProtectedRoute'
-import { AnonymousRoute } from '@/features/auth/routes/AnonymousRoute'
+import { AuthLayout } from '@/app/layouts/AuthLayout'
+import { NotFoundPage } from '@/app/pages/NotFoundPage'
+
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+
+import { AnonymousRoute } from '@/features/auth/routes/AnonymousRoute'
+import { ProtectedRoute } from '@/features/auth/routes/ProtectedRoute'
 
 const lazyNamed = <
     TModule extends Record<string, ComponentType>,

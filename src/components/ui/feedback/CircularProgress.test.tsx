@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { render, screen } from '@/test/utils/render'
+
 import { CircularProgress } from './CircularProgress'
 
 describe('CircularProgress', () => {

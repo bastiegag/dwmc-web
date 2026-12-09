@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { CategoryForm, SectionForm } from '@/features/categories/components'
 import type { SectionWithCategories } from '@/features/categories/types'
+
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { render, screen, waitFor } from '@/test/utils/render'
 
 const createSectionMock = vi.fn().mockResolvedValue(undefined)
 const updateSectionMock = vi.fn().mockResolvedValue(undefined)

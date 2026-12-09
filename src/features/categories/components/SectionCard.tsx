@@ -1,8 +1,12 @@
 import { LockKeyhole, Pencil, Plus } from 'lucide-react'
-import type { SectionWithCategories } from '@/features/categories/types'
+
 import { Button, Card } from '@/components/ui'
-import { CategoryList } from './CategoryList'
+
+import type { SectionWithCategories } from '@/features/categories/types'
+
 import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
+
+import { CategoryList } from './CategoryList'
 
 type SectionCardProps = {
     section: SectionWithCategories

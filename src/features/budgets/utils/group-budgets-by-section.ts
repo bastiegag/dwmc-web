@@ -1,5 +1,5 @@
-import type { Budget } from '@/features/budgets/types/budget.types'
-import type { BudgetSection } from '@/features/budgets/types/budget.types'
+import { type Budget, type BudgetSection } from '@/features/budgets/types/budget.types'
+
 import { fromMoneyCents, toMoneyCents } from '@/shared/money'
 
 export type BudgetSectionGroup = {

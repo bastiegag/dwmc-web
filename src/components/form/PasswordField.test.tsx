@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '@/test/utils/render'
+import { describe, expect, it } from 'vitest'
+
 import { PasswordField } from '@/components/form/PasswordField'
+
+import { render } from '@/test/utils/render'
 
 describe('PasswordField', () => {
     it('renders password input by default', () => {

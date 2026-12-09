@@ -1,10 +1,13 @@
 import { QueryState } from '@/components/feedback'
-import { Alert, Badge, Card } from '@/components/ui'
 import { PageHeader } from '@/components/layout'
+import { Alert, Badge, Card } from '@/components/ui'
+
 import { useAuth } from '@/features/auth'
+
 import { getErrorMessage } from '@/shared/errors'
-import { useProfile } from '../hooks'
+
 import { ProfileForm } from '../components/ProfileForm'
+import { useProfile } from '../hooks'
 
 export const ProfilePage = () => {
     const { user } = useAuth()

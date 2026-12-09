@@ -1,8 +1,7 @@
-import { useBudgets } from '@/features/budgets/hooks/use-budgets'
 import { useBudgetSections } from '@/features/budgets/hooks/use-budget-sections'
+import { useBudgets } from '@/features/budgets/hooks/use-budgets'
+import { type Budget, type BudgetSection } from '@/features/budgets/types/budget.types'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
-import type { Budget } from '@/features/budgets/types/budget.types'
-import type { BudgetSection } from '@/features/budgets/types/budget.types'
 
 const EMPTY_BUDGETS: Budget[] = []
 const EMPTY_SECTIONS: BudgetSection[] = []

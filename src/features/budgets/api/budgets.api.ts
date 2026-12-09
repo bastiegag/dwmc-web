@@ -1,10 +1,11 @@
-import { apiClient } from '@/lib/api-client'
 import type {
     Budget,
     CreateBudgetPayload,
     GetBudgetsParams,
     UpdateBudgetPayload,
 } from '@/features/budgets/types/budget.types'
+
+import { apiClient } from '@/lib/api-client'
 
 const buildQuery = (params?: GetBudgetsParams) => {
     if (!params) return ''

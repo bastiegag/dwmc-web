@@ -1,14 +1,17 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+
 import { cva, type VariantProps } from 'class-variance-authority'
 import {
     CircleCheck,
     CircleEllipsis,
     CircleX,
     Info,
-    TriangleAlert,
     type LucideIcon,
+    TriangleAlert,
 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
+
 import { Button } from '../actions/Button'
 
 const alertVariants = cva('relative flex w-full items-start gap-2 rounded-lg border-2 p-3 mb-4', {

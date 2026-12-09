@@ -1,6 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import {
+    Button,
+    Input,
+    Label,
     Sheet,
     SheetClose,
     SheetContent,
@@ -9,9 +14,6 @@ import {
     SheetHeader,
     SheetTitle,
     SheetTrigger,
-    Button,
-    Input,
-    Label,
 } from '@/components/ui'
 
 const meta = {

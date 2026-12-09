@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it } from 'vitest'
+
 import { FormField } from '@/components/form/FormField'
+
+import { render, screen } from '@/test/utils/render'
 
 describe('FormField', () => {
     it('renders a label associated with the input via id', () => {

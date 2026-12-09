@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { AccountCard } from './AccountCard'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
+import { AccountCard } from './AccountCard'
 
 const account: Account = {
     id: 'account-chequing',

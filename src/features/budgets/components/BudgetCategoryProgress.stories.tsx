@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { createBudget } from '@/test/fixtures/domain'
+
 import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 
 const meta = {

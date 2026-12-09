@@ -1,9 +1,12 @@
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
-import TransactionFilterDialog from './TransactionFilterDialog'
+
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
+
+import { render, screen } from '@/test/utils/render'
+
+import TransactionFilterDialog from './TransactionFilterDialog'
 
 const renderDialog = ({
     filters = { search: '' },

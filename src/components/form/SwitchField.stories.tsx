@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Button } from '@/components/ui'
+
 import { SwitchField } from './SwitchField'
 
 const meta = {

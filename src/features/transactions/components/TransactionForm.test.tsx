@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import TransactionForm from '@/features/transactions/components/TransactionForm'
+
 import { createAccount, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
+import { render, screen, waitFor, within } from '@/test/utils/render'
 
 const chooseOption = async (
     user: ReturnType<typeof userEvent.setup>,

@@ -1,5 +1,6 @@
-import type { ReactElement } from 'react'
 import type { RenderOptions } from '@testing-library/react'
+import type { ReactElement } from 'react'
+
 import { render as renderTestApp } from '@/test/utils/render'
 
 type BudgetRouteRenderOptions = Omit<RenderOptions, 'wrapper'> & {

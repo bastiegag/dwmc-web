@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom'
+
 import type { BudgetMonthData } from '@/features/budgets/hooks/use-budget-month-data'
 
 export type BudgetsLayoutContext = BudgetMonthData

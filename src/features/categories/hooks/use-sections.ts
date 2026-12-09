@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getSections } from '@/features/categories/api'
 
 type SectionQueryFilters = {

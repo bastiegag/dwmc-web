@@ -1,34 +1,38 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { QueryState } from '@/components/feedback'
-import SummaryCards from '@/features/dashboard/components/SummaryCards'
-import CategoryBreakdownCard from '@/features/dashboard/components/CategoryBreakdownCard'
-import AccountBreakdownCard from '@/features/dashboard/components/AccountBreakdownCard'
-import RecentTransactionsCard from '@/features/dashboard/components/RecentTransactionsCard'
+
 import { Activity } from 'lucide-react'
+
+import { QueryState } from '@/components/feedback'
 import { Alert, EmptyState } from '@/components/ui'
+
+import { useAuth } from '@/features/auth'
+import AccountBreakdownCard from '@/features/dashboard/components/AccountBreakdownCard'
+import CategoryBreakdownCard from '@/features/dashboard/components/CategoryBreakdownCard'
+import RecentTransactionsCard from '@/features/dashboard/components/RecentTransactionsCard'
+import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
-import { useCurrentMonth } from '@/shared/month'
-import { usePrimaryAction } from '@/shared/primary-action'
 import {
-    TransactionDialog,
-    TransactionOptionsState,
+    createTransactionFormValues,
+    getRememberedTransactionDate,
+    rememberTransactionDate,
     toCreateTransactionPayload,
+    toTransactionFormValues,
+    toUpdateTransactionPayload,
+    TransactionDialog,
+    type TransactionFormValues,
+    TransactionOptionsState,
     useCreateTransaction,
     useDeleteTransaction,
     useTransaction,
     useTransactionOptions,
     useUpdateTransaction,
-    toUpdateTransactionPayload,
-    type TransactionFormValues,
-    createTransactionFormValues,
-    getRememberedTransactionDate,
-    rememberTransactionDate,
-    toTransactionFormValues,
 } from '@/features/transactions'
-import { useAuth } from '@/features/auth'
-import { getErrorMessage } from '@/shared/errors'
+
 import { formatLocalDate } from '@/shared/date'
+import { getErrorMessage } from '@/shared/errors'
+import { useCurrentMonth } from '@/shared/month'
+import { usePrimaryAction } from '@/shared/primary-action'
 
 export const DashboardPage = () => {
     const month = useCurrentMonth()

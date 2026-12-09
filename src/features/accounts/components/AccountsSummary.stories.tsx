@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { AccountsSummary } from './AccountsSummary'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
+import { AccountsSummary } from './AccountsSummary'
 
 const storyAccount = (
     id: string,

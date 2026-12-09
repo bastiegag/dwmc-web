@@ -1,5 +1,7 @@
 import type { Category } from '@/features/categories/types'
+
 import type { SemanticColor } from '@/shared/semantic-colors'
+
 import { CategoryItem } from './CategoryItem'
 
 type CategoryListProps = {

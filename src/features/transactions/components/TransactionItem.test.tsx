@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import TransactionItem from '@/features/transactions/components/TransactionItem'
-import { createTransaction } from '@/test/fixtures/domain'
+
 import { formatCurrency } from '@/lib/format-currency'
+import { createTransaction } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
 
 describe('TransactionItem', () => {
     it('opens the edit callback from the full transaction row', async () => {

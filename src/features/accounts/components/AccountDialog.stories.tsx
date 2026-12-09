@@ -1,13 +1,17 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { waitFor } from '@testing-library/react'
-import { AccountDialog } from './AccountDialog'
+
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
 import type { Account } from '@/features/accounts/types/account.types'
+
 import { formatCurrency } from '@/lib/format-currency'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
+import { AccountDialog } from './AccountDialog'
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',

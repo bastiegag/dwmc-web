@@ -1,8 +1,9 @@
 import { useState } from 'react'
+
 import { BudgetCategoryDetailsDialog } from '@/features/budgets/components/BudgetCategoryDetailsDialog'
-import EmptyBudgetsState from '@/features/budgets/components/EmptyBudgetsState'
 import { BudgetList } from '@/features/budgets/components/BudgetList'
 import { BudgetRemainingSummary } from '@/features/budgets/components/BudgetRemainingSummary'
+import EmptyBudgetsState from '@/features/budgets/components/EmptyBudgetsState'
 import { useBudgetsLayoutContext } from '@/features/budgets/layouts/budgets-layout-context'
 
 export const BudgetRemainingPage = () => {

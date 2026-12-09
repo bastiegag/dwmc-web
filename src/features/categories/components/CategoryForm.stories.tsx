@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { CategoryForm } from './CategoryForm'
+
 import type { SectionWithCategories } from '@/features/categories/types'
+
+import { CategoryForm } from './CategoryForm'
 
 const sections: SectionWithCategories[] = [
     {

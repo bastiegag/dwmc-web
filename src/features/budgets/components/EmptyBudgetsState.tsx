@@ -1,4 +1,5 @@
 import { Target } from 'lucide-react'
+
 import { EmptyState } from '@/components/ui'
 
 type EmptyProps = {

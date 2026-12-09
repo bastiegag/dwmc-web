@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchAllCursorPages } from '@/features/categories/api/cursor-pagination'
+
 import { getCategories } from '@/features/categories/api/categories.api'
 import { getSections } from '@/features/categories/api/sections.api'
+
+import { fetchAllCursorPages } from '@/lib/fetch-all-cursor-pages'
 
 const apiClientMock = vi.hoisted(() => vi.fn())
 

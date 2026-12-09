@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { Button } from '@/components/ui'
-import { ColorPickerField } from './ColorPickerField'
+
 import type { SemanticColor } from '@/shared/semantic-colors'
+
+import { ColorPickerField } from './ColorPickerField'
 
 const meta = {
     title: 'Design System/Form Fields/Color Picker Field',

@@ -1,10 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { axe } from 'vitest-axe'
-import { render, screen, waitFor } from '@/test/utils/render'
-import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
+
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+
 import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordForm'
 import { useForgotPassword } from '@/features/auth/hooks'
+
+import { render, screen, waitFor } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks', () => ({
     useForgotPassword: vi.fn(),

@@ -1,13 +1,16 @@
-import { useState } from 'react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
+
 import { Button } from '@/components/ui'
-import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
-import { TransactionOptionsState } from './TransactionOptionsState'
-import TransactionDialog from './TransactionDialog'
-import type { Account } from '@/features/accounts'
+
+import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
+import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
+
+import TransactionDialog from './TransactionDialog'
+import { TransactionOptionsState } from './TransactionOptionsState'
 
 const accounts: Account[] = [
     {

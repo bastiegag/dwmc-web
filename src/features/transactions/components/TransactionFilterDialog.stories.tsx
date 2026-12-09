@@ -1,12 +1,16 @@
-import { useState } from 'react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test'
+
 import { Button } from '@/components/ui'
+
 import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFilterValues } from '@/features/transactions/types/transaction.types'
+
 import { addMonths, formatMonthLabel, MonthNavigator } from '@/shared/month'
+
 import TransactionFilterDialog from './TransactionFilterDialog'
 
 const accounts: Account[] = [

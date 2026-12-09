@@ -1,6 +1,7 @@
-import { forwardRef } from 'react'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { type ButtonHTMLAttributes, forwardRef, type ReactNode } from 'react'
+
 import { ChevronRight } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 export interface SelectionFieldRowProps extends Omit<

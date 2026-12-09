@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getBudgets } from '@/features/budgets/api/budgets.api'
 import type { GetBudgetsParams } from '@/features/budgets/types/budget.types'
 

@@ -1,4 +1,5 @@
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { SectionCard } from './SectionCard'
 
 type SectionListProps = {

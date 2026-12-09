@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 
 import { Stack } from '@/components/ui'
+
 import { AppMenuDrawer } from './AppMenuDrawer'
-import { ThemeToggle } from './ThemeToggle'
 import { Logo } from './Logo'
+import { ThemeToggle } from './ThemeToggle'
 
 export interface AppTopBarProps {
     onLogout: () => void | Promise<void>

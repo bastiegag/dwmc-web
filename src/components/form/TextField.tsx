@@ -1,7 +1,7 @@
-import { forwardRef } from 'react'
-import type { InputHTMLAttributes } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 
 import { Input } from '@/components/ui'
+
 import { FormField } from './FormField'
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {

@@ -1,8 +1,9 @@
+import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
-import { useState } from 'react'
+
 import { FormField } from '@/components/form'
-import { Button } from '@/components/ui/actions/Button'
 import {
     Combobox,
     ComboboxContent,
@@ -15,6 +16,7 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from '@/components/ui'
+import { Button } from '@/components/ui/actions/Button'
 
 const accounts = ['Checking', 'Savings', 'Credit card']
 

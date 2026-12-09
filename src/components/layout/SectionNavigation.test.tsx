@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { SectionNavigation } from './SectionNavigation'
+
 import { render, screen } from '@/test/utils/render'
+
+import { SectionNavigation } from './SectionNavigation'
 
 describe('SectionNavigation', () => {
     it('renders caller-provided links in a labeled navigation landmark', () => {

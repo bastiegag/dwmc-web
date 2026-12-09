@@ -1,8 +1,10 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import { FormError, SelectField, TextField } from '@/components/form'
 import { Button } from '@/components/ui'
+
 import { useUpdateProfile } from '../hooks'
 import { profileFormSchema, type ProfileFormValues } from '../schemas/profile.schema'
 import { supportedCurrencies, type UserProfile } from '../types/profile.types'

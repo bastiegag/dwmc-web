@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
 
 export const MOCK_ACCESS_TOKEN =

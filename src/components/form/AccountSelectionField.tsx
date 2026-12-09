@@ -1,8 +1,9 @@
-import { forwardRef } from 'react'
-import type { ComponentRef, FocusEventHandler, ReactNode } from 'react'
-import { SelectField } from './SelectField'
+import { type ComponentRef, type FocusEventHandler, forwardRef, type ReactNode } from 'react'
+
+import type { Account } from '@/features/accounts/types'
+
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
-import type { Account } from '@/features/accounts/types/account.types'
+import { SelectField } from './SelectField'
 
 type AccountSelectionOption = Pick<Account, 'id' | 'name'> & {
     icon: string

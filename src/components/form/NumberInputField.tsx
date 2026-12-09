@@ -1,5 +1,5 @@
-import { forwardRef } from 'react'
-import type { ComponentPropsWithoutRef, ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import {
     NumberField,
     NumberFieldDecrement,
@@ -7,8 +7,9 @@ import {
     NumberFieldIncrement,
     NumberFieldInput,
 } from '@/components/ui'
-import { FormField } from './FormField'
+
 import { getFieldDescribedBy } from './fieldUtils'
+import { FormField } from './FormField'
 
 export interface NumberInputFieldProps extends Omit<
     ComponentPropsWithoutRef<typeof NumberField>,
