@@ -32,6 +32,25 @@ const accounts: Account[] = [
 
 const sections: SectionWithCategories[] = [
     {
+        id: 'section-other',
+        name: 'Other',
+        color: 'secondary',
+        isSystem: true,
+        createdAt: '2026-10-01T00:00:00.000Z',
+        updatedAt: '2026-10-01T00:00:00.000Z',
+        categories: [
+            {
+                id: 'category-uncategorized',
+                name: 'Uncategorized',
+                icon: 'coins',
+                sectionId: 'section-other',
+                isSystem: true,
+                createdAt: '2026-10-01T00:00:00.000Z',
+                updatedAt: '2026-10-01T00:00:00.000Z',
+            },
+        ],
+    },
+    {
         id: 'section-needs',
         name: 'Needs',
         color: 'destructive',

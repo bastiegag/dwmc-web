@@ -59,7 +59,7 @@ const sections: SectionWithCategories[] = [
 ]
 
 describe('CategorySelectionField', () => {
-    it('supports keyboard selection from the optional no-category choice', async () => {
+    it('filters grouped categories', async () => {
         const restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()
         const onValueChange = vi.fn()
@@ -68,37 +68,11 @@ describe('CategorySelectionField', () => {
                 id="category"
                 label="Category"
                 sections={sections}
-                value={null}
+                value="groceries"
                 onValueChange={onValueChange}
-                includeNoCategory
             />,
         )
-
-        await user.click(screen.getByRole('button', { name: 'Category: No category' }))
-        await screen.findByRole('dialog', { name: 'Select category' })
-        screen.getByRole('radio', { name: 'No category' }).focus()
-        await user.keyboard('{ArrowDown}')
-
-        expect(onValueChange).toHaveBeenCalledWith('groceries')
-        expect(screen.queryByRole('dialog', { name: 'Select category' })).not.toBeInTheDocument()
-        restoreMatchMedia()
-    })
-
-    it('filters grouped categories and supports the optional no-category choice', async () => {
-        const restoreMatchMedia = mockMatchMedia(true)
-        const user = userEvent.setup()
-        const onValueChange = vi.fn()
-        render(
-            <CategorySelectionField
-                id="category"
-                label="Category"
-                sections={sections}
-                value={null}
-                onValueChange={onValueChange}
-                includeNoCategory
-            />,
-        )
-        const trigger = screen.getByRole('button', { name: 'Category: No category' })
+        const trigger = screen.getByRole('button', { name: 'Category: Groceries' })
 
         await user.click(trigger)
         await screen.findByRole('dialog', { name: 'Select category' })

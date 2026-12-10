@@ -3,9 +3,16 @@ import { describe, expect, it, vi } from 'vitest'
 
 import TransactionForm from '@/features/transactions/components/TransactionForm'
 
-import { createAccount, createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import {
+    createAccount,
+    createCategory,
+    createSectionWithCategories,
+    createUncategorizedSection,
+} from '@/test/fixtures/domain'
 import { mockMatchMedia } from '@/test/utils/mock-match-media'
 import { render, screen, waitFor, within } from '@/test/utils/render'
+
+const defaultSections = [createUncategorizedSection()]
 
 const chooseOption = async (
     user: ReturnType<typeof userEvent.setup>,
@@ -47,8 +54,8 @@ describe('TransactionForm', () => {
             screen.queryByRole('combobox', { name: 'Account' }) ??
             screen.getByRole('button', { name: /^Account:/ })
         const categoryControl =
-            screen.queryByRole('combobox', { name: 'Category (optional)' }) ??
-            screen.getByRole('button', { name: /^Category \(optional\):/ })
+            screen.queryByRole('combobox', { name: 'Category' }) ??
+            screen.getByRole('button', { name: /^Category:/ })
 
         expect(accountControl).toBeDisabled()
         expect(categoryControl).toBeDisabled()
@@ -61,7 +68,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,
@@ -98,7 +105,7 @@ describe('TransactionForm', () => {
             render(
                 <TransactionForm
                     accounts={[createAccount()]}
-                    sections={[]}
+                    sections={defaultSections}
                     initialValues={{
                         type: 'TRANSFER',
                         amount: 20,
@@ -172,7 +179,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount(), createAccount({ id: 'a2', name: 'Savings' })]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'TRANSFER',
                     amount: 20,
@@ -210,7 +217,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount()]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,
@@ -241,7 +248,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount()]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,
@@ -277,7 +284,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount()]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,
@@ -328,14 +335,14 @@ describe('TransactionForm', () => {
         expect(accountTrigger.querySelector('.rounded-full')).toHaveClass('bg-success')
 
         const categoryTrigger = screen.getByRole('button', {
-            name: `Category (optional): ${category.name}`,
+            name: `Category: ${category.name}`,
         })
         expect(categoryTrigger.querySelector('.lucide-shopping-cart')).toBeInTheDocument()
         expect(categoryTrigger.querySelector('.rounded-full')).toHaveClass('bg-warning')
         restoreMatchMedia()
     })
 
-    it('allows clearing an optional category without changing transaction type', async () => {
+    it('selects a different category without changing transaction type', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
         const category = createCategory()
@@ -359,11 +366,11 @@ describe('TransactionForm', () => {
             />,
         )
 
-        await chooseOption(user, 'Category (optional)', 'No category')
+        await chooseOption(user, 'Category', 'Groceries')
         await user.click(screen.getByRole('button', { name: 'Save' }))
 
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
-        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ categoryId: null }))
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'cat-1' }))
     })
 
     it('shows an accessible error when a transfer uses the same account twice', async () => {
@@ -372,7 +379,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount()]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'TRANSFER',
                     amount: 20,
@@ -412,7 +419,7 @@ describe('TransactionForm', () => {
         render(
             <TransactionForm
                 accounts={[createAccount()]}
-                sections={[]}
+                sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
                     amount: 20,

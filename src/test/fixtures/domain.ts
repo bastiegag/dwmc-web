@@ -29,6 +29,15 @@ export const createCategory = (overrides: Partial<Category> = {}): Category => (
     ...overrides,
 })
 
+export const createUncategorizedCategory = (overrides: Partial<Category> = {}): Category =>
+    createCategory({
+        id: 'uncategorized',
+        name: 'Uncategorized',
+        icon: 'coins',
+        isSystem: true,
+        ...overrides,
+    })
+
 export const createSection = (overrides: Partial<Section> = {}): Section => ({
     id: 'section-1',
     name: 'Food',
@@ -45,6 +54,17 @@ export const createSectionWithCategories = (
 ): SectionWithCategories => ({
     ...createSection(overrides),
     categories,
+})
+
+export const createUncategorizedSection = (
+    overrides: Partial<SectionWithCategories> = {},
+): SectionWithCategories => ({
+    ...createSectionWithCategories([createUncategorizedCategory()], {
+        id: 'other',
+        name: 'Other',
+        isSystem: true,
+    }),
+    ...overrides,
 })
 
 export const createBudgetSection = (overrides: Partial<BudgetSection> = {}): BudgetSection => ({

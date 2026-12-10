@@ -91,6 +91,7 @@ export const TransactionForm = ({
     useEffect(() => reset(initialValues ?? defaultTransactionFormValues), [initialValues, reset])
 
     const type = useWatch({ control, name: 'type' })
+    const categoryId = useWatch({ control, name: 'categoryId' })
     const hasMissingOriginalAccount =
         initialValues?.type === type && initialValues.accountId === null
     const hasMissingOriginalSource =
@@ -112,6 +113,21 @@ export const TransactionForm = ({
             setValue('toAccountId', null)
         }
     }, [type, setValue])
+
+    useEffect(() => {
+        if (type === 'TRANSFER' || categoryId || !categoriesAvailable) return
+
+        const uncategorizedId = sections
+            .flatMap((section) => section.categories)
+            .find((category) => category.isSystem)?.id
+        if (uncategorizedId) {
+            setValue('categoryId', uncategorizedId, {
+                shouldDirty: false,
+                shouldTouch: false,
+                shouldValidate: true,
+            })
+        }
+    }, [categoriesAvailable, categoryId, sections, setValue, type])
 
     const submit = async (values: TransactionFormValues) => {
         const normalized = { ...values }
@@ -269,17 +285,17 @@ export const TransactionForm = ({
                             return (
                                 <CategorySelectionField
                                     id="categoryId"
-                                    label="Category (optional)"
+                                    label="Category"
                                     name={field.name}
                                     sections={sections}
                                     disabled={!categoriesAvailable}
+                                    required
                                     value={field.value ?? null}
                                     onValueChange={field.onChange}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
                                     error={fieldState.error?.message}
-                                    placeholder="No category"
-                                    includeNoCategory
+                                    placeholder="Select category"
                                 />
                             )
                         }}

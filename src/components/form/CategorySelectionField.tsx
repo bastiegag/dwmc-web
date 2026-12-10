@@ -5,8 +5,6 @@ import type { Category, SectionWithCategories } from '@/features/categories/type
 import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectField } from './SelectField'
 
-const NO_CATEGORY_VALUE = '__no_category__'
-
 type CategorySelectionSection = Omit<SectionWithCategories, 'categories' | 'color'> & {
     color: string
     categories: (Omit<Category, 'icon'> & { icon: string })[]
@@ -25,7 +23,6 @@ export type CategorySelectionFieldProps = {
     error?: string
     required?: boolean
     disabled?: boolean
-    includeNoCategory?: boolean
     className?: string
     fieldClassName?: string
 }
@@ -48,7 +45,6 @@ export const CategorySelectionField = forwardRef<
             error,
             required,
             disabled,
-            includeNoCategory = false,
             className,
             fieldClassName,
         },
@@ -60,11 +56,6 @@ export const CategorySelectionField = forwardRef<
             label={label}
             name={name}
             title="Select category"
-            options={
-                includeNoCategory
-                    ? [{ value: NO_CATEGORY_VALUE, label: 'No category', textValue: 'No category' }]
-                    : undefined
-            }
             groups={sections
                 .filter((section) => section.categories.length > 0)
                 .map((section) => ({
@@ -92,12 +83,10 @@ export const CategorySelectionField = forwardRef<
                     }),
                 }))}
             search={{ label: 'Search categories' }}
-            value={includeNoCategory && value === null ? NO_CATEGORY_VALUE : value}
-            onValueChange={(nextValue) =>
-                onValueChange(nextValue === NO_CATEGORY_VALUE ? null : nextValue || null)
-            }
+            value={value}
+            onValueChange={(nextValue) => onValueChange(nextValue || null)}
             onBlur={onBlur}
-            placeholder={includeNoCategory ? 'No category' : placeholder}
+            placeholder={placeholder}
             description={description}
             error={error}
             required={required}

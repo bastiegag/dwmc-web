@@ -86,6 +86,13 @@ export const createTransactionFormSchema = (
             }
         } else {
             accountIsRequired('accountId', data.accountId)
+            if (!data.categoryId) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: 'Category is required',
+                    path: ['categoryId'],
+                })
+            }
         }
 
         if (typeof data.merchant === 'string' && data.merchant.trim().length > 120) {

@@ -7,12 +7,25 @@ const validExpense = {
     amount: 25,
     date: '2026-06-01',
     accountId: 'account-1',
-    categoryId: null,
+    categoryId: 'category-1',
     merchant: null,
     note: null,
 }
 
 describe('transactionFormSchema', () => {
+    it('requires a category for income and expense transactions', () => {
+        const result = transactionFormSchema.safeParse({ ...validExpense, categoryId: null })
+
+        expect(result.success).toBe(false)
+        if (result.success) throw new Error('Expected category validation to fail')
+        expect(result.error.issues).toContainEqual(
+            expect.objectContaining({
+                path: ['categoryId'],
+                message: 'Category is required',
+            }),
+        )
+    })
+
     it('requires positive amounts for ordinary transactions', () => {
         const result = transactionFormSchema.safeParse({ ...validExpense, amount: 0 })
 
@@ -113,6 +126,7 @@ describe('transactionFormSchema', () => {
                           accountId: null,
                           fromAccountId: 'account-1',
                           toAccountId: 'account-2',
+                          categoryId: null,
                       }
                     : {}),
             })

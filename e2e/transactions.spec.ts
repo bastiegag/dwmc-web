@@ -59,7 +59,7 @@ const createTransaction = (id: string, overrides: Partial<Transaction> = {}): Tr
     accountId: 'checking',
     fromAccountId: null,
     toAccountId: null,
-    categoryId: null,
+    categoryId: 'category-uncategorized',
     createdAt: timestamp,
     updatedAt: timestamp,
     ...overrides,
@@ -116,7 +116,30 @@ const setupTransactionApi = async (
         route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify({ data: [], nextCursor: null }),
+            body: JSON.stringify({
+                data: [
+                    {
+                        id: 'section-other',
+                        name: 'Other',
+                        color: 'secondary',
+                        isSystem: true,
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                        categories: [
+                            {
+                                id: 'category-uncategorized',
+                                name: 'Uncategorized',
+                                icon: 'coins',
+                                sectionId: 'section-other',
+                                isSystem: true,
+                                createdAt: timestamp,
+                                updatedAt: timestamp,
+                            },
+                        ],
+                    },
+                ],
+                nextCursor: null,
+            }),
         }),
     )
 

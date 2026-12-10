@@ -81,11 +81,6 @@ export const DesktopSelect: Story = {
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
-export const OptionalNoCategory: Story = {
-    args: { includeNoCategory: true, value: null, label: 'Category (optional)' },
-    parameters: { viewport: { defaultViewport: 'smallMobile' } },
-}
-
 export const Invalid: Story = {
     args: { error: 'Choose a category.' },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
@@ -139,6 +134,5 @@ export const DarkTheme: Story = {
 }
 
 export const SearchableGroupedOptions: Story = {
-    args: { includeNoCategory: true },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }

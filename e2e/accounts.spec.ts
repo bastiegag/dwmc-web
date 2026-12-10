@@ -23,6 +23,36 @@ test('authenticated users can create an account with a balance and record an exp
 }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)
+    await page.route(/\/api\/v1\/sections(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: [
+                    {
+                        id: 'section-other',
+                        name: 'Other',
+                        color: 'secondary',
+                        isSystem: true,
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                        categories: [
+                            {
+                                id: 'category-uncategorized',
+                                name: 'Uncategorized',
+                                icon: 'coins',
+                                sectionId: 'section-other',
+                                isSystem: true,
+                                createdAt: timestamp,
+                                updatedAt: timestamp,
+                            },
+                        ],
+                    },
+                ],
+                nextCursor: null,
+            }),
+        }),
+    )
 
     let account: Account | null = null
     let expenseAmount = 0
@@ -101,7 +131,7 @@ test('authenticated users can create an account with a balance and record an exp
                         note: null,
                         fromAccountId: null,
                         toAccountId: null,
-                        categoryId: null,
+                        categoryId: 'category-uncategorized',
                         createdAt: timestamp,
                         updatedAt: timestamp,
                     },

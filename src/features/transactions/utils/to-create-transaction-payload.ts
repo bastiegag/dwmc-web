@@ -29,7 +29,7 @@ export const toCreateTransactionPayload = (
                 amount: values.amount,
                 date: values.date,
                 accountId: required(values.accountId, 'Account'),
-                categoryId: values.categoryId ?? undefined,
+                categoryId: required(values.categoryId, 'Category'),
                 merchant: values.merchant ?? undefined,
                 note: values.note ?? undefined,
             }
@@ -54,6 +54,6 @@ export const toUpdateTransactionPayload = (
     }
 
     if (values.accountId) payload.accountId = values.accountId
-    payload.categoryId = values.categoryId ?? null
+    payload.categoryId = required(values.categoryId, 'Category')
     return payload
 }

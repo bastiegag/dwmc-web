@@ -13,13 +13,19 @@ const values = (overrides: Partial<TransactionFormValues>): TransactionFormValue
     accountId: 'account-1',
     fromAccountId: null,
     toAccountId: null,
-    categoryId: null,
+    categoryId: 'category-1',
     merchant: null,
     note: null,
     ...overrides,
 })
 
 describe('toCreateTransactionPayload', () => {
+    it('rejects an unresolved category for income and expense transactions', () => {
+        expect(() => toCreateTransactionPayload(values({ categoryId: null }))).toThrow(
+            'Category is required',
+        )
+    })
+
     it.each([
         ['INCOME', { accountId: 'account-1', categoryId: 'category-1', merchant: 'Pay' }],
         ['EXPENSE', { accountId: 'account-1', categoryId: 'category-1', merchant: 'Store' }],
@@ -41,7 +47,7 @@ describe('toUpdateTransactionPayload', () => {
             date: '2026-05-15',
             merchant: null,
             note: null,
-            categoryId: null,
+            categoryId: 'category-1',
         })
     })
 

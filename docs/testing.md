@@ -22,9 +22,10 @@ fixtures, MSW handlers, and test utilities remain under `src/test/`; browser
 workflow tests remain under `e2e/`.
 
 Storybook interaction tests use the deterministic API origin
-`http://localhost:8787`, configured in `.storybook/main.ts`. Story-specific MSW
-handlers must match that origin and the API paths used by `apiClient`; do not
-assume the development proxy path `/api/v1` when mocking Storybook requests.
+`http://localhost:8787`, configured in `.storybook/main.ts` and
+`vitest.config.ts`. Story-specific MSW handlers must match that origin and the
+API paths used by `apiClient`; do not assume the development proxy path `/api/v1`
+when mocking Storybook requests.
 
 Authentication browser tests use deterministic Supabase response routes from
 `e2e/auth-fixtures.ts`. The fixture also mocks the protected summary, account, and
