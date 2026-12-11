@@ -113,9 +113,11 @@ deterministic Auth and API route mocks, so the standard suite does not require
 a live API, database, or Supabase project.
 
 The normal Vitest and Playwright suites use mocks and do not require a running
-PostgreSQL database or live Supabase credentials. Playwright installs or uses
-its configured browser and starts Vite automatically; local E2E runs use the
-deterministic Auth and API route fixtures in `e2e/`.
+PostgreSQL database or live Supabase credentials. Playwright starts the normal
+HTTP Vite server at `http://localhost:5182`, matching its configured base URL;
+it does not require local TLS certificates. Stop `npm run dev:mobile` before
+running Playwright because the mobile server uses the same port. Local E2E
+runs use the deterministic Auth and API route fixtures in `e2e/`.
 
 ## Testing Guidelines
 

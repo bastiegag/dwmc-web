@@ -9,6 +9,7 @@
     },
     "scripts": {
         "dev": "vite",
+        "dev:mobile": "vite --mode mobile --host 0.0.0.0",
         "build": "tsc -b && vite build",
         "profile:build": "node scripts/report-bundle-size.mjs --build",
         "preview": "vite preview",

@@ -11,7 +11,24 @@
 5. Run focused tests while developing, then `npm run validate` before opening a
    pull request.
 
-The local Vite proxy forwards `/api/v1` to `dwmc-api` on port `3000`.
+### HTTP development and physical mobile testing
+
+`npm run dev` serves HTTP at `http://localhost:5182` without requiring
+certificates. The Vite proxy forwards `/api/v1` to `dwmc-api` on port `3000`.
+
+Use `npm run dev:mobile` only when testing on a physical device. It serves
+HTTPS on port `5182`, bound to `0.0.0.0`, and requires the ignored local files
+`.cert/key.pem` and `.cert/cert.pem`. Create a certificate with a trusted local
+certificate tool such as `mkcert`; include the computer's LAN IP in its SANs
+and install/trust the local CA on the mobile device. Keep the private key local
+and never commit certificates.
+
+Open `https://<computer-LAN-IP>:5182` on the device. For Supabase signup
+redirects, set `VITE_APP_URL` to that HTTPS origin for the mobile run and allow
+the URL in the Supabase Auth redirect settings. `VITE_API_URL` and the API
+proxy remain unchanged. Stop the mobile server before starting normal
+development or Playwright; both modes use port `5182`.
+
 Supabase is used for Auth only. All `VITE_*` values are browser-visible;
 database credentials, service-role keys, and deployment secrets never belong in
 this repository.

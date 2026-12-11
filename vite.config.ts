@@ -1,8 +1,26 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import fs from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'path'
 import { defineConfig, type Plugin } from 'vite'
+
+const getMobileHttpsOptions = () => {
+    const keyPath = path.resolve(import.meta.dirname, '.cert/key.pem')
+    const certPath = path.resolve(import.meta.dirname, '.cert/cert.pem')
+    const missingFiles = [keyPath, certPath].filter((filePath) => !existsSync(filePath))
+
+    if (missingFiles.length > 0) {
+        throw new Error(
+            `Mobile HTTPS development requires local TLS certificates. Missing: ${missingFiles.join(', ')}. ` +
+                'Create .cert/key.pem and .cert/cert.pem before running npm run dev:mobile; see docs/development.md#physical-mobile-device-testing.',
+        )
+    }
+
+    return {
+        key: readFileSync(keyPath),
+        cert: readFileSync(certPath),
+    }
+}
 
 const bundleModuleReportPlugin: Plugin = {
     name: 'bundle-module-report',
@@ -45,47 +63,49 @@ const bundleModuleReportPlugin: Plugin = {
     },
 }
 
-export default defineConfig({
-    plugins: [
-        react(),
-        tailwindcss(),
-        ...(process.env.BUNDLE_PROFILE === '1' ? [bundleModuleReportPlugin] : []),
-    ],
-    server: {
-        open: true,
-        port: 5182,
-        https: {
-            key: fs.readFileSync('.cert/key.pem'),
-            cert: fs.readFileSync('.cert/cert.pem'),
-        },
-        proxy: {
-            '/api/v1': {
-                target: 'http://localhost:3000',
-                changeOrigin: true,
-                secure: false,
-            },
-        },
-    },
-    build: {
-        chunkSizeWarningLimit: 500,
-        rolldownOptions: {
-            output: {
-                codeSplitting: {
-                    groups: [
-                        {
-                            name: 'vendor',
-                            test: /node_modules[\\/]/,
-                            entriesAware: true,
-                            maxSize: 450 * 1024,
-                        },
-                    ],
+export default defineConfig(({ command, isPreview, mode }) => {
+    const isMobileDevelopment = command === 'serve' && !isPreview && mode === 'mobile'
+
+    return {
+        plugins: [
+            react(),
+            tailwindcss(),
+            ...(process.env.BUNDLE_PROFILE === '1' ? [bundleModuleReportPlugin] : []),
+        ],
+        server: {
+            open: true,
+            ...(isMobileDevelopment ? { host: '0.0.0.0' } : {}),
+            port: 5182,
+            ...(isMobileDevelopment ? { https: getMobileHttpsOptions() } : {}),
+            proxy: {
+                '/api/v1': {
+                    target: 'http://localhost:3000',
+                    changeOrigin: true,
+                    secure: false,
                 },
             },
         },
-    },
-    resolve: {
-        alias: {
-            '@': path.resolve(import.meta.dirname, './src'),
+        build: {
+            chunkSizeWarningLimit: 500,
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        groups: [
+                            {
+                                name: 'vendor',
+                                test: /node_modules[\\/]/,
+                                entriesAware: true,
+                                maxSize: 450 * 1024,
+                            },
+                        ],
+                    },
+                },
+            },
         },
-    },
+        resolve: {
+            alias: {
+                '@': path.resolve(import.meta.dirname, './src'),
+            },
+        },
+    }
 })
