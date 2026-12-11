@@ -34,6 +34,7 @@ describe('SectionCard', () => {
         expect(screen.getByText('2 categories')).toBeInTheDocument()
         expect(screen.getByText('Groceries')).toBeInTheDocument()
         expect(screen.getByText('Dining out')).toBeInTheDocument()
+        expect(screen.queryByText('Default')).not.toBeInTheDocument()
 
         const editButton = screen.getByRole('button', {
             name: 'Edit section Food and household essentials',
@@ -47,10 +48,13 @@ describe('SectionCard', () => {
         expect(onAddCategory).toHaveBeenCalledWith(section.id)
     })
 
-    it('protects system section and category records while keeping category creation available', async () => {
+    it('marks system records as default, keeps them editable, and allows category creation', async () => {
         const user = userEvent.setup()
-        const category = createCategory({ isSystem: true })
-        const section = createSectionWithCategories([category], { isSystem: true })
+        const category = createCategory({ isSystem: true, name: 'Miscellaneous' })
+        const section = createSectionWithCategories([category], {
+            isSystem: true,
+            name: 'General',
+        })
         const onEditSection = vi.fn()
         const onAddCategory = vi.fn()
         const onEditCategory = vi.fn()
@@ -64,16 +68,17 @@ describe('SectionCard', () => {
             />,
         )
 
-        expect(screen.getByText('Protected section')).toBeInTheDocument()
-        expect(screen.getByText('Groceries is a protected category.')).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Edit section Food' })).not.toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: 'Edit category Groceries' }),
-        ).not.toBeInTheDocument()
-        await user.click(screen.getByRole('button', { name: 'Add category to Food' }))
+        expect(screen.getAllByText('Default')).toHaveLength(2)
+        const editSectionButton = screen.getByRole('button', { name: 'Edit section General' })
+        const editCategoryButton = screen.getByRole('button', {
+            name: 'Edit category Miscellaneous',
+        })
+        await user.click(editSectionButton)
+        await user.click(editCategoryButton)
+        await user.click(screen.getByRole('button', { name: 'Add category to General' }))
         expect(onAddCategory).toHaveBeenCalledWith(section.id)
-        expect(onEditSection).not.toHaveBeenCalled()
-        expect(onEditCategory).not.toHaveBeenCalled()
+        expect(onEditSection).toHaveBeenCalledWith(section)
+        expect(onEditCategory).toHaveBeenCalledWith(category)
         expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     })
 })

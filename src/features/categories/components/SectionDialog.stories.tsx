@@ -8,6 +8,12 @@ import { createSectionWithCategories } from '@/test/fixtures/domain'
 import { SectionDialog } from './SectionDialog'
 
 const section = createSectionWithCategories([], { name: 'Needs', color: 'secondary' })
+const defaultSection = createSectionWithCategories([], {
+    id: 'section-general',
+    name: 'General',
+    color: 'info',
+    isSystem: true,
+})
 
 const meta = {
     title: 'Design System/Product/Categories/Section Dialog',
@@ -43,6 +49,15 @@ export const Edit: Story = {
         initialValues: { name: 'Needs', color: 'secondary' },
         deleteEntity: section,
         onDelete: fn(),
+    },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const RenamedDefaultSection: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: { name: defaultSection.name, color: defaultSection.color },
+        deleteEntity: defaultSection,
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }

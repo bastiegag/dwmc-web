@@ -77,6 +77,33 @@ describe('categories forms and actions', () => {
         expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled()
     })
 
+    it('loads and submits existing section name and color values', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+
+        render(
+            <SectionForm
+                initialValues={{ name: 'Other', color: 'secondary' }}
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        expect(screen.getByLabelText(/section name/i)).toHaveValue('Other')
+        expect(screen.getByRole('radio', { name: 'Secondary color' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        )
+        await user.clear(screen.getByLabelText(/section name/i))
+        await user.type(screen.getByLabelText(/section name/i), 'General')
+        await user.click(screen.getByRole('radio', { name: 'Info color' }))
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() => {
+            expect(onSubmit).toHaveBeenCalledWith({ name: 'General', color: 'info' })
+        })
+    })
+
     it('validates required fields in CategoryForm', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
@@ -201,6 +228,87 @@ describe('categories forms and actions', () => {
                 name: reassignedCategory.name,
                 icon: reassignedCategory.icon,
                 sectionId,
+            })
+        })
+    })
+
+    it('edits a protected category while preserving its original section', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        const category = createCategory({
+            id: 'default-category',
+            name: 'Uncategorized',
+            icon: 'coins',
+            isSystem: true,
+        })
+
+        render(
+            <CategoryForm
+                sections={sectionsData}
+                initialValues={{
+                    name: category.name,
+                    icon: category.icon,
+                    sectionId: category.sectionId,
+                }}
+                isSystem
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        expect(screen.getByLabelText(/category name/i)).toHaveValue('Uncategorized')
+        expect(screen.getByRole('radio', { name: 'Coins' })).toHaveAttribute('aria-checked', 'true')
+        const sectionSelect = screen.getByRole('combobox', { name: /section/i })
+        expect(sectionSelect).toHaveTextContent('Food')
+        expect(sectionSelect).toBeDisabled()
+        await user.click(sectionSelect)
+        expect(screen.queryByRole('option', { name: 'Food' })).not.toBeInTheDocument()
+
+        await user.clear(screen.getByLabelText(/category name/i))
+        await user.type(screen.getByLabelText(/category name/i), 'Miscellaneous')
+        await user.click(screen.getByRole('radio', { name: 'Banknote' }))
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() => {
+            expect(onSubmit).toHaveBeenCalledWith({
+                name: 'Miscellaneous',
+                icon: 'banknote',
+                sectionId: category.sectionId,
+            })
+        })
+    })
+
+    it('allows ordinary categories to move to another section', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        const otherSection = createSectionWithCategories([], {
+            id: 'section-2',
+            name: 'Home',
+        })
+
+        render(
+            <CategoryForm
+                sections={[...sectionsData, otherSection]}
+                initialValues={{
+                    name: 'Groceries',
+                    icon: 'shopping-cart',
+                    sectionId: 'section-1',
+                }}
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        const sectionSelect = screen.getByRole('combobox', { name: /section/i })
+        expect(sectionSelect).toBeEnabled()
+        await chooseOption(user, /section/i, 'Home')
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() => {
+            expect(onSubmit).toHaveBeenCalledWith({
+                name: 'Groceries',
+                icon: 'shopping-cart',
+                sectionId: 'section-2',
             })
         })
     })

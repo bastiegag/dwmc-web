@@ -71,22 +71,23 @@ export const ServerError: Story = {
     args: { errorMessage: 'The category could not be saved. Please try again.' },
 }
 
-export const ProtectedOtherSection: Story = {
+export const RenamedDefaultCategory: Story = {
     args: {
         sections: [
             {
                 ...sections[0],
-                id: 'section-other',
-                name: 'Other',
+                id: 'section-general',
+                name: 'General',
                 isSystem: true,
                 categories: [],
             },
         ],
         initialValues: {
-            name: 'Historical category',
-            icon: 'shopping-bag',
-            sectionId: 'section-other',
+            name: 'Miscellaneous',
+            icon: 'banknote',
+            sectionId: 'section-general',
         },
+        isSystem: true,
         submitLabel: 'Save changes',
     },
 }

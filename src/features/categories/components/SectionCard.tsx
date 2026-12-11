@@ -1,6 +1,6 @@
-import { LockKeyhole, Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 
-import { Button, Card } from '@/components/ui'
+import { Badge, Button, Card } from '@/components/ui'
 
 import type { SectionWithCategories } from '@/features/categories/types'
 
@@ -40,12 +40,7 @@ export const SectionCard = ({
                                 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
                             >
                                 <span className="break-words">{section.name}</span>
-                                {section.isSystem ? (
-                                    <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                                        <LockKeyhole className="size-3.5" aria-hidden="true" />
-                                        <span className="sr-only">Protected section</span>
-                                    </span>
-                                ) : null}
+                                {section.isSystem ? <Badge variant="outline">Default</Badge> : null}
                             </h2>
                             <p className="text-sm text-muted-foreground">
                                 {section.categories.length}{' '}
@@ -54,18 +49,16 @@ export const SectionCard = ({
                         </div>
                     </div>
 
-                    {!section.isSystem ? (
-                        <Button
-                            type="button"
-                            variant="link"
-                            icon
-                            className="min-h-11 min-w-11 shrink-0"
-                            aria-label={`Edit section ${section.name}`}
-                            onClick={() => onEditSection(section)}
-                        >
-                            <Pencil aria-hidden="true" />
-                        </Button>
-                    ) : null}
+                    <Button
+                        type="button"
+                        variant="link"
+                        icon
+                        className="min-h-11 min-w-11 shrink-0"
+                        aria-label={`Edit section ${section.name}`}
+                        onClick={() => onEditSection(section)}
+                    >
+                        <Pencil aria-hidden="true" />
+                    </Button>
                 </header>
                 <CategoryList
                     categories={section.categories}

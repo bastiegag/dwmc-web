@@ -36,6 +36,7 @@ export const CategoryDialog = ({
 }: CategoryDialogProps) => {
     const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const title = mode === 'create' ? 'Create category' : 'Edit category'
+    const isSystem = mode === 'edit' && Boolean(deleteEntity?.isSystem)
     const canDelete = mode === 'edit' && deleteEntity && !deleteEntity.isSystem && onDelete
     const preventClose = Boolean(isPending || isDeletePending)
 
@@ -51,13 +52,18 @@ export const CategoryDialog = ({
                 onOpenChange={handleOpenChange}
                 preventClose={preventClose}
                 title={title}
-                description="Enter the category details and submit the form."
+                description={
+                    isSystem
+                        ? 'This is your default category. It cannot be deleted or moved to another section.'
+                        : 'Enter the category details and submit the form.'
+                }
                 closeLabel="Close category dialog"
                 className="lg:max-w-md"
             >
                 <CategoryForm
                     sections={sections}
                     initialValues={initialValues}
+                    isSystem={isSystem}
                     submitLabel={mode === 'create' ? 'Create category' : 'Save changes'}
                     isPending={isPending}
                     isDeletePending={isDeletePending}
@@ -72,7 +78,7 @@ export const CategoryDialog = ({
                     open={isDeleteConfirmOpen}
                     onOpenChange={setDeleteConfirmOpen}
                     title="Delete category?"
-                    description="Transactions using this category will be moved to Uncategorized. Associated budgets will be permanently deleted. This action cannot be undone."
+                    description="Transactions using this category will be moved to your default category. Associated budgets will be permanently deleted. This action cannot be undone."
                     confirmLabel="Delete category"
                     pendingLabel="Deleting..."
                     errorFallback="Unable to delete category. Please try again."

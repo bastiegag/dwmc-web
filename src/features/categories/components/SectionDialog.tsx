@@ -34,6 +34,7 @@ export const SectionDialog = ({
 }: SectionDialogProps) => {
     const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const title = mode === 'create' ? 'Create section' : 'Edit section'
+    const isSystem = mode === 'edit' && Boolean(deleteEntity?.isSystem)
     const canDelete = mode === 'edit' && deleteEntity && !deleteEntity.isSystem && onDelete
     const preventClose = Boolean(isPending || isDeletePending)
 
@@ -49,7 +50,11 @@ export const SectionDialog = ({
                 onOpenChange={handleOpenChange}
                 preventClose={preventClose}
                 title={title}
-                description="Enter the section details and submit the form."
+                description={
+                    isSystem
+                        ? 'This is your default section. It cannot be deleted.'
+                        : 'Enter the section details and submit the form.'
+                }
                 closeLabel="Close section dialog"
                 className="lg:max-w-md"
             >
@@ -69,7 +74,7 @@ export const SectionDialog = ({
                     open={isDeleteConfirmOpen}
                     onOpenChange={setDeleteConfirmOpen}
                     title="Delete section?"
-                    description="Categories in this section will be moved to Other. This action cannot be undone."
+                    description="Categories in this section will be moved to your default section. This action cannot be undone."
                     confirmLabel="Delete section"
                     pendingLabel="Deleting..."
                     errorFallback="Unable to delete section. Please try again."

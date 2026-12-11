@@ -15,6 +15,7 @@ import type { SectionWithCategories } from '@/features/categories/types'
 type CategoryFormProps = {
     sections: SectionWithCategories[]
     initialValues?: CategoryFormValues
+    isSystem?: boolean
     submitLabel: string
     isPending?: boolean
     isDeletePending?: boolean
@@ -32,6 +33,7 @@ const defaultValues: CategoryFormValues = {
 export const CategoryForm = ({
     sections,
     initialValues,
+    isSystem = false,
     submitLabel,
     isPending = false,
     isDeletePending = false,
@@ -114,7 +116,7 @@ export const CategoryForm = ({
                                     onValueChange={(value) => field.onChange(value ?? '')}
                                     onBlur={field.onBlur}
                                     ref={field.ref}
-                                    disabled={isBusy || sections.length === 0}
+                                    disabled={isBusy || isSystem || sections.length === 0}
                                     error={fieldState.error?.message}
                                     description={
                                         sections.length === 0

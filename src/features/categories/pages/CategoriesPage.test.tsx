@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
 import type { SectionWithCategories } from '@/features/categories/types'
 
-import { createSectionWithCategories } from '@/test/fixtures/domain'
+import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
 import { render, screen, waitFor, within } from '@/test/utils/render'
 
 const createSectionMock = vi.fn().mockResolvedValue(undefined)
@@ -165,6 +165,76 @@ describe('CategoriesPage', () => {
         await user.click(screen.getByRole('button', { name: 'Close category dialog' }))
         await user.click(screen.getByRole('button', { name: 'Add category to Other' }))
         expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Other')
+    })
+
+    it('allows editing protected defaults while preserving their IDs and section association', async () => {
+        const user = userEvent.setup()
+        const defaultCategory = createCategory({
+            id: 'default-category',
+            name: 'Uncategorized',
+            icon: 'coins',
+            sectionId: 'section-default',
+            isSystem: true,
+        })
+        const defaultSection = createSectionWithCategories([defaultCategory], {
+            id: 'section-default',
+            name: 'Other',
+            color: 'secondary',
+            isSystem: true,
+        })
+        sectionsData = [defaultSection]
+
+        render(<CategoriesPage />)
+
+        expect(screen.getAllByText('Default')).toHaveLength(2)
+
+        await user.click(screen.getByRole('button', { name: 'Edit section Other' }))
+        expect(screen.getByLabelText(/section name/i)).toHaveValue('Other')
+        expect(screen.getByRole('radio', { name: 'Secondary color' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        )
+        expect(screen.queryByRole('button', { name: 'Delete section' })).not.toBeInTheDocument()
+        await user.clear(screen.getByLabelText(/section name/i))
+        await user.type(screen.getByLabelText(/section name/i), 'General')
+        await user.click(screen.getByRole('radio', { name: 'Info color' }))
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() =>
+            expect(updateSectionMock).toHaveBeenCalledWith({
+                id: 'section-default',
+                input: { name: 'General', color: 'info' },
+            }),
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Edit category Uncategorized' }))
+        expect(
+            screen.getByRole('dialog', {
+                name: 'Edit category',
+                description:
+                    'This is your default category. It cannot be deleted or moved to another section.',
+            }),
+        ).toBeInTheDocument()
+        expect(screen.getByLabelText(/category name/i)).toHaveValue('Uncategorized')
+        expect(screen.getByRole('combobox', { name: 'Section' })).toHaveTextContent('Other')
+        expect(screen.getByRole('combobox', { name: 'Section' })).toBeDisabled()
+        expect(screen.queryByRole('button', { name: 'Delete category' })).not.toBeInTheDocument()
+
+        await user.clear(screen.getByLabelText(/category name/i))
+        await user.type(screen.getByLabelText(/category name/i), 'Miscellaneous')
+        await user.click(screen.getByRole('radio', { name: 'Banknote' }))
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        await waitFor(() =>
+            expect(updateCategoryMock).toHaveBeenCalledWith({
+                id: 'default-category',
+                input: {
+                    name: 'Miscellaneous',
+                    icon: 'banknote',
+                    sectionId: 'section-default',
+                },
+            }),
+        )
     })
 
     it('resets the contextual section when creation moves between sections', async () => {

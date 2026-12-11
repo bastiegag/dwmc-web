@@ -29,6 +29,25 @@ const category: Category = {
     updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
+const defaultSection: SectionWithCategories = {
+    id: 'section-general',
+    name: 'General',
+    color: 'info',
+    isSystem: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    categories: [],
+}
+
+const defaultCategory: Category = {
+    ...category,
+    id: 'category-default',
+    name: 'Miscellaneous',
+    icon: 'banknote',
+    sectionId: defaultSection.id,
+    isSystem: true,
+}
+
 const meta = {
     title: 'Design System/Product/Categories/Category Dialog',
     component: CategoryDialog,
@@ -68,6 +87,20 @@ export const Edit: Story = {
         },
         deleteEntity: category,
         onDelete: fn(),
+    },
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const RenamedDefaultCategory: Story = {
+    args: {
+        mode: 'edit',
+        sections: [defaultSection],
+        initialValues: {
+            name: defaultCategory.name,
+            icon: defaultCategory.icon,
+            sectionId: defaultCategory.sectionId,
+        },
+        deleteEntity: defaultCategory,
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }

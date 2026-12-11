@@ -117,11 +117,11 @@ export const TransactionForm = ({
     useEffect(() => {
         if (type === 'TRANSFER' || categoryId || !categoriesAvailable) return
 
-        const uncategorizedId = sections
+        const defaultCategoryId = sections
             .flatMap((section) => section.categories)
             .find((category) => category.isSystem)?.id
-        if (uncategorizedId) {
-            setValue('categoryId', uncategorizedId, {
+        if (defaultCategoryId) {
+            setValue('categoryId', defaultCategoryId, {
                 shouldDirty: false,
                 shouldTouch: false,
                 shouldValidate: true,

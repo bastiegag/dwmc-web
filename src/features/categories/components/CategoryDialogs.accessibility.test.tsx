@@ -158,7 +158,7 @@ describe('category dialogs accessibility', () => {
 
         const confirmation = await screen.findByRole('alertdialog')
         expect(confirmation).toHaveTextContent(
-            'Transactions using this category will be moved to Uncategorized.',
+            'Transactions using this category will be moved to your default category.',
         )
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
 
@@ -167,22 +167,10 @@ describe('category dialogs accessibility', () => {
         expect(onDelete).not.toHaveBeenCalled()
     })
 
-    it('does not expose delete for create mode or protected entities', () => {
+    it('keeps protected category editable without exposing delete or relocation', () => {
         const systemCategory = createCategory({ isSystem: true })
 
-        const { rerender } = render(
-            <CategoryDialog
-                open
-                mode="create"
-                sections={sections}
-                onOpenChange={vi.fn()}
-                onSubmit={vi.fn()}
-                onDelete={vi.fn()}
-            />,
-        )
-        expect(screen.queryByRole('button', { name: 'Delete category' })).not.toBeInTheDocument()
-
-        rerender(
+        render(
             <CategoryDialog
                 open
                 mode="edit"
@@ -198,6 +186,70 @@ describe('category dialogs accessibility', () => {
                 onDelete={vi.fn()}
             />,
         )
+
+        expect(screen.getByLabelText(/category name/i)).toHaveValue(systemCategory.name)
+        expect(screen.getByRole('combobox', { name: 'Section' })).toBeDisabled()
         expect(screen.queryByRole('button', { name: 'Delete category' })).not.toBeInTheDocument()
+        expect(
+            screen.getByRole('dialog', {
+                name: 'Edit category',
+                description:
+                    'This is your default category. It cannot be deleted or moved to another section.',
+            }),
+        ).toBeInTheDocument()
+    })
+
+    it('keeps a protected default section editable without exposing delete', () => {
+        const systemSection = createSectionWithCategories([], {
+            name: 'General',
+            isSystem: true,
+        })
+
+        render(
+            <SectionDialog
+                open
+                mode="edit"
+                initialValues={{ name: systemSection.name, color: systemSection.color }}
+                deleteEntity={systemSection}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+                onDelete={vi.fn()}
+            />,
+        )
+
+        expect(screen.getByLabelText(/section name/i)).toHaveValue('General')
+        expect(screen.getByRole('radio', { name: 'Success color' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        )
+        expect(screen.queryByRole('button', { name: 'Delete section' })).not.toBeInTheDocument()
+        expect(
+            screen.getByRole('dialog', {
+                name: 'Edit section',
+                description: 'This is your default section. It cannot be deleted.',
+            }),
+        ).toBeInTheDocument()
+    })
+
+    it('describes section deletion using the default section name', async () => {
+        const user = userEvent.setup()
+        const section = createSectionWithCategories([], { name: 'Food' })
+
+        render(
+            <SectionDialog
+                open
+                mode="edit"
+                initialValues={{ name: section.name, color: section.color }}
+                deleteEntity={section}
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+                onDelete={vi.fn()}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Delete section' }))
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+            'Categories in this section will be moved to your default section.',
+        )
     })
 })

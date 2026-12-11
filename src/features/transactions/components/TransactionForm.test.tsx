@@ -373,6 +373,52 @@ describe('TransactionForm', () => {
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'cat-1' }))
     })
 
+    it.each(['INCOME', 'EXPENSE'] as const)(
+        'preselects the renamed system category ID for a new %s transaction',
+        async (type) => {
+            const user = userEvent.setup()
+            const onSubmit = vi.fn()
+            const defaultCategory = createCategory({
+                id: 'default-category-id',
+                name: 'Miscellaneous',
+                icon: 'banknote',
+                isSystem: true,
+            })
+            const sections = [
+                createSectionWithCategories([defaultCategory], {
+                    name: 'General',
+                    color: 'info',
+                    isSystem: true,
+                }),
+            ]
+            const restoreMatchMedia = mockMatchMedia(true)
+
+            render(
+                <TransactionForm
+                    accounts={[createAccount()]}
+                    sections={sections}
+                    onSubmit={onSubmit}
+                />,
+            )
+
+            const categoryTrigger = await screen.findByRole('button', {
+                name: 'Category: Miscellaneous',
+            })
+            expect(categoryTrigger.querySelector('.lucide-banknote')).toBeInTheDocument()
+            expect(categoryTrigger.querySelector('.rounded-full')).toHaveClass('bg-info')
+
+            await chooseOption(user, 'Type', type === 'INCOME' ? 'Income' : 'Expense')
+            await user.type(screen.getByRole('textbox', { name: 'Amount' }), '20')
+            await chooseOption(user, 'Account', 'Checking')
+            await user.click(screen.getByRole('button', { name: 'Save' }))
+            await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+            expect(onSubmit).toHaveBeenCalledWith(
+                expect.objectContaining({ type, categoryId: 'default-category-id' }),
+            )
+            restoreMatchMedia()
+        },
+    )
+
     it('shows an accessible error when a transfer uses the same account twice', async () => {
         const user = userEvent.setup()
 

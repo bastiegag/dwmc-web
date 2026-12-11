@@ -206,14 +206,12 @@ export const CategoriesPage = () => {
                     <SectionList
                         sections={sections}
                         onEditSection={(section) => {
-                            if (section.isSystem) return
                             setActiveSection(section)
                             setSectionFormError(null)
                             setSectionDialogOpen(true)
                         }}
                         onAddCategory={openCreateCategory}
                         onEditCategory={(category) => {
-                            if (category.isSystem) return
                             setActiveCategory(category)
                             setCreateCategorySectionId(null)
                             setCategoryFormError(null)

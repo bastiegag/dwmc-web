@@ -115,6 +115,55 @@ describe('BudgetForm', () => {
         expect(await screen.findByRole('option', { name: 'Groceries' })).toBeEnabled()
     })
 
+    it('keeps the renamed default category available to budget selection by ID', async () => {
+        const user = userEvent.setup()
+        const category = createCategory({
+            id: 'default-category',
+            name: 'Miscellaneous',
+            icon: 'banknote',
+            isSystem: true,
+        })
+        const section = createSectionWithCategories([category], {
+            name: 'General',
+            color: 'info',
+            isSystem: true,
+        })
+        const onSubmit = vi.fn()
+
+        render(
+            <BudgetForm
+                sections={[section]}
+                initialValues={{
+                    categoryId: '',
+                    budgetSectionId: 'budget-section-1',
+                    month: '2026-06',
+                    amount: '100',
+                }}
+                budgetSections={budgetSections}
+                existingBudgets={[]}
+                submitLabel="Create budget"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        const categoryField = screen.getByRole('combobox', { name: 'Category' })
+        await user.click(categoryField)
+        const option = await screen.findByRole('option', { name: 'Miscellaneous' })
+        expect(option).toBeEnabled()
+        expect(option.querySelector('.lucide-banknote')).toBeInTheDocument()
+        await user.click(option)
+        await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+        await waitFor(() => {
+            expect(onSubmit).toHaveBeenCalledWith({
+                categoryId: 'default-category',
+                budgetSectionId: 'budget-section-1',
+                month: '2026-06',
+                amount: 100,
+            })
+        })
+    })
+
     it('excludes categories already budgeted in another section', async () => {
         const user = userEvent.setup()
         const groceries = createCategory({ id: 'cat-1', name: 'Groceries' })

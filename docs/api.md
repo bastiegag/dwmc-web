@@ -58,9 +58,10 @@ those transactions.
 DELETE endpoints permanently remove accounts, transactions, categories,
 sections, and budgets. Deleting a transaction reverses its effect on account
 balances. Deleting a category reassigns its transactions to the protected
-Uncategorized category and removes its budgets. Deleting a section moves its
-categories to the protected Other section. Protected system records cannot be
-renamed or deleted.
+default category and removes its budgets. Deleting a section moves its
+categories to the protected default section. Protected system categories and
+sections can be customized but cannot be deleted; a protected category cannot
+be moved to another section.
 
 Errors use:
 

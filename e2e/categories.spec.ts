@@ -154,6 +154,344 @@ test('authenticated users can manage Sections and Categories', async ({ page }) 
     await expect(page.getByRole('heading', { name: 'Food' })).not.toBeVisible()
 })
 
+test('renames protected defaults without changing their identity or transaction relationships', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 0, 15, 12) })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await mockAuthenticatedSession(page)
+
+    const timestamp = '2026-01-01T00:00:00.000Z'
+    type MockCategory = {
+        id: string
+        name: string
+        icon: string
+        sectionId: string
+        isSystem: boolean
+        createdAt: string
+        updatedAt: string
+    }
+    type MockSection = {
+        id: string
+        name: string
+        color: string
+        isSystem: boolean
+        categories: MockCategory[]
+        createdAt: string
+        updatedAt: string
+    }
+    type MockTransaction = {
+        id: string
+        type: 'INCOME' | 'EXPENSE'
+        amount: number
+        date: string
+        merchant: string | null
+        note: string | null
+        accountId: string
+        fromAccountId: null
+        toAccountId: null
+        categoryId: string
+        createdAt: string
+        updatedAt: string
+    }
+
+    const defaultCategory: MockCategory = {
+        id: 'category-default',
+        name: 'Uncategorized',
+        icon: 'coins',
+        sectionId: 'section-default',
+        isSystem: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    let sections: MockSection[] = [
+        {
+            id: 'section-default',
+            name: 'Other',
+            color: 'secondary',
+            isSystem: true,
+            categories: [defaultCategory],
+            createdAt: timestamp,
+            updatedAt: timestamp,
+        },
+        {
+            id: 'section-food',
+            name: 'Food',
+            color: 'success',
+            isSystem: false,
+            categories: [
+                {
+                    id: 'category-groceries',
+                    name: 'Groceries',
+                    icon: 'shopping-cart',
+                    sectionId: 'section-food',
+                    isSystem: false,
+                    createdAt: timestamp,
+                    updatedAt: timestamp,
+                },
+            ],
+            createdAt: timestamp,
+            updatedAt: timestamp,
+        },
+    ]
+    const account = {
+        id: 'account-checking',
+        name: 'Checking',
+        currentBalance: 1000,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    let transactions: MockTransaction[] = [
+        {
+            id: 'transaction-before-rename',
+            type: 'EXPENSE',
+            amount: 25,
+            date: '2026-01-10',
+            merchant: 'Legacy expense',
+            note: null,
+            accountId: account.id,
+            fromAccountId: null,
+            toAccountId: null,
+            categoryId: defaultCategory.id,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+        },
+    ]
+    let sectionUpdateBody: { name?: string; color?: string } | undefined
+    let categoryUpdateBody: { name?: string; icon?: string; sectionId?: string } | undefined
+    let createdTransactionBody:
+        | {
+              type: 'INCOME' | 'EXPENSE'
+              amount: number
+              date: string
+              accountId: string
+              categoryId: string
+              merchant: string | null
+              note: string | null
+          }
+        | undefined
+    const deleteRequests: string[] = []
+
+    const allCategories = () => sections.flatMap((section) => section.categories)
+    const serializeTransaction = (transaction: MockTransaction) => {
+        const category = allCategories().find(({ id }) => id === transaction.categoryId)
+        return {
+            ...transaction,
+            account,
+            category: category
+                ? {
+                      id: category.id,
+                      name: category.name,
+                      icon: category.icon,
+                      sectionId: category.sectionId,
+                  }
+                : null,
+        }
+    }
+
+    await page.route(/\/api\/v1\/sections(?:\?.*)?$/, (route) =>
+        route.request().method() === 'GET'
+            ? route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ data: sections, nextCursor: null }),
+              })
+            : route.fulfill({ status: 405 }),
+    )
+    await page.route(/\/api\/v1\/sections\/[^/]+$/, async (route) => {
+        const id = route.request().url().split('/').pop()
+        if (route.request().method() === 'PATCH' && id) {
+            sectionUpdateBody = (await route.request().postDataJSON()) as {
+                name?: string
+                color?: string
+            }
+            sections = sections.map((section) =>
+                section.id === id ? { ...section, ...sectionUpdateBody } : section,
+            )
+            const updated = sections.find((section) => section.id === id)
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ data: updated }),
+            })
+        }
+        if (route.request().method() === 'DELETE') {
+            deleteRequests.push(id ?? 'unknown section')
+            return route.fulfill({ status: 204 })
+        }
+        return route.fulfill({ status: 405 })
+    })
+    await page.route(/\/api\/v1\/categories(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: allCategories(), nextCursor: null }),
+        }),
+    )
+    await page.route(/\/api\/v1\/categories\/[^/]+$/, async (route) => {
+        const id = route.request().url().split('/').pop()
+        if (route.request().method() === 'PATCH' && id) {
+            categoryUpdateBody = (await route.request().postDataJSON()) as {
+                name?: string
+                icon?: string
+                sectionId?: string
+            }
+            let updatedCategory: MockCategory | undefined
+            sections = sections.map((section) => ({
+                ...section,
+                categories: section.categories.map((category) => {
+                    if (category.id !== id) return category
+                    updatedCategory = { ...category, ...categoryUpdateBody }
+                    return updatedCategory
+                }),
+            }))
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ data: updatedCategory }),
+            })
+        }
+        if (route.request().method() === 'DELETE') {
+            deleteRequests.push(id ?? 'unknown category')
+            return route.fulfill({ status: 204 })
+        }
+        return route.fulfill({ status: 405 })
+    })
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [account] }),
+        }),
+    )
+    await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, async (route) => {
+        if (route.request().method() === 'POST') {
+            createdTransactionBody = (await route.request().postDataJSON()) as NonNullable<
+                typeof createdTransactionBody
+            >
+            const transaction: MockTransaction = {
+                id: 'transaction-created',
+                ...createdTransactionBody,
+                fromAccountId: null,
+                toAccountId: null,
+                createdAt: timestamp,
+                updatedAt: timestamp,
+            }
+            transactions = [...transactions, transaction]
+            return route.fulfill({
+                status: 201,
+                contentType: 'application/json',
+                body: JSON.stringify({ data: serializeTransaction(transaction) }),
+            })
+        }
+        const url = new URL(route.request().url())
+        const month = url.searchParams.get('month')
+        const categoryId = url.searchParams.get('categoryId')
+        const filtered = transactions.filter(
+            (transaction) =>
+                (!month || transaction.date.startsWith(month)) &&
+                (!categoryId || transaction.categoryId === categoryId),
+        )
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: filtered.map(serializeTransaction),
+                meta: {
+                    page: 1,
+                    pageSize: 25,
+                    total: filtered.length,
+                    totalPages: filtered.length ? 1 : 0,
+                },
+            }),
+        })
+    })
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/categories')
+
+    await expect(page.getByRole('button', { name: 'Edit section Other' })).toBeVisible()
+    await page.getByRole('button', { name: 'Edit section Other' }).click()
+    const defaultSectionDialog = page.getByRole('dialog', { name: 'Edit section' })
+    await expect(defaultSectionDialog).toContainText('This is your default section')
+    await expect(defaultSectionDialog.getByRole('button', { name: 'Delete section' })).toHaveCount(
+        0,
+    )
+    await defaultSectionDialog.getByLabel('Section name').fill('General')
+    await defaultSectionDialog.getByRole('radio', { name: 'Info color' }).click()
+    await defaultSectionDialog.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page.getByRole('heading', { name: 'General' })).toBeVisible()
+    expect(sectionUpdateBody).toEqual({ name: 'General', color: 'info' })
+    expect(sections[0]).toMatchObject({
+        id: 'section-default',
+        isSystem: true,
+        categories: [{ id: 'category-default', sectionId: 'section-default' }],
+    })
+
+    await expect(page.getByText('Default', { exact: true })).toHaveCount(2)
+    await page.getByRole('button', { name: 'Edit category Uncategorized' }).click()
+    const defaultCategoryDialog = page.getByRole('dialog', { name: 'Edit category' })
+    const categorySection = defaultCategoryDialog.getByRole('combobox', { name: 'Section' })
+    await expect(categorySection).toContainText('General')
+    await expect(categorySection).toBeDisabled()
+    await expect(
+        defaultCategoryDialog.getByRole('button', { name: 'Delete category' }),
+    ).toHaveCount(0)
+    await defaultCategoryDialog.getByLabel('Category name').fill('Miscellaneous')
+    await chooseIconOption(page, 'Icon', 'Banknote')
+    await defaultCategoryDialog.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page.getByRole('button', { name: 'Edit category Miscellaneous' })).toBeVisible()
+    expect(categoryUpdateBody).toEqual({
+        name: 'Miscellaneous',
+        icon: 'banknote',
+        sectionId: 'section-default',
+    })
+    expect(sections[0]).toMatchObject({
+        id: 'section-default',
+        isSystem: true,
+        categories: [
+            {
+                id: 'category-default',
+                name: 'Miscellaneous',
+                icon: 'banknote',
+                sectionId: 'section-default',
+                isSystem: true,
+            },
+        ],
+    })
+    await expect(page.getByText('Default', { exact: true })).toHaveCount(2)
+
+    expect(deleteRequests).toEqual([])
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/transactions/list?month=2026-01')
+    const legacyRow = page.getByRole('button').filter({ hasText: 'Legacy expense' })
+    await expect(legacyRow).toContainText('Miscellaneous')
+    await expect(legacyRow.locator('.lucide-banknote')).toBeVisible()
+
+    await page.getByTestId('primary-action-button').click()
+    const transactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    const categoryTrigger = transactionDialog.getByRole('button', {
+        name: 'Category: Miscellaneous',
+    })
+    await expect(categoryTrigger).toBeVisible()
+    await expect(categoryTrigger.locator('.lucide-banknote')).toBeVisible()
+    await transactionDialog.getByLabel('Amount').fill('40')
+    await chooseOption(page, 'Account', 'Checking')
+    await transactionDialog.getByLabel('Merchant (optional)').fill('New expense')
+    await transactionDialog.getByRole('button', { name: 'Save' }).click()
+    await expect.poll(() => createdTransactionBody?.categoryId).toBe('category-default')
+    await expect(page.getByText('New expense')).toBeVisible()
+
+    await page.goto('/transactions/list?month=2026-01&categoryId=category-default')
+    await expect(page.getByText('Legacy expense')).toBeVisible()
+    await expect(page.getByText('New expense')).toBeVisible()
+})
+
 test('a new user can create a section and then organize a category inside it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await mockAuthenticatedSession(page)

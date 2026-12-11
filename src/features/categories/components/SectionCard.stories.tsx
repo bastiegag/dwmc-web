@@ -85,12 +85,21 @@ export const LongName: Story = {
     },
 }
 
-export const ProtectedDefaults: Story = {
+export const RenamedDefaultSection: Story = {
     args: {
         section: {
             ...section,
+            name: 'General',
+            color: 'info',
             isSystem: true,
-            categories: categories.map((category) => ({ ...category, isSystem: true })),
+            categories: [
+                {
+                    ...categories[0],
+                    name: 'Miscellaneous',
+                    icon: 'banknote',
+                    isSystem: true,
+                },
+            ],
         },
     },
 }

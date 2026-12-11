@@ -42,8 +42,15 @@ export const HomeIcon: Story = {
     args: { category: { ...category, icon: 'house' } },
 }
 
-export const ProtectedCategory: Story = {
-    args: { category: { ...category, isSystem: true } },
+export const RenamedDefaultCategory: Story = {
+    args: {
+        category: {
+            ...category,
+            name: 'Miscellaneous',
+            icon: 'banknote',
+            isSystem: true,
+        },
+    },
 }
 
 export const Actions: Story = { args: { onEdit: fn() } }
