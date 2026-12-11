@@ -106,6 +106,55 @@ export const MissingCategory: Story = {
     },
 }
 
+export const TransferAndMissingDescriptions: Story = {
+    args: {
+        transactions: [
+            {
+                id: 'transaction-transfer',
+                type: 'TRANSFER',
+                amount: 500,
+                date: '2026-06-20T12:00:00.000Z',
+                merchant: null,
+                note: null,
+                accountId: 'account-chequing',
+                categoryId: null,
+                account: {
+                    id: 'account-chequing',
+                    name: 'Household account',
+                    isSystem: true,
+                    color: 'primary',
+                    icon: 'wallet',
+                },
+                category: null,
+            },
+            {
+                id: 'transaction-transfer-note',
+                type: 'TRANSFER',
+                amount: 200,
+                date: '2026-06-18T12:00:00.000Z',
+                merchant: null,
+                note: 'Move savings to reserve',
+                accountId: null,
+                categoryId: null,
+                account: null,
+                category: null,
+            },
+            {
+                id: 'transaction-no-description',
+                type: 'EXPENSE',
+                amount: 25,
+                date: '2026-06-12T12:00:00.000Z',
+                merchant: ' \t ',
+                note: '',
+                accountId: null,
+                categoryId: null,
+                account: null,
+                category: null,
+            },
+        ],
+    },
+}
+
 export const Mobile: Story = {
     ...Default,
     render: (args) => (

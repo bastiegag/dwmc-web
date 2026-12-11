@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { formatCurrency } from '@/lib/format-currency'
-import { render, screen } from '@/test/utils/render'
+import { render, screen, within } from '@/test/utils/render'
 
 import { TransactionRow } from './TransactionRow'
 
@@ -76,4 +76,28 @@ describe('TransactionRow', () => {
         expect(screen.queryByText('Nov 6, 2026')).not.toBeInTheDocument()
         expect(screen.getByRole('img', { name: 'expense transaction' })).toBeInTheDocument()
     })
+
+    it.each([null, '', ' \t ', undefined])(
+        'omits an empty description while retaining accessible row details (%s)',
+        (description) => {
+            render(
+                <TransactionRow
+                    type="EXPENSE"
+                    amount={84.32}
+                    date="2026-11-06"
+                    description={description}
+                    secondaryText="Groceries · Main account"
+                    onSelect={() => undefined}
+                />,
+            )
+
+            const row = screen.getByRole('button', {
+                name: /EXPENSE.*Groceries.*Main account/,
+            })
+            expect(row).toBeVisible()
+            expect(within(row).getByText('EXPENSE')).toBeInTheDocument()
+            expect(row.querySelector('.text-sm.font-medium.leading-snug')).not.toBeInTheDocument()
+            expect(row).toHaveAccessibleName(/EXPENSE.*Groceries.*Main account/)
+        },
+    )
 })

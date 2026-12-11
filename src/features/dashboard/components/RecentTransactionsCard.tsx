@@ -1,7 +1,7 @@
 import { AppLink, Card } from '@/components/ui'
 
 import type { SummaryRecentTransaction } from '@/features/dashboard/types/summary.types'
-import { TransactionRow } from '@/features/transactions'
+import { getTransactionDescription, TransactionRow } from '@/features/transactions'
 
 type Props = {
     transactions: SummaryRecentTransaction[]
@@ -10,8 +10,8 @@ type Props = {
     onEdit: (transactionId: string) => void
 }
 
-const getSecondaryText = (transaction: SummaryRecentTransaction): string => {
-    if (transaction.type === 'TRANSFER') return 'Transfer'
+const getSecondaryText = (transaction: SummaryRecentTransaction): string | undefined => {
+    if (transaction.type === 'TRANSFER') return undefined
 
     const category =
         transaction.category?.name ??
@@ -30,10 +30,7 @@ const RecentTransactionItem = function RecentTransactionItem({
     sectionColorsById,
     onEdit,
 }: RecentTransactionItemProps) {
-    const description =
-        transaction.merchant ??
-        transaction.note ??
-        (transaction.type === 'TRANSFER' ? 'Transfer' : 'No description')
+    const description = getTransactionDescription(transaction.merchant, transaction.note)
 
     return (
         <li>

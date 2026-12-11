@@ -57,9 +57,100 @@ describe('TransactionItem', () => {
         render(<TransactionItem transaction={transaction} onEdit={vi.fn()} />)
 
         expect(screen.getByText('not-a-date')).toBeInTheDocument()
-        expect(screen.getByText('Transfer')).toBeInTheDocument()
+        expect(screen.getByText('TRANSFER')).toBeInTheDocument()
         expect(screen.getByText('Deleted account → Deleted account')).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /Transfer/ })).toBeInTheDocument()
+        expect(screen.queryByText('Transfer', { exact: true })).not.toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: /TRANSFER.*Deleted account.*Deleted account/ }),
+        ).toBeInTheDocument()
+    })
+
+    it.each([
+        ['INCOME', 'Payroll'],
+        ['EXPENSE', 'Neighbourhood Market'],
+    ] as const)('uses the %s merchant before its note', (type, merchant) => {
+        render(
+            <TransactionItem
+                transaction={createTransaction({
+                    type,
+                    merchant,
+                    note: 'Additional user note',
+                })}
+                onEdit={vi.fn()}
+            />,
+        )
+
+        expect(screen.getByText(merchant)).toBeInTheDocument()
+        expect(screen.queryByText('Additional user note')).not.toBeInTheDocument()
+    })
+
+    it.each([null, '', ' \t '])(
+        'uses the note when the merchant is absent or blank (%s)',
+        (merchant) => {
+            render(
+                <TransactionItem
+                    transaction={createTransaction({ merchant, note: 'Useful user note' })}
+                    onEdit={vi.fn()}
+                />,
+            )
+
+            expect(screen.getByText('Useful user note')).toBeInTheDocument()
+        },
+    )
+
+    it.each([null, '', ' \t '])(
+        'does not invent a description when merchant and note are blank (%s)',
+        (emptyValue) => {
+            render(
+                <TransactionItem
+                    transaction={createTransaction({
+                        merchant: emptyValue,
+                        note: emptyValue,
+                    })}
+                    onEdit={vi.fn()}
+                />,
+            )
+
+            const row = screen.getByRole('button', {
+                name: /EXPENSE.*Groceries.*Checking/,
+            })
+            expect(screen.getByText('EXPENSE')).toBeInTheDocument()
+            expect(screen.queryByText('No description')).not.toBeInTheDocument()
+            expect(row.querySelector('.text-sm.font-medium.leading-snug')).not.toBeInTheDocument()
+        },
+    )
+
+    it('shows a transfer note without repeating its type and preserves account direction', () => {
+        const transaction = createTransaction({
+            type: 'TRANSFER',
+            merchant: null,
+            note: 'Move savings to the reserve',
+            accountId: null,
+            account: null,
+            categoryId: null,
+            category: null,
+            fromAccount: {
+                id: 'main',
+                name: 'Main account',
+                isSystem: true,
+                color: 'primary',
+                icon: 'wallet',
+            },
+            toAccount: {
+                id: 'savings',
+                name: 'Savings',
+                isSystem: false,
+                color: 'success',
+                icon: 'piggy-bank',
+            },
+        })
+
+        render(<TransactionItem transaction={transaction} onEdit={vi.fn()} />)
+
+        expect(screen.getByText('Move savings to the reserve')).toBeInTheDocument()
+        expect(screen.getByText('TRANSFER')).toBeInTheDocument()
+        expect(screen.getByText('Main account → Savings')).toBeInTheDocument()
+        expect(screen.queryByText('Transfer', { exact: true })).not.toBeInTheDocument()
     })
 
     it.each(['INCOME', 'EXPENSE'] as const)(

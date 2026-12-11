@@ -64,8 +64,18 @@ export const Transfer: Story = {
         type: 'TRANSFER',
         amount: 500,
         date: '2026-11-06',
-        description: 'Transfer',
         secondaryText: 'Chequing → Savings',
+    },
+}
+
+export const NoDescription: Story = {
+    args: {
+        type: 'EXPENSE',
+        amount: 84.32,
+        date: '2026-11-06',
+        secondaryText: 'Groceries · Chequing',
+        categoryIcon: 'shopping-cart',
+        sectionColor: 'secondary',
     },
 }
 

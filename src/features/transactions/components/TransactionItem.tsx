@@ -1,4 +1,5 @@
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+import { getTransactionDescription } from '@/features/transactions/utils/transaction-description'
 
 import { TransactionRow } from './TransactionRow'
 
@@ -24,10 +25,7 @@ export const TransactionItem = ({
         type === 'TRANSFER'
             ? `${transaction.fromAccount?.name ?? 'Deleted account'} → ${transaction.toAccount?.name ?? 'Deleted account'}`
             : `${categoryLabel} · ${accountLabel}`
-    const description =
-        transaction.merchant ??
-        transaction.note ??
-        (type === 'TRANSFER' ? 'Transfer' : 'No description')
+    const description = getTransactionDescription(transaction.merchant, transaction.note)
 
     return (
         <TransactionRow

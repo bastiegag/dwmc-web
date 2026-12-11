@@ -40,6 +40,34 @@ const withTransaction = (overrides: Partial<Transaction>): Transaction => ({
     ...overrides,
 })
 
+const transferTransaction = withTransaction({
+    id: 'transaction-transfer',
+    type: 'TRANSFER',
+    amount: 500,
+    merchant: null,
+    note: null,
+    categoryId: null,
+    category: null,
+    accountId: null,
+    account: null,
+    fromAccountId: 'account-chequing',
+    toAccountId: 'account-savings',
+    fromAccount: {
+        id: 'account-chequing',
+        name: 'Household account',
+        isSystem: true,
+        color: 'destructive',
+        icon: 'wallet',
+    },
+    toAccount: {
+        id: 'account-savings',
+        name: 'Long-term savings',
+        isSystem: false,
+        color: 'success',
+        icon: 'piggy-bank',
+    },
+})
+
 const meta = {
     title: 'Design System/Product/Transactions/Transaction Item',
     component: TransactionItem,
@@ -85,33 +113,14 @@ export const Income: Story = {
     },
 }
 export const Transfer: Story = {
+    args: { transaction: transferTransaction },
+}
+export const TransferWithNote: Story = {
     args: {
-        transaction: withTransaction({
-            id: 'transaction-transfer',
-            type: 'TRANSFER',
-            amount: 500,
-            merchant: null,
-            categoryId: null,
-            category: null,
-            accountId: null,
-            account: null,
-            fromAccountId: 'account-chequing',
-            toAccountId: 'account-savings',
-            fromAccount: {
-                id: 'account-chequing',
-                name: 'Household account',
-                isSystem: true,
-                color: 'destructive',
-                icon: 'wallet',
-            },
-            toAccount: {
-                id: 'account-savings',
-                name: 'Long-term savings',
-                isSystem: false,
-                color: 'success',
-                icon: 'piggy-bank',
-            },
-        }),
+        transaction: {
+            ...transferTransaction,
+            note: 'Reserve account transfer',
+        },
     },
 }
 export const LongDescription: Story = {

@@ -20,12 +20,7 @@ export const TransactionIconBadge = ({ type, categoryIcon, sectionColor, size = 
             : undefined
 
     const Icon = type === 'TRANSFER' ? ArrowLeftRight : (categoryIconOption?.Component ?? Wallet)
-    const color =
-        type === 'TRANSFER'
-            ? 'info'
-            : categoryIconOption && isSemanticColor(sectionColor)
-              ? sectionColor
-              : null
+    const color = categoryIconOption && isSemanticColor(sectionColor) ? sectionColor : null
     const colorClassName = color ? getSemanticColorClassName(color) : undefined
 
     return (

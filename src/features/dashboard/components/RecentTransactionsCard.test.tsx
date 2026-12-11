@@ -99,6 +99,50 @@ describe('RecentTransactionsCard', () => {
         expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass('bg-muted')
     })
 
+    it('omits synthetic descriptions and account direction not present in the Dashboard response', () => {
+        const transferWithoutNote: SummaryRecentTransaction = {
+            ...transactions[0],
+            id: 'transfer-without-note',
+            type: 'TRANSFER',
+            merchant: null,
+            note: null,
+            categoryId: null,
+            category: null,
+        }
+        const transferWithNote: SummaryRecentTransaction = {
+            ...transferWithoutNote,
+            id: 'transfer-with-note',
+            note: 'Reserve account transfer',
+            account: null,
+        }
+        const missingDescription: SummaryRecentTransaction = {
+            ...transactions[0],
+            id: 'missing-description',
+            merchant: ' \t ',
+            note: '',
+            account: null,
+            categoryId: null,
+            category: null,
+        }
+
+        render(
+            <RecentTransactionsCard
+                transactions={[transferWithoutNote, transferWithNote, missingDescription]}
+                month="2026-11"
+                onEdit={vi.fn()}
+            />,
+        )
+
+        const list = screen.getByRole('list', { name: 'Recent transactions' })
+        const transferRows = within(list).getAllByRole('button', { name: /TRANSFER/ })
+        expect(transferRows).toHaveLength(2)
+        expect(transferRows[0]).not.toHaveAccessibleName(/Household account/)
+        expect(screen.getAllByText('TRANSFER')).toHaveLength(2)
+        expect(screen.getByText('Reserve account transfer')).toBeInTheDocument()
+        expect(screen.queryByText('Transfer', { exact: true })).not.toBeInTheDocument()
+        expect(screen.queryByText('No description')).not.toBeInTheDocument()
+    })
+
     it('keeps the card and navigation for an empty recent list', () => {
         render(<RecentTransactionsCard transactions={[]} month="2026-11" onEdit={vi.fn()} />, {
             initialEntries: ['/dashboard?month=2026-05'],

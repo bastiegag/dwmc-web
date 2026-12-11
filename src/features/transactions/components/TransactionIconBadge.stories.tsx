@@ -33,6 +33,14 @@ export const MissingCategory: Story = {
 }
 
 export const Transfer: Story = { args: { type: 'TRANSFER' } }
+export const DarkTransfer: Story = {
+    args: { type: 'TRANSFER' },
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <TransactionIconBadge {...args} />
+        </div>
+    ),
+}
 export const DarkTheme: Story = {
     args: Expense.args,
     render: (args) => (

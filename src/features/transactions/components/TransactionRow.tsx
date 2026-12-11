@@ -15,7 +15,7 @@ type Props = {
     type: TransactionType
     amount: number
     date: string
-    description: string
+    description?: string | null
     secondaryText?: string
     categoryIcon?: string | null
     sectionColor?: string | null
@@ -38,6 +38,7 @@ export const TransactionRow = ({
 }: Props) => {
     const dateKey = getTransactionDateKey(date)
     const dateTime = isValidDateOnly(dateKey) ? dateKey : undefined
+    const hasDescription = Boolean(description?.trim())
 
     const content = (
         <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -49,9 +50,11 @@ export const TransactionRow = ({
             />
             <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
                 <span className="min-w-0 flex-1">
-                    <span className="block break-words text-sm font-medium leading-snug">
-                        {description}
-                    </span>
+                    {hasDescription ? (
+                        <span className="block break-words text-sm font-medium leading-snug">
+                            {description}
+                        </span>
+                    ) : null}
                     <span className="block break-words text-xs text-muted-foreground">
                         <span className="font-semibold tracking-wide">{type}</span>
                         {secondaryText ? (

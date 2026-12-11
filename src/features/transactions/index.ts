@@ -16,6 +16,7 @@ export {
     getRememberedTransactionDate,
     rememberTransactionDate,
 } from './utils/transaction-date-storage'
+export { getTransactionDescription } from './utils/transaction-description'
 export {
     createTransactionFormValues,
     toTransactionFormValues,
