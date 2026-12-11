@@ -9,6 +9,7 @@ describe('Progress', () => {
         render(<Progress value={150} />)
 
         expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
+            width: '100%',
             transform: 'translateX(-0%)',
         })
     })

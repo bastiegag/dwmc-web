@@ -45,22 +45,30 @@ describe('AccountCard', () => {
         expect(onEdit).toHaveBeenCalledTimes(2)
     })
 
-    it('renders savings goal progress clamped to 100 percent', () => {
+    it.each([
+        { name: 'partial', currentBalance: 250, value: '25', text: '25% complete' },
+        { name: 'complete', currentBalance: 1000, value: '100', text: '100% complete' },
+        { name: 'exceeded', currentBalance: 1250, value: '100', text: '125% complete' },
+    ])('renders $name savings goal progress accurately', ({ currentBalance, value, text }) => {
         const account = createAccount({
-            goal: 100,
-            currentBalance: 150,
+            goal: 1000,
+            currentBalance,
         })
 
         render(<AccountCard account={account} onEdit={vi.fn()} />)
 
         expect(screen.getByText('Savings goal')).toBeInTheDocument()
-        expect(screen.getByText(/100,00/)).toBeInTheDocument()
+        expect(screen.getAllByText(/1.?000,00/).length).toBeGreaterThan(0)
         expect(
             screen.getByRole('progressbar', {
                 name: `Progress toward savings goal for ${account.name}`,
             }),
-        ).toHaveAttribute('aria-valuetext', '100% complete')
-        expect(screen.queryByText('100% complete')).not.toBeInTheDocument()
+        ).toHaveAttribute('aria-valuenow', value)
+        expect(
+            screen.getByRole('progressbar', {
+                name: `Progress toward savings goal for ${account.name}`,
+            }),
+        ).toHaveAttribute('aria-valuetext', text)
     })
 
     it('shows goals on any account and omits invalid or absent goals', () => {
@@ -143,7 +151,8 @@ describe('AccountCard', () => {
         const progress = screen.getByRole('progressbar', {
             name: `Progress toward savings goal for ${account.name}`,
         })
-        expect(progress).toHaveAttribute('aria-valuetext', '0% complete')
+        expect(progress).toHaveAttribute('aria-valuenow', '0')
+        expect(progress).toHaveAttribute('aria-valuetext', '-2.5% complete')
         expect(progress).toHaveClass('h-1.5')
         expect(progress.querySelector('.progress-stripe')).toHaveClass('bg-secondary')
     })

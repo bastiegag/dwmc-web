@@ -30,12 +30,14 @@ describe('calculateAccountsSummary', () => {
             goal: 1000,
         })
 
-        expect(calculateAccountsSummary([activeAccount, additionalGoal])).toEqual({
+        expect(calculateAccountsSummary([activeAccount, additionalGoal])).toMatchObject({
             netBalance: 515.25,
             positiveBalances: 515.25,
             negativeBalances: 0,
-            savingsGoalProgress: 46.84,
         })
+        expect(
+            calculateAccountsSummary([activeAccount, additionalGoal]).savingsGoalProgress,
+        ).toBeCloseTo(46.8409, 3)
     })
 
     it('calculates weighted goal progress from eligible balances and goals', () => {
@@ -45,7 +47,7 @@ describe('calculateAccountsSummary', () => {
             createAccount({ id: 'no-goal', currentBalance: 9000 }),
         ]
 
-        expect(calculateAccountsSummary(accounts).savingsGoalProgress).toBe(10.78)
+        expect(calculateAccountsSummary(accounts).savingsGoalProgress).toBeCloseTo(10.7867, 3)
     })
 
     it('preserves negative goal-account balances and returns zeros for no accounts', () => {

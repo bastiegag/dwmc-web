@@ -1,4 +1,5 @@
 import type { Account } from '@/features/accounts/types/account.types'
+import { calculateSavingsGoalProgress } from '@/features/accounts/utils/calculate-savings-goal-progress'
 
 import { fromMoneyCents, toMoneyCents } from '@/shared/money'
 
@@ -28,13 +29,15 @@ export const calculateAccountsSummary = (accounts: Account[]): AccountsSummaryVa
         }
     }
 
+    const savingsGoalProgress = calculateSavingsGoalProgress(
+        fromMoneyCents(eligibleBalanceCents),
+        fromMoneyCents(eligibleGoalCents),
+    )
+
     return {
         netBalance: fromMoneyCents(netBalanceCents),
         positiveBalances: fromMoneyCents(positiveBalanceCents),
         negativeBalances: fromMoneyCents(negativeBalanceCents),
-        savingsGoalProgress:
-            eligibleGoalCents === 0n
-                ? 0
-                : Number((eligibleBalanceCents * 10000n) / eligibleGoalCents) / 100,
+        savingsGoalProgress: savingsGoalProgress.percentage ?? 0,
     }
 }

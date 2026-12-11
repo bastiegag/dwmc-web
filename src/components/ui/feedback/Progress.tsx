@@ -60,6 +60,7 @@ export const Progress = forwardRef<ComponentRef<typeof ProgressPrimitive.Root>, 
                         indicatorClassName,
                     )}
                     style={{
+                        width: '100%',
                         transform: isIndeterminate
                             ? 'translateX(0%)'
                             : `translateX(-${100 - (progress ?? 0)}%)`,

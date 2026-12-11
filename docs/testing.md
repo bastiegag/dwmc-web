@@ -71,6 +71,9 @@ When changing these areas, preserve or extend the relevant behavior:
 - Transaction forms use the selected month for default dates.
 - Budget progress derives usage from backend planned and spent amounts; visual
   progress is clamped without changing backend financial values.
+- Savings goal progress derives from cent-normalized account balances and goals;
+  account cards clamp only the rendered indicator, while summaries retain the
+  weighted aggregate percentage.
 - Mutation hooks invalidate every known affected query family, including cross-feature dependencies.
 - The contextual primary action registers and clears page actions.
 - Auth flows expose accessible validation and error states.

@@ -3,6 +3,7 @@ import { Wallet } from 'lucide-react'
 import { Card, Progress } from '@/components/ui'
 
 import type { Account } from '@/features/accounts/types/account.types'
+import { calculateSavingsGoalProgress } from '@/features/accounts/utils/calculate-savings-goal-progress'
 
 import { formatCurrency } from '@/lib/format-currency'
 import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
@@ -22,16 +23,12 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
     const colorClassName = hasValidColor ? getSemanticColorClassName(account.color) : undefined
 
     const { currentBalance, goal } = account
-    const savingsGoal =
-        goal !== null &&
-        goal !== undefined &&
-        typeof goal === 'number' &&
-        Number.isFinite(goal) &&
-        goal > 0
-            ? goal
-            : null
-    const progress =
-        savingsGoal === null ? 0 : Math.max(0, Math.min(100, (currentBalance / savingsGoal) * 100))
+    const savingsGoalProgress = calculateSavingsGoalProgress(currentBalance, goal)
+    const savingsGoal = typeof goal === 'number' && Number.isFinite(goal) && goal > 0 ? goal : null
+    const progressText =
+        savingsGoalProgress.percentage === null
+            ? 'Progress unavailable'
+            : `${new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 }).format(savingsGoalProgress.percentage)}% complete`
 
     return (
         <Card className="relative overflow-hidden transition-colors hover:bg-accent/50 motion-reduce:transition-none">
@@ -67,7 +64,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                             </span>
                         </div>
                         <Progress
-                            value={progress}
+                            value={savingsGoalProgress.visualProgress}
                             color={hasValidColor ? account.color : 'primary'}
                             className="h-1.5"
                             style={
@@ -78,7 +75,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                                     : undefined
                             }
                             aria-label={`Progress toward savings goal for ${account.name}`}
-                            aria-valuetext={`${Math.round(progress)}% complete`}
+                            aria-valuetext={progressText}
                         />
                     </div>
                 ) : null}

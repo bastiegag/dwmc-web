@@ -263,6 +263,79 @@ test('manual balance edits use the account PATCH request', async ({ page }) => {
     ])
 })
 
+test('updates savings goal progress after editing the account balance', async ({ page }) => {
+    await mockAuthenticatedSession(page)
+
+    let account: Account = {
+        id: 'account-savings-progress',
+        name: 'Savings goal account',
+        currentBalance: 250,
+        goal: 1000,
+        color: 'primary',
+        icon: 'wallet',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [account] }),
+        }),
+    )
+    await page.route('**/api/v1/accounts/**', async (route) => {
+        if (route.request().method() === 'PATCH') {
+            account = {
+                ...account,
+                ...(await route.request().postDataJSON()),
+            } as Account
+        }
+
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: account }),
+        })
+    })
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/accounts')
+
+    const card = page.getByRole('button', { name: 'Edit Savings goal account' }).locator('..')
+    const progress = card.locator('[role="progressbar"]')
+    const indicator = card.locator('.progress-stripe')
+    const visibleProgress = async () => {
+        const [trackBox, indicatorBox] = await Promise.all([
+            progress.boundingBox(),
+            indicator.boundingBox(),
+        ])
+        if (!trackBox || !indicatorBox) return null
+        const visibleWidth =
+            Math.min(indicatorBox.x + indicatorBox.width, trackBox.x + trackBox.width) - trackBox.x
+        return Math.round((visibleWidth / trackBox.width) * 100)
+    }
+
+    await expect(progress).toHaveAttribute('aria-valuenow', '25')
+    await expect.poll(visibleProgress).toBe(25)
+
+    await page.getByRole('button', { name: 'Edit Savings goal account' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit account' })
+    const balanceInput = dialog.getByLabel('Current balance')
+    await balanceInput.click()
+    await balanceInput.press('ControlOrMeta+A')
+    await balanceInput.fill('500')
+    await dialog.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect(progress).toHaveAttribute('aria-valuenow', '50')
+    await expect.poll(visibleProgress).toBe(50)
+
+    await page.getByRole('button', { name: 'Edit Savings goal account' }).click()
+    await expect(page.getByRole('dialog', { name: 'Edit account' })).toBeVisible()
+})
+
 test('keeps long account content and dialogs within responsive viewports', async ({ page }) => {
     const account: Account = {
         id: 'account-responsive',
