@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -107,7 +107,8 @@ describe('Drawer', () => {
         const trigger = screen.getByRole('button', { name: 'Open drawer' })
 
         await user.click(trigger)
-        await screen.findByRole('dialog')
+        const dialog = await screen.findByRole('dialog')
+        await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
         await user.keyboard('{Escape}')
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -143,9 +144,18 @@ describe('Drawer', () => {
 
         await user.click(screen.getByRole('button', { name: 'Open drawer' }))
         const dialog = await screen.findByRole('dialog')
-        await user.keyboard('{Tab}')
+        const bodyAction = within(dialog).getByRole('button', { name: 'Body action' })
+        const done = within(dialog).getByRole('button', { name: 'Done' })
 
-        expect(dialog.contains(document.activeElement)).toBe(true)
+        await waitFor(() => expect(bodyAction).toHaveFocus())
+        await user.tab()
+        await waitFor(() => expect(done).toHaveFocus())
+        await user.tab()
+        await waitFor(() => expect(bodyAction).toHaveFocus())
+        await user.tab({ shift: true })
+        await waitFor(() => expect(done).toHaveFocus())
+        await user.tab({ shift: true })
+        await waitFor(() => expect(bodyAction).toHaveFocus())
     })
 
     it('supports controlled open state', async () => {

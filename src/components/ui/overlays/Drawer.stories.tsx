@@ -411,11 +411,39 @@ export const KeyboardInteraction: Story = {
                     <DrawerHandle />
                     <DrawerTitle>Keyboard panel</DrawerTitle>
                     <DrawerDescription>Press Escape to close.</DrawerDescription>
-                    <DrawerClose render={<Button className="mt-4" />}>Close</DrawerClose>
+                    <DrawerBody className="py-4">
+                        <Button type="button">First action</Button>
+                    </DrawerBody>
+                    <DrawerFooter>
+                        <DrawerClose render={<Button variant="outlined" />}>Close</DrawerClose>
+                    </DrawerFooter>
                 </DrawerContent>
             </Drawer>
         </div>
     ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement.ownerDocument.body)
+        const trigger = canvas.getByRole('button', { name: 'Open with keyboard' })
+
+        await userEvent.click(trigger)
+        const dialog = await canvas.findByRole('dialog', { name: 'Keyboard panel' })
+        const firstAction = within(dialog).getByRole('button', { name: 'First action' })
+        const close = within(dialog).getByRole('button', { name: 'Close' })
+
+        await waitFor(() => expect(firstAction).toHaveFocus())
+        await userEvent.tab()
+        await waitFor(() => expect(close).toHaveFocus())
+        await userEvent.tab()
+        await waitFor(() => expect(firstAction).toHaveFocus())
+        await userEvent.tab({ shift: true })
+        await waitFor(() => expect(close).toHaveFocus())
+        await userEvent.tab({ shift: true })
+        await waitFor(() => expect(firstAction).toHaveFocus())
+
+        await userEvent.keyboard('{Escape}')
+        await waitFor(() => expect(dialog).not.toHaveAttribute('data-open'))
+        await waitFor(() => expect(trigger).toHaveFocus())
+    },
 }
 
 export const DesktopPresentation: Story = {
