@@ -261,3 +261,64 @@ test('nested account selection layers its backdrop and preserves the parent form
     await expect(note).toHaveValue('Keep this draft')
     await expect(accountTrigger).toBeFocused()
 })
+
+test('selects a transaction account with keyboard navigation without submitting the form', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockAuthenticatedSession(page)
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: [
+                    {
+                        id: 'account-checking',
+                        name: 'Checking',
+                        currentBalance: 100,
+                        goal: null,
+                        color: 'primary',
+                        icon: 'wallet',
+                        createdAt: '2026-01-01T00:00:00.000Z',
+                        updatedAt: '2026-01-01T00:00:00.000Z',
+                    },
+                    {
+                        id: 'account-savings',
+                        name: 'Savings',
+                        currentBalance: 250,
+                        goal: null,
+                        color: 'success',
+                        icon: 'piggy-bank',
+                        createdAt: '2026-01-01T00:00:00.000Z',
+                        updatedAt: '2026-01-01T00:00:00.000Z',
+                    },
+                ],
+            }),
+        }),
+    )
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/transactions')
+    await page.getByRole('button', { name: 'Add transaction' }).click()
+
+    const parent = page.getByRole('dialog', { name: 'New Transaction' })
+    const accountTrigger = parent.getByRole('button', { name: /^Account:/ })
+    await accountTrigger.focus()
+    await page.keyboard.press('Enter')
+
+    const child = page.getByRole('dialog', { name: 'Select account' })
+    await expect(child).toBeVisible()
+    const checking = child.getByRole('radio', { name: 'Checking' })
+    await checking.focus()
+    await page.keyboard.press('ArrowDown')
+
+    await expect(child).toBeVisible()
+    await page.keyboard.press('Enter')
+
+    await expect(child).not.toBeVisible()
+    await expect(parent.getByRole('button', { name: 'Account: Savings' })).toBeVisible()
+    await expect(parent).toBeVisible()
+})

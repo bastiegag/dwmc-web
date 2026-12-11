@@ -4,6 +4,66 @@ import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { LoginPage } from './pages/login.page.js'
 
 test.describe('Settings', () => {
+    test('supports desktop theme selection with keyboard navigation', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await mockAuthenticatedSession(page)
+
+        const loginPage = new LoginPage(page)
+        await loginPage.goto()
+        await loginPage.login('test@example.com', 'Password123')
+        await page.goto('/tools/settings')
+
+        const themeSelect = page.getByRole('combobox', { name: 'Theme' })
+        await themeSelect.focus()
+        await page.keyboard.press('Enter')
+        await expect(page.getByRole('option', { name: /^System/ })).toBeVisible()
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('Enter')
+
+        await expect(themeSelect).toContainText('Dark')
+        await expect(themeSelect).toBeFocused()
+        await expect(page.locator('html')).toHaveClass(/dark/)
+    })
+
+    test('keeps mobile keyboard navigation pending until theme activation', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await mockAuthenticatedSession(page)
+
+        const loginPage = new LoginPage(page)
+        await loginPage.goto()
+        await loginPage.login('test@example.com', 'Password123')
+        await page.goto('/tools/settings')
+
+        const themeTrigger = page.getByRole('button', { name: 'Theme: System' })
+        await themeTrigger.focus()
+        await page.keyboard.press('Enter')
+
+        const drawer = page.getByRole('dialog', { name: 'Select theme' })
+        await expect(drawer).toBeVisible()
+        const system = drawer.getByRole('radio', { name: /^System/ })
+        await system.focus()
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('ArrowDown')
+
+        await expect(drawer).toBeVisible()
+        await expect(page.locator('#theme')).toHaveText('System')
+
+        await page.keyboard.press('Escape')
+        await expect(themeTrigger).toBeFocused()
+        await expect(themeTrigger).toHaveText('System')
+
+        await page.keyboard.press('Enter')
+        await expect(drawer).toBeVisible()
+        await drawer.getByRole('radio', { name: /^System/ }).focus()
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('Enter')
+
+        await expect(page.getByRole('button', { name: 'Theme: Dark' })).toBeFocused()
+        await expect(page.locator('html')).toHaveClass(/dark/)
+    })
+
     test('changes the theme and preserves it after refresh', async ({ page }) => {
         await mockAuthenticatedSession(page)
 

@@ -178,6 +178,48 @@ describe('SelectField', () => {
         expect(trigger).toHaveFocus()
     })
 
+    it('keeps keyboard navigation pending until an option is activated on mobile', async () => {
+        restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const onValueChange = vi.fn()
+
+        render(
+            <SelectField
+                id="mobile-account-keyboard"
+                label="Account"
+                options={[...options, { value: 'credit', label: 'Credit card' }]}
+                value="checking"
+                onValueChange={onValueChange}
+            />,
+        )
+
+        const trigger = screen.getByRole('button', { name: 'Account: Checking' })
+        await user.click(trigger)
+        const drawer = await screen.findByRole('dialog', { name: 'Select account' })
+        const checking = screen.getByRole('radio', { name: 'Checking' })
+        const savings = screen.getByRole('radio', { name: 'Savings' })
+        checking.focus()
+
+        await user.keyboard('{ArrowDown}')
+
+        expect(drawer).toBeInTheDocument()
+        expect(savings).toHaveAttribute('aria-checked', 'true')
+        expect(onValueChange).not.toHaveBeenCalled()
+
+        await user.keyboard('{Escape}')
+        expect(trigger).toHaveFocus()
+        expect(trigger).toHaveTextContent('Checking')
+        expect(onValueChange).not.toHaveBeenCalled()
+
+        await user.click(trigger)
+        screen.getByRole('radio', { name: 'Checking' }).focus()
+        await user.keyboard('{ArrowDown}{Enter}')
+
+        expect(onValueChange).toHaveBeenLastCalledWith('savings', expect.anything())
+        expect(screen.queryByRole('dialog', { name: 'Select account' })).not.toBeInTheDocument()
+        expect(trigger).toHaveFocus()
+    })
+
     it('associates validation state with the mobile trigger and selection group', async () => {
         restoreMatchMedia = mockMatchMedia(true)
         const user = userEvent.setup()

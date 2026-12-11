@@ -60,6 +60,11 @@ metadata-only edits that omit the balance; optional positive goals on any
 account; and clearing an existing goal. Transaction mutation tests should
 verify that account queries are invalidated.
 
+Shared Select tests should cover both Base UI desktop keyboard behavior and the
+responsive mobile drawer. On mobile, arrow-key navigation remains pending until
+Enter or Space activates an option; Escape preserves the committed value and
+restores focus to the trigger, while pointer selection remains immediate.
+
 Prioritize behavior, accessibility, ownership of state, month boundaries, validation, and regressions. Avoid brittle implementation-detail assertions and meaningless coverage chasing.
 
 ## Existing Cross-Feature Coverage

@@ -10,6 +10,7 @@ type SelectionMenuOptionProps = {
     selected: boolean
     disabled?: boolean
     onSameSelected: () => void
+    onSelect: (details?: unknown) => void
     leading?: ReactNode
     children: ReactNode
 }
@@ -19,6 +20,7 @@ export const SelectionMenuOption = ({
     selected,
     disabled,
     onSameSelected,
+    onSelect,
     leading,
     children,
 }: SelectionMenuOptionProps) => (
@@ -27,7 +29,20 @@ export const SelectionMenuOption = ({
         disabled={disabled}
         showIndicator={false}
         onClick={() => {
-            if (selected) onSameSelected()
+            if (selected) {
+                onSameSelected()
+            } else {
+                onSelect(event)
+            }
+        }}
+        onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            event.preventDefault()
+            if (selected) {
+                onSameSelected()
+            } else {
+                onSelect(event)
+            }
         }}
         className={cn(
             'h-auto min-h-11 w-full justify-start gap-3 rounded-sm border-0 bg-transparent p-0 pr-3 pl-8',

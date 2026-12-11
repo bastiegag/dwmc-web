@@ -5,6 +5,7 @@ import {
     type FocusEventHandler,
     forwardRef,
     type ReactNode,
+    useRef,
     useState,
 } from 'react'
 
@@ -124,6 +125,8 @@ export const ResponsiveSelect = forwardRef<
         const [searchValue, setSearchValue] = useState('')
         const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
         const selectedValue = value !== undefined ? value : uncontrolledValue
+        const [pendingValue, setPendingValue] = useState(selectedValue ?? '')
+        const pendingDetailsRef = useRef<unknown[]>([])
         const allOptions = [...options, ...groups.flatMap((group) => group.options)]
         const selectedOption = allOptions.find((option) => option.value === selectedValue)
         const selectedLabel = valueLabel ?? selectedOption?.label
@@ -167,12 +170,30 @@ export const ResponsiveSelect = forwardRef<
             setSearchValue('')
         }
 
+        const handleMobileValueChange = (nextValue: string, ...details: unknown[]) => {
+            pendingDetailsRef.current = details
+            setPendingValue(nextValue)
+        }
+
+        const handleMobileOptionSelect = (nextValue: string, details?: unknown) => {
+            if (nextValue === selectedValue) {
+                setOpen(false)
+                return
+            }
+
+            handleValueChange(
+                nextValue,
+                ...(details === undefined ? pendingDetailsRef.current : [details]),
+            )
+        }
+
         if (isMobile) {
             return (
                 <SelectionDrawer
                     open={open}
                     onOpenChange={(nextOpen) => {
                         setOpen(nextOpen)
+                        if (nextOpen) setPendingValue(selectedValue ?? '')
                         if (!nextOpen) setSearchValue('')
                     }}
                     title={title ?? `Select ${label.toLocaleLowerCase()}`}
@@ -210,8 +231,8 @@ export const ResponsiveSelect = forwardRef<
                         aria-describedby={ariaDescribedBy}
                         aria-invalid={ariaInvalid}
                         aria-required={required ? true : ariaRequired}
-                        value={selectedValue ?? ''}
-                        onValueChange={handleValueChange}
+                        value={pendingValue}
+                        onValueChange={handleMobileValueChange}
                         className="gap-0"
                     >
                         {visibleDrawerOptions.map((option) => (
@@ -222,6 +243,9 @@ export const ResponsiveSelect = forwardRef<
                                 disabled={option.disabled}
                                 leading={option.leading}
                                 onSameSelected={() => setOpen(false)}
+                                onSelect={(details) =>
+                                    handleMobileOptionSelect(option.value, details)
+                                }
                             >
                                 {option.textValue ?? option.label}
                             </SelectionMenuOption>
@@ -239,6 +263,9 @@ export const ResponsiveSelect = forwardRef<
                                         disabled={option.disabled}
                                         leading={option.leading}
                                         onSameSelected={() => setOpen(false)}
+                                        onSelect={(details) =>
+                                            handleMobileOptionSelect(option.value, details)
+                                        }
                                     >
                                         {option.textValue ?? option.label}
                                     </SelectionMenuOption>

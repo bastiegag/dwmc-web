@@ -16,6 +16,7 @@ const meta = {
         value: 'checking',
         selected: true,
         onSameSelected: fn(),
+        onSelect: fn(),
         children: 'Everyday spending',
     },
 } satisfies Meta<typeof SelectionMenuOption>
@@ -27,7 +28,12 @@ export const TextOnly: Story = {
     render: (args) => (
         <RadioGroup value={args.value}>
             <SelectionMenuOption {...args} />
-            <SelectionMenuOption value="savings" selected={false} onSameSelected={fn()}>
+            <SelectionMenuOption
+                value="savings"
+                selected={false}
+                onSameSelected={fn()}
+                onSelect={fn()}
+            >
                 Savings
             </SelectionMenuOption>
         </RadioGroup>
@@ -50,6 +56,7 @@ export const WithLeadingBadge: Story = {
                     value="savings"
                     selected={value === 'savings'}
                     onSameSelected={() => undefined}
+                    onSelect={() => setValue('savings')}
                     leading={<FinanceSelectionBadge icon="piggy-bank" color="success" />}
                 >
                     A longer savings account name that truncates correctly
