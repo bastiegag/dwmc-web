@@ -40,6 +40,7 @@ export const transactionHandlers = [
             account: {
                 id: account.id,
                 name: account.name,
+                isSystem: account.isSystem,
                 color: account.color,
                 icon: account.icon,
             },

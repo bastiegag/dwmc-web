@@ -18,7 +18,13 @@ const transactions: SummaryRecentTransaction[] = [
         note: null,
         accountId: 'checking',
         categoryId: 'groceries',
-        account: { id: 'checking', name: 'Chequing', color: 'primary', icon: 'wallet' },
+        account: {
+            id: 'checking',
+            name: 'Household account',
+            isSystem: true,
+            color: 'primary',
+            icon: 'wallet',
+        },
         category: {
             id: 'groceries',
             name: 'Groceries',
@@ -60,7 +66,7 @@ describe('RecentTransactionsCard', () => {
 
         const list = screen.getByRole('list', { name: 'Recent transactions' })
         expect(within(list).getAllByRole('listitem')).toHaveLength(2)
-        expect(screen.getByText('Groceries · Chequing')).toBeInTheDocument()
+        expect(screen.getByText('Groceries · Household account')).toBeInTheDocument()
         expect(screen.getByText('Salary')).toBeInTheDocument()
         expect(
             screen.getByText((_, element) => element?.textContent === formatCurrency(45.5)),

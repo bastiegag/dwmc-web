@@ -12,6 +12,7 @@ const accounts: Account[] = [
     {
         id: 'checking',
         name: 'Checking',
+        isSystem: false,
         currentBalance: 0,
         goal: null,
         color: 'primary',
@@ -22,6 +23,7 @@ const accounts: Account[] = [
     {
         id: 'savings',
         name: 'Savings',
+        isSystem: false,
         currentBalance: 0,
         goal: null,
         color: 'success',
@@ -32,6 +34,7 @@ const accounts: Account[] = [
     {
         id: 'deleted',
         name: 'Old account',
+        isSystem: false,
         currentBalance: 0,
         goal: null,
         color: 'secondary',

@@ -45,15 +45,19 @@ Transactions use offset metadata:
 { "data": [], "meta": { "page": 1, "pageSize": 20, "total": 0, "totalPages": 0 } }
 ```
 
-Accounts expose `id`, `name`, `currentBalance`, `goal`, `color`, `icon`,
-`createdAt`, and `updatedAt`. Creation accepts `name`,
+Accounts expose `id`, `name`, `isSystem`, `currentBalance`, `goal`, `color`,
+`icon`, `createdAt`, and `updatedAt`. `isSystem` identifies the automatically
+provisioned, protected default account; its name and other editable properties
+may be customized. Creation accepts `name`,
 `currentBalance`, `goal`, `color`, and `icon`; updates accept those fields
 optionally. `currentBalance` can be positive, negative, or zero and is directly
 editable through `PATCH /accounts/:id`. Goals are optional positive amounts on
-any account. `DELETE /accounts/:id` permanently deletes a zero-balance account;
-accounts with a non-zero current balance cannot be deleted. Account deletion
-sets historical transaction account relations to `null` rather than deleting
-those transactions.
+any account. `DELETE /accounts/:id` permanently deletes a zero-balance
+non-system account; accounts with a non-zero current balance cannot be deleted.
+The default account cannot be deleted. Account deletion sets historical
+transaction account relations to `null` rather than deleting those transactions.
+The `isSystem` response metadata is also included in transaction and Dashboard
+account projections.
 
 DELETE endpoints permanently remove accounts, transactions, categories,
 sections, and budgets. Deleting a transaction reverses its effect on account
@@ -62,6 +66,10 @@ default category and removes its budgets. Deleting a section moves its
 categories to the protected default section. Protected system categories and
 sections can be customized but cannot be deleted; a protected category cannot
 be moved to another section.
+New income and expense transactions preselect the protected default account
+when its account options are available. Editing transactions preserves their
+existing account relation, including deleted-account history, and transfers do
+not receive an automatic account selection.
 
 Errors use:
 

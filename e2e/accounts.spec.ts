@@ -8,6 +8,7 @@ import { LoginPage } from './pages/login.page.js'
 type Account = {
     id: string
     name: string
+    isSystem: boolean
     currentBalance: number
     goal: number | null
     color: string
@@ -69,6 +70,7 @@ test('authenticated users can create an account with a balance and record an exp
             account = {
                 id: 'account-1',
                 name: body.name,
+                isSystem: false,
                 currentBalance: body.currentBalance ?? 0,
                 goal: body.goal ?? null,
                 color: body.color,
@@ -196,6 +198,7 @@ test('manual balance edits use the account PATCH request', async ({ page }) => {
     let account: Account = {
         id: 'account-manual-balance',
         name: 'Daily account',
+        isSystem: false,
         currentBalance: 1250,
         goal: null,
         color: 'primary',
@@ -269,6 +272,7 @@ test('updates savings goal progress after editing the account balance', async ({
     let account: Account = {
         id: 'account-savings-progress',
         name: 'Savings goal account',
+        isSystem: false,
         currentBalance: 250,
         goal: 1000,
         color: 'primary',
@@ -340,6 +344,7 @@ test('keeps long account content and dialogs within responsive viewports', async
     const account: Account = {
         id: 'account-responsive',
         name: 'Primary household account for everyday expenses',
+        isSystem: false,
         currentBalance: -123456789.99,
         goal: null,
         color: 'destructive',
@@ -388,4 +393,98 @@ test('keeps long account content and dialogs within responsive viewports', async
         expect(dialogBox.y).toBeGreaterThanOrEqual(0)
         expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(640)
     }
+})
+
+test('edits the protected default account without exposing deletion or provisioning', async ({
+    page,
+}) => {
+    const timestamp = '2026-01-01T00:00:00.000Z'
+    let defaultAccount: Account = {
+        id: 'account-default',
+        name: 'Main account',
+        isSystem: true,
+        currentBalance: 1250,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    const ordinaryAccount: Account = {
+        id: 'account-ordinary',
+        name: 'Travel account',
+        isSystem: false,
+        currentBalance: 500,
+        goal: null,
+        color: 'secondary',
+        icon: 'landmark',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    let createRequestCount = 0
+    let deleteRequestCount = 0
+    let patchBody: Record<string, unknown> | null = null
+
+    await mockAuthenticatedSession(page)
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, async (route) => {
+        if (route.request().method() === 'POST') {
+            createRequestCount += 1
+            return route.fulfill({
+                status: 201,
+                contentType: 'application/json',
+                body: JSON.stringify({ data: ordinaryAccount }),
+            })
+        }
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [defaultAccount, ordinaryAccount] }),
+        })
+    })
+    await page.route(/\/api\/v1\/accounts\/[^/]+$/, async (route) => {
+        if (route.request().method() === 'PATCH') {
+            patchBody = (await route.request().postDataJSON()) as Record<string, unknown>
+            defaultAccount = { ...defaultAccount, ...patchBody } as Account
+        } else if (route.request().method() === 'DELETE') {
+            deleteRequestCount += 1
+            return route.fulfill({
+                status: 409,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    error: { code: 'CONFLICT', message: 'The default account cannot be deleted.' },
+                }),
+            })
+        }
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: defaultAccount }),
+        })
+    })
+
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    await loginPage.login('test@example.com', 'Password123')
+    await page.goto('/accounts')
+
+    await expect(page.getByRole('heading', { name: 'Main account' })).toBeVisible()
+    await expect(page.getByText('Default')).toBeVisible()
+    expect(createRequestCount).toBe(0)
+    await page.getByRole('button', { name: 'Edit Main account' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Edit account' })
+    await expect(
+        dialog.getByText('This is your default account. It can be edited but cannot be deleted.'),
+    ).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Delete account' })).toHaveCount(0)
+    await expect(dialog.getByText(/checking the latest saved balance/i)).toHaveCount(0)
+    await dialog.getByLabel('Account name').fill('Household account')
+    await dialog.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Household account' })).toBeVisible()
+    await expect(page.getByText('Default')).toBeVisible()
+    expect(defaultAccount.isSystem).toBe(true)
+    expect(patchBody).toMatchObject({ name: 'Household account' })
+    expect(patchBody).not.toHaveProperty('isSystem')
+    expect(deleteRequestCount).toBe(0)
 })

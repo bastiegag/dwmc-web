@@ -8,7 +8,8 @@ import { AccountList } from './AccountList'
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Daily chequing',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 2450.5,
         goal: null,
         color: 'primary',
@@ -19,6 +20,7 @@ const accounts: Account[] = [
     {
         id: 'account-savings',
         name: 'Emergency savings',
+        isSystem: false,
         currentBalance: 4200,
         goal: 6000,
         color: 'success',

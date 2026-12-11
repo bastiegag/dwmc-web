@@ -24,6 +24,7 @@ const editValues: AccountFormValues = {
 const account: Account = {
     id: 'account-checking',
     name: 'Emergency savings',
+    isSystem: false,
     currentBalance: 4200,
     goal: 6000,
     color: 'secondary',
@@ -79,6 +80,14 @@ export const Create: Story = {
 export const Edit: Story = {
     args: { mode: 'edit', account, initialValues: editValues, onDelete: fn() },
     parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+export const ProtectedDefaultAccount: Story = {
+    args: {
+        mode: 'edit',
+        account: { ...account, id: 'account-default', name: 'Household account', isSystem: true },
+        initialValues: { ...editValues, name: 'Household account' },
+        onDelete: fn(),
+    },
 }
 
 export const MobileEdit: Story = {

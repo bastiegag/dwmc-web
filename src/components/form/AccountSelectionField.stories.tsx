@@ -8,7 +8,8 @@ import { AccountSelectionField } from './AccountSelectionField'
 const accounts: Account[] = [
     {
         id: 'checking',
-        name: 'Checking',
+        name: 'Everyday household account',
+        isSystem: true,
         currentBalance: 1240.5,
         goal: null,
         color: 'primary',
@@ -19,6 +20,7 @@ const accounts: Account[] = [
     {
         id: 'savings',
         name: 'Savings',
+        isSystem: false,
         currentBalance: 2300,
         goal: 5000,
         color: 'success',
@@ -29,6 +31,7 @@ const accounts: Account[] = [
     {
         id: 'secondary',
         name: 'Secondary account',
+        isSystem: false,
         currentBalance: 0,
         goal: null,
         color: 'secondary',

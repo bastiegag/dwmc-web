@@ -15,7 +15,8 @@ import { TransactionOptionsState } from './TransactionOptionsState'
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Chequing',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1200,
         goal: null,
         color: 'destructive',
@@ -26,6 +27,7 @@ const accounts: Account[] = [
     {
         id: 'account-savings',
         name: 'Savings',
+        isSystem: false,
         currentBalance: 4000,
         goal: 6000,
         color: 'success',

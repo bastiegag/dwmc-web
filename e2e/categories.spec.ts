@@ -237,6 +237,7 @@ test('renames protected defaults without changing their identity or transaction 
     const account = {
         id: 'account-checking',
         name: 'Checking',
+        isSystem: false,
         currentBalance: 1000,
         goal: null,
         color: 'primary',
@@ -280,7 +281,13 @@ test('renames protected defaults without changing their identity or transaction 
         const category = allCategories().find(({ id }) => id === transaction.categoryId)
         return {
             ...transaction,
-            account,
+            account: {
+                id: account.id,
+                name: account.name,
+                isSystem: account.isSystem,
+                color: account.color,
+                icon: account.icon,
+            },
             category: category
                 ? {
                       id: category.id,

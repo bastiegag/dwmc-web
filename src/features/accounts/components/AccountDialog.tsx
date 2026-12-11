@@ -44,6 +44,9 @@ export const AccountDialog = ({
     const accountQuery = useAccount(account?.id, open && mode === 'edit')
     const hasLatestAccount = Boolean(account?.id && accountQuery.data?.id === account.id)
     const latestAccount = hasLatestAccount ? accountQuery.data : account
+    const isSystemAccount =
+        account?.isSystem === true || (hasLatestAccount && accountQuery.data?.isSystem === true)
+    const canDelete = mode === 'edit' && Boolean(onDelete) && !isSystemAccount
     const formInitialValues = useMemo(() => {
         if (mode === 'edit' && latestAccount) {
             return {
@@ -58,18 +61,20 @@ export const AccountDialog = ({
     }, [initialValues, latestAccount, mode])
     const isAnyActionPending = Boolean(isPending || isDeletePending)
     const isCheckingLatestBalance =
-        !accountQuery.isError && (!hasLatestAccount || accountQuery.isFetching)
+        canDelete && !accountQuery.isError && (!hasLatestAccount || accountQuery.isFetching)
     const isBalanceNonZero =
         hasLatestAccount && !isCheckingLatestBalance
             ? toMoneyCents(accountQuery.data?.currentBalance ?? 0) !== 0n
             : false
-    const deleteDisabledReason = accountQuery.isError
-        ? getErrorMessage(accountQuery.error, 'Unable to verify the latest account balance.')
-        : isCheckingLatestBalance
-          ? 'Checking the latest saved balance...'
-          : isBalanceNonZero
-            ? 'The account balance must be zero before deleting this account.'
-            : null
+    const deleteDisabledReason = !canDelete
+        ? undefined
+        : accountQuery.isError
+          ? getErrorMessage(accountQuery.error, 'Unable to verify the latest account balance.')
+          : isCheckingLatestBalance
+            ? 'Checking the latest saved balance...'
+            : isBalanceNonZero
+              ? 'The account balance must be zero before deleting this account.'
+              : null
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && isAnyActionPending) return
@@ -77,7 +82,7 @@ export const AccountDialog = ({
     }
 
     const handleDelete = async () => {
-        if (!onDelete) return
+        if (!canDelete || !onDelete) return
         await onDelete()
         onOpenChange(false)
     }
@@ -97,23 +102,22 @@ export const AccountDialog = ({
                     key={open ? (mode === 'edit' ? (account?.id ?? 'edit') : 'create') : 'closed'}
                     initialValues={formInitialValues}
                     submitLabel={mode === 'create' ? 'Create account' : 'Save changes'}
+                    isSystem={isSystemAccount}
                     isPending={Boolean(isPending)}
                     isDeletePending={isDeletePending}
-                    deleteDisabledReason={onDelete ? deleteDisabledReason : undefined}
+                    deleteDisabledReason={deleteDisabledReason}
                     onRetryDeleteCheck={
-                        onDelete && accountQuery.isError
+                        canDelete && accountQuery.isError
                             ? () => void accountQuery.refetch()
                             : undefined
                     }
                     errorMessage={errorMessage}
-                    onDelete={
-                        mode === 'edit' && onDelete ? () => setDeleteConfirmOpen(true) : undefined
-                    }
+                    onDelete={canDelete ? () => setDeleteConfirmOpen(true) : undefined}
                     onSubmit={onSubmit}
                 />
             </FormDrawer>
             <ConfirmDialog
-                open={isDeleteConfirmOpen}
+                open={isDeleteConfirmOpen && canDelete}
                 onOpenChange={setDeleteConfirmOpen}
                 title="Delete account?"
                 description="This account will be permanently deleted. Its transactions will remain in your history. This action cannot be undone."

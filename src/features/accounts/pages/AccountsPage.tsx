@@ -75,6 +75,7 @@ export const AccountsPage = () => {
     }
 
     const handleDelete = async (account: Account) => {
+        if (account.isSystem) return
         await deleteMutation.mutateAsync(account.id)
     }
 
@@ -145,7 +146,11 @@ export const AccountsPage = () => {
                     if (!open) closeDialog()
                 }}
                 onSubmit={handleSubmit}
-                onDelete={activeAccount ? () => handleDelete(activeAccount) : undefined}
+                onDelete={
+                    activeAccount && !activeAccount.isSystem
+                        ? () => handleDelete(activeAccount)
+                        : undefined
+                }
             />
         </section>
     )

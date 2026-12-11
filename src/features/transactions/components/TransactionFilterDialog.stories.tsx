@@ -16,7 +16,8 @@ import TransactionFilterDialog from './TransactionFilterDialog'
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Chequing',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1200,
         goal: null,
         color: 'primary',

@@ -10,6 +10,7 @@ export type TransactionFilterValues = {
 export type TransactionAccountSummary = {
     id: string
     name: string
+    isSystem: boolean
     color: string
     icon: string
 }

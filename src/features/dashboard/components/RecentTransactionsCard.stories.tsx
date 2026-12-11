@@ -48,7 +48,8 @@ export const Default: Story = {
                 categoryId: 'category-groceries',
                 account: {
                     id: 'account-chequing',
-                    name: 'Chequing',
+                    name: 'Household account',
+                    isSystem: true,
                     color: 'primary',
                     icon: 'wallet',
                 },
@@ -70,7 +71,8 @@ export const Default: Story = {
                 categoryId: 'category-salary',
                 account: {
                     id: 'account-chequing',
-                    name: 'Chequing',
+                    name: 'Household account',
+                    isSystem: true,
                     color: 'primary',
                     icon: 'wallet',
                 },

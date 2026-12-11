@@ -37,6 +37,14 @@ export const Edit: Story = {
     args: { initialValues: editValues, submitLabel: 'Save changes' },
 }
 
+export const ProtectedDefaultAccount: Story = {
+    args: {
+        initialValues: { ...editValues, name: 'Household account' },
+        isSystem: true,
+        submitLabel: 'Save changes',
+    },
+}
+
 export const ValidationErrors: Story = {
     args: {},
     play: async ({ canvas, userEvent }) => {

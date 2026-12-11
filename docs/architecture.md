@@ -107,6 +107,9 @@ and the dashboard summary's `recentLimit`. Mutations invalidate affected query
 families rather than manually refetching. Cross-feature invalidation is
 intentional when a transaction affects accounts, budgets, or dashboard data.
 Account create, update, and delete mutations invalidate account queries.
+Account updates also invalidate transaction and Dashboard queries because
+account names, colors, icons, and system metadata are included in those
+responses.
 Transaction create, update, and delete mutations invalidate account queries
 because the backend updates stored balances with each transaction change.
 Delete mutations also invalidate dependent transaction, budget, and dashboard

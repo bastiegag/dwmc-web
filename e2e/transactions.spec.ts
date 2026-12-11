@@ -20,6 +20,7 @@ type Transaction = {
     account?: {
         id: string
         name: string
+        isSystem: boolean
         color: string
         icon: string
     } | null
@@ -28,6 +29,7 @@ type Transaction = {
 type Account = {
     id: string
     name: string
+    isSystem: boolean
     currentBalance: number
     goal: number | null
     color: string
@@ -38,9 +40,15 @@ type Account = {
 
 const timestamp = '2026-01-01T00:00:00.000Z'
 
-const createAccount = (id: string, name: string, currentBalance: number): Account => ({
+const createAccount = (
+    id: string,
+    name: string,
+    currentBalance: number,
+    isSystem = false,
+): Account => ({
     id,
     name,
+    isSystem,
     currentBalance,
     goal: null,
     color: 'primary',
@@ -76,9 +84,11 @@ const setupTransactionApi = async (
         deletePending?: Promise<void>
         onDeleteRequest?: () => void
         checkingAccountName?: string
+        accounts?: Account[]
+        onCreateRequest?: (body: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>) => void
     } = {},
 ) => {
-    const accounts = [
+    const accounts = options.accounts ?? [
         createAccount('checking', options.checkingAccountName ?? 'Checking', 1000),
         createAccount('savings', 'Savings', 500),
     ]
@@ -170,6 +180,7 @@ const setupTransactionApi = async (
                       account: {
                           id: account.id,
                           name: account.name,
+                          isSystem: account.isSystem,
                           color: account.color,
                           icon: account.icon,
                       },
@@ -222,6 +233,7 @@ const setupTransactionApi = async (
                 Transaction,
                 'id' | 'createdAt' | 'updatedAt'
             >
+            options.onCreateRequest?.(body)
             const transaction = createTransaction(`transaction-${nextId++}`, body)
             transactions.push(transaction)
             return route.fulfill({
@@ -263,6 +275,7 @@ const setupTransactionApi = async (
                           account: {
                               id: account.id,
                               name: account.name,
+                              isSystem: account.isSystem,
                               color: account.color,
                               icon: account.icon,
                           },
@@ -487,6 +500,82 @@ test('creates and deletes an expense while keeping the account balance synchroni
     await expect(
         page.locator('.text-3xl.font-semibold').filter({ hasText: /1,000|1\s*000/ }),
     ).toBeVisible()
+})
+
+test('uses the renamed default account only for new income and expense transactions', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 0, 15, 12) })
+    await page.setViewportSize({ width: 390, height: 844 })
+    const defaultAccount = createAccount('default-account', 'Household account', 1000, true)
+    const ordinaryAccount = createAccount('travel-account', 'Travel account', 500)
+    const submitted: Array<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>> = []
+
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(
+        page,
+        [
+            createTransaction('deleted-account-history', {
+                merchant: 'Deleted account purchase',
+                accountId: null,
+            }),
+        ],
+        {
+            accounts: [defaultAccount, ordinaryAccount],
+            onCreateRequest: (body) => submitted.push(body),
+        },
+    )
+    await login(page)
+    await page.goto('/transactions/list?month=2026-01')
+
+    await page.getByTestId('primary-action-button').click()
+    const expenseDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    await expect(
+        expenseDialog.getByRole('button', { name: 'Account: Household account' }),
+    ).toBeVisible()
+    await chooseOption(page, 'Account', 'Travel account')
+    await expenseDialog.getByLabel('Amount').fill('25')
+    await expenseDialog.getByRole('button', { name: 'Save' }).click()
+    await expect.poll(() => submitted.length).toBe(1)
+    expect(submitted[0]).toMatchObject({
+        type: 'EXPENSE',
+        accountId: ordinaryAccount.id,
+    })
+
+    await page.getByTestId('primary-action-button').click()
+    const incomeDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    await expect(
+        incomeDialog.getByRole('button', { name: 'Account: Household account' }),
+    ).toBeVisible()
+    await chooseOption(page, 'Type', 'Income')
+    await incomeDialog.getByLabel('Amount').fill('50')
+    await incomeDialog.getByRole('button', { name: 'Save' }).click()
+    await expect.poll(() => submitted.length).toBe(2)
+    expect(submitted[1]).toMatchObject({
+        type: 'INCOME',
+        accountId: defaultAccount.id,
+    })
+
+    await page.getByTestId('primary-action-button').click()
+    const transferDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    await chooseOption(page, 'Type', 'Transfer')
+    await expect(
+        transferDialog.getByRole('button', { name: 'From account: Select account' }),
+    ).toBeVisible()
+    await expect(
+        transferDialog.getByRole('button', { name: 'To account: Select account' }),
+    ).toBeVisible()
+    expect(submitted).toHaveLength(2)
+    await transferDialog.getByRole('button', { name: 'Close transaction dialog' }).click()
+
+    await page.getByRole('button', { name: /Deleted account purchase/ }).click()
+    const historicalDialog = page.getByRole('dialog', { name: 'Edit transaction' })
+    await expect(
+        historicalDialog.getByRole('button', { name: 'Account: Deleted account' }),
+    ).toBeVisible()
+    await expect(
+        historicalDialog.getByRole('button', { name: 'Account: Household account' }),
+    ).toHaveCount(0)
 })
 
 test('shows validation feedback and keeps the transaction form usable', async ({ page }) => {

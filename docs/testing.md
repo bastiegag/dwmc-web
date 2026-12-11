@@ -57,8 +57,13 @@ requiring users to select a replacement.
 
 Account form tests should cover positive, negative, and zero current balances;
 metadata-only edits that omit the balance; optional positive goals on any
-account; and clearing an existing goal. Transaction mutation tests should
-verify that account queries are invalidated.
+account; and clearing an existing goal. Protected default account tests should
+verify required `isSystem` metadata, the visible Default badge, editability,
+deletion protection, and account-query synchronization. New transaction form
+tests should cover default-account preselection for income and expense creation,
+asynchronous options, preservation of explicit selections, and no default
+selection for edits or transfers. Transaction mutation tests should verify
+that account queries are invalidated.
 
 Shared Select tests should cover both Base UI desktop keyboard behavior and the
 responsive mobile drawer. On mobile, arrow-key navigation remains pending until

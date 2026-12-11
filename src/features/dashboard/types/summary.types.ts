@@ -20,6 +20,7 @@ export type SummaryCategoryBreakdown = {
 export type SummaryAccountBreakdown = {
     accountId: string
     name: string
+    isSystem: boolean
     color: string
     icon: string
     incomeTotal: number
@@ -42,6 +43,7 @@ export type SummaryRecentTransaction = {
     account?: {
         id: string
         name: string
+        isSystem: boolean
         color: string
         icon: string
     } | null

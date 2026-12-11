@@ -172,6 +172,40 @@ describe('AccountsPage', () => {
         })
     })
 
+    it('keeps the default account editable while preventing deletion', async () => {
+        const user = userEvent.setup()
+        const account = createAccount({
+            name: 'Household account',
+            isSystem: true,
+            currentBalance: -25,
+        })
+        accountsData = [account]
+
+        render(<AccountsPage />)
+
+        expect(screen.getByText('Default')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: `Edit ${account.name}` }))
+        const dialog = await screen.findByRole('dialog', { name: 'Edit account' })
+        expect(
+            within(dialog).getByText(
+                'This is your default account. It can be edited but cannot be deleted.',
+            ),
+        ).toBeInTheDocument()
+        expect(within(dialog).queryByRole('button', { name: 'Delete account' })).toBeNull()
+        expect(within(dialog).queryByText(/balance must be zero before deleting/i)).toBeNull()
+
+        const name = within(dialog).getByRole('textbox', { name: 'Account name' })
+        await user.clear(name)
+        await user.type(name, 'Everyday account')
+        await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+        expect(updateMock).toHaveBeenCalledWith({
+            id: account.id,
+            input: expect.objectContaining({ name: 'Everyday account' }),
+        })
+        expect(deleteMock).not.toHaveBeenCalled()
+    })
+
     it('offers an inline create action from the empty state', async () => {
         const user = userEvent.setup()
         render(<AccountsPage />)

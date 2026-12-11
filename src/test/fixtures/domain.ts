@@ -9,6 +9,7 @@ const fixtureTimestamp = '2024-01-01T00:00:00.000Z'
 export const createAccount = (overrides: Partial<Account> = {}): Account => ({
     id: 'a1',
     name: 'Checking',
+    isSystem: false,
     currentBalance: 1250.75,
     goal: null,
     color: 'primary',
@@ -124,6 +125,7 @@ export const createTransaction = (overrides: Partial<Transaction> = {}): Transac
     account: {
         id: 'a1',
         name: 'Checking',
+        isSystem: false,
         color: 'primary',
         icon: 'wallet',
     },

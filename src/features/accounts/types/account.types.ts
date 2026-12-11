@@ -4,6 +4,7 @@ import type { SemanticColor } from '@/shared/semantic-colors'
 export type Account = {
     id: string
     name: string
+    isSystem: boolean
     currentBalance: number
     goal: number | null
     color: SemanticColor

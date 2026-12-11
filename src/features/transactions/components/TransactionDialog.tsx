@@ -84,6 +84,7 @@ export const TransactionDialog = ({
                     </DrawerBody>
                 ) : (
                     <TransactionForm
+                        mode={mode}
                         accounts={accounts}
                         sections={sections}
                         optionsAvailable={optionsAvailable}

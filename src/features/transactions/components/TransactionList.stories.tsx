@@ -18,7 +18,13 @@ const baseTransaction: Transaction = {
     categoryId: 'category-groceries',
     createdAt: '2026-10-02T12:00:00.000Z',
     updatedAt: '2026-10-02T12:00:00.000Z',
-    account: { id: 'account-chequing', name: 'Chequing', color: 'destructive', icon: 'wallet' },
+    account: {
+        id: 'account-chequing',
+        name: 'Household account',
+        isSystem: true,
+        color: 'destructive',
+        icon: 'wallet',
+    },
     category: {
         id: 'category-groceries',
         name: 'Groceries',
@@ -58,13 +64,15 @@ const transactions: Transaction[] = [
         toAccountId: 'account-savings',
         fromAccount: {
             id: 'account-chequing',
-            name: 'Chequing',
+            name: 'Household account',
+            isSystem: true,
             color: 'destructive',
             icon: 'wallet',
         },
         toAccount: {
             id: 'account-savings',
             name: 'Savings',
+            isSystem: false,
             color: 'success',
             icon: 'piggy-bank',
         },

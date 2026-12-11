@@ -86,6 +86,7 @@ export const dashboardHandlers = [
                     {
                         accountId: createAccount().id,
                         name: createAccount().name,
+                        isSystem: createAccount().isSystem,
                         color: createAccount().color,
                         icon: createAccount().icon,
                         incomeTotal: 5000,
@@ -109,6 +110,7 @@ export const dashboardHandlers = [
                         account: {
                             id: createAccount().id,
                             name: createAccount().name,
+                            isSystem: createAccount().isSystem,
                             color: createAccount().color,
                             icon: createAccount().icon,
                         },
@@ -131,6 +133,7 @@ export const dashboardHandlers = [
                         account: {
                             id: createAccount().id,
                             name: createAccount().name,
+                            isSystem: createAccount().isSystem,
                             color: createAccount().color,
                             icon: createAccount().icon,
                         },

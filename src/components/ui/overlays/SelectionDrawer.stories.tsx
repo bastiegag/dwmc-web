@@ -15,7 +15,8 @@ import { SelectionDrawer } from './SelectionDrawer'
 const accounts: Account[] = [
     {
         id: 'checking',
-        name: 'Everyday checking',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1250,
         goal: null,
         color: 'primary',
@@ -26,6 +27,7 @@ const accounts: Account[] = [
     {
         id: 'savings',
         name: 'Emergency savings',
+        isSystem: false,
         currentBalance: 2400,
         goal: 5000,
         color: 'success',

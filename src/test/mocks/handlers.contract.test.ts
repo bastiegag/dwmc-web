@@ -11,8 +11,20 @@ describe('MSW API contracts', () => {
         expect(body).toEqual({
             data: [
                 {
+                    id: 'account-default',
+                    name: 'Main account',
+                    isSystem: true,
+                    currentBalance: 0,
+                    goal: null,
+                    color: 'primary',
+                    icon: 'wallet',
+                    createdAt: '2026-01-01T00:00:00.000Z',
+                    updatedAt: '2026-01-01T00:00:00.000Z',
+                },
+                {
                     id: 'account-checking',
                     name: 'Checking',
+                    isSystem: false,
                     currentBalance: 1000,
                     goal: null,
                     color: 'primary',
@@ -23,6 +35,7 @@ describe('MSW API contracts', () => {
                 {
                     id: 'account-secondary',
                     name: 'Secondary account',
+                    isSystem: false,
                     currentBalance: 500,
                     goal: null,
                     color: 'secondary',
@@ -31,6 +44,18 @@ describe('MSW API contracts', () => {
                     updatedAt: '2026-01-01T00:00:00.000Z',
                 },
             ],
+        })
+    })
+
+    it('rejects deletion of the protected default account', async () => {
+        const response = await fetch(`${API_URL}/accounts/account-default`, {
+            method: 'DELETE',
+        })
+        const body = await response.json()
+
+        expect(response.status).toBe(409)
+        expect(body).toMatchObject({
+            error: { code: 'CONFLICT' },
         })
     })
 

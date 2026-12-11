@@ -12,7 +12,8 @@ import TransactionFilters from './TransactionFilters'
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Chequing',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1200,
         goal: null,
         color: 'destructive',
@@ -82,7 +83,7 @@ export const SelectedFilters: Story = {
         await userEvent.click(canvas.getByRole('combobox', { name: 'Type' }))
         await userEvent.click(await canvas.findByRole('option', { name: 'Expense' }))
         await userEvent.click(canvas.getByRole('combobox', { name: 'Account' }))
-        await userEvent.click(await canvas.findByRole('option', { name: 'Chequing' }))
+        await userEvent.click(await canvas.findByRole('option', { name: 'Household account' }))
         await userEvent.clear(canvas.getByLabelText('Search'))
         await userEvent.type(canvas.getByLabelText('Search'), 'market')
         await expect(canvas.getByLabelText('Search')).toHaveValue('market')

@@ -18,6 +18,7 @@ describe('AccountCard', () => {
 
         const trigger = screen.getByRole('button', { name: `Edit ${account.name}` })
         expect(screen.getByRole('heading', { name: account.name })).toBeInTheDocument()
+        expect(screen.queryByText('Default')).not.toBeInTheDocument()
         expect(container.querySelector('.lucide-wallet')).toBeInTheDocument()
         const badge = container.querySelector('.rounded-2xl')
         expect(badge).toHaveClass(getSemanticColorClassName(account.color) ?? '')
@@ -43,6 +44,21 @@ describe('AccountCard', () => {
         expect(onEdit).toHaveBeenCalledTimes(1)
         await user.keyboard(' ')
         expect(onEdit).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows the Default badge for renamed system accounts and keeps them editable', async () => {
+        const user = userEvent.setup()
+        const onEdit = vi.fn()
+        const account = createAccount({
+            name: 'Household account',
+            isSystem: true,
+        })
+
+        render(<AccountCard account={account} onEdit={onEdit} />)
+
+        expect(screen.getByText('Default')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: `Edit ${account.name}` }))
+        expect(onEdit).toHaveBeenCalledWith(account)
     })
 
     it.each([

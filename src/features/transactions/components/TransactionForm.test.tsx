@@ -43,6 +43,7 @@ describe('TransactionForm', () => {
     it('disables account and category controls until their options are available', () => {
         render(
             <TransactionForm
+                mode="create"
                 accounts={[]}
                 sections={[]}
                 optionsAvailable={{ accounts: false, categories: false }}
@@ -67,7 +68,8 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
-                accounts={[]}
+                mode="edit"
+                accounts={[createAccount({ isSystem: true, name: 'Main account' })]}
                 sections={defaultSections}
                 initialValues={{
                     type: 'EXPENSE',
@@ -104,6 +106,7 @@ describe('TransactionForm', () => {
 
             render(
                 <TransactionForm
+                    mode="edit"
                     accounts={[createAccount()]}
                     sections={defaultSections}
                     initialValues={{
@@ -137,6 +140,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount(), createAccount({ id: 'a2', name: 'Savings' })]}
                 sections={[createSectionWithCategories([category])]}
                 initialValues={{
@@ -178,6 +182,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount(), createAccount({ id: 'a2', name: 'Savings' })]}
                 sections={defaultSections}
                 initialValues={{
@@ -216,6 +221,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={defaultSections}
                 initialValues={{
@@ -247,6 +253,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={defaultSections}
                 initialValues={{
@@ -283,6 +290,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={defaultSections}
                 initialValues={{
@@ -313,6 +321,7 @@ describe('TransactionForm', () => {
         const category = createCategory()
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount({ icon: 'wallet', color: 'success' })]}
                 sections={[createSectionWithCategories([category], { color: 'warning' })]}
                 initialValues={{
@@ -349,6 +358,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={[createSectionWithCategories([category])]}
                 initialValues={{
@@ -395,7 +405,15 @@ describe('TransactionForm', () => {
 
             render(
                 <TransactionForm
-                    accounts={[createAccount()]}
+                    mode="create"
+                    accounts={[
+                        createAccount({ id: 'regular-account' }),
+                        createAccount({
+                            id: 'default-category-account',
+                            name: 'Household account',
+                            isSystem: true,
+                        }),
+                    ]}
                     sections={sections}
                     onSubmit={onSubmit}
                 />,
@@ -419,11 +437,208 @@ describe('TransactionForm', () => {
         },
     )
 
+    it.each(['INCOME', 'EXPENSE'] as const)(
+        'preselects a renamed default account for a new %s transaction with initial values',
+        async (type) => {
+            const user = userEvent.setup()
+            const onSubmit = vi.fn()
+            const defaultAccount = createAccount({
+                id: 'default-account',
+                name: 'Household account',
+                isSystem: true,
+            })
+
+            render(
+                <TransactionForm
+                    mode="create"
+                    accounts={[createAccount(), defaultAccount]}
+                    sections={defaultSections}
+                    initialValues={{
+                        type,
+                        amount: 20,
+                        date: '2026-06-01',
+                        accountId: null,
+                        fromAccountId: null,
+                        toAccountId: null,
+                        categoryId: null,
+                        merchant: null,
+                        note: null,
+                    }}
+                    onSubmit={onSubmit}
+                />,
+            )
+
+            await user.click(screen.getByRole('button', { name: 'Save' }))
+            await waitFor(() =>
+                expect(onSubmit).toHaveBeenCalledWith(
+                    expect.objectContaining({ type, accountId: defaultAccount.id }),
+                ),
+            )
+        },
+    )
+
+    it('waits for account options before selecting the default account', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        const defaultAccount = createAccount({ isSystem: true, name: 'Household account' })
+        const initialValues = {
+            type: 'EXPENSE' as const,
+            amount: 20,
+            date: '2026-06-01',
+            accountId: null,
+            fromAccountId: null,
+            toAccountId: null,
+            categoryId: null,
+            merchant: null,
+            note: null,
+        }
+        const { rerender } = render(
+            <TransactionForm
+                mode="create"
+                accounts={[defaultAccount]}
+                sections={defaultSections}
+                optionsAvailable={{ accounts: false, categories: true }}
+                initialValues={initialValues}
+                onSubmit={onSubmit}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+        expect(onSubmit).not.toHaveBeenCalled()
+
+        rerender(
+            <TransactionForm
+                mode="create"
+                accounts={[defaultAccount]}
+                sections={defaultSections}
+                optionsAvailable={{ accounts: true, categories: true }}
+                initialValues={initialValues}
+                onSubmit={onSubmit}
+            />,
+        )
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() =>
+            expect(onSubmit).toHaveBeenCalledWith(
+                expect.objectContaining({ accountId: defaultAccount.id }),
+            ),
+        )
+    })
+
+    it('does not replace an explicitly selected account during type changes or refetches', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        const defaultAccount = createAccount({
+            id: 'default-account',
+            name: 'Household account',
+            isSystem: true,
+        })
+        const selectedAccount = createAccount({ id: 'selected-account', name: 'Travel account' })
+        const initialValues = {
+            type: 'EXPENSE' as const,
+            amount: 20,
+            date: '2026-06-01',
+            accountId: null,
+            fromAccountId: null,
+            toAccountId: null,
+            categoryId: null,
+            merchant: null,
+            note: null,
+        }
+        const { rerender } = render(
+            <TransactionForm
+                mode="create"
+                accounts={[defaultAccount, selectedAccount]}
+                sections={defaultSections}
+                initialValues={initialValues}
+                onSubmit={onSubmit}
+            />,
+        )
+
+        await chooseOption(user, 'Account', selectedAccount.name)
+        await chooseOption(user, 'Type', 'Income')
+        await chooseOption(user, 'Type', 'Expense')
+        rerender(
+            <TransactionForm
+                mode="create"
+                accounts={[{ ...defaultAccount, name: 'Renamed default account' }, selectedAccount]}
+                sections={defaultSections}
+                initialValues={initialValues}
+                onSubmit={onSubmit}
+            />,
+        )
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+
+        await waitFor(() =>
+            expect(onSubmit).toHaveBeenCalledWith(
+                expect.objectContaining({ accountId: selectedAccount.id }),
+            ),
+        )
+    })
+
+    it('does not select a default account for a new transfer', () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        render(
+            <TransactionForm
+                mode="create"
+                accounts={[createAccount({ isSystem: true })]}
+                sections={defaultSections}
+                initialValues={{
+                    type: 'TRANSFER',
+                    amount: 20,
+                    date: '2026-06-01',
+                    accountId: null,
+                    fromAccountId: null,
+                    toAccountId: null,
+                    categoryId: null,
+                    merchant: null,
+                    note: null,
+                }}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        expect(
+            screen.getByRole('button', { name: 'From account: Select account' }),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: 'To account: Select account' }),
+        ).toBeInTheDocument()
+        restoreMatchMedia()
+    })
+
+    it('requires an account when no system account metadata exists', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        render(
+            <TransactionForm
+                mode="create"
+                accounts={[createAccount()]}
+                sections={defaultSections}
+                initialValues={{
+                    type: 'EXPENSE',
+                    amount: 20,
+                    date: '2026-06-01',
+                    accountId: null,
+                    fromAccountId: null,
+                    toAccountId: null,
+                    categoryId: null,
+                    merchant: null,
+                    note: null,
+                }}
+                onSubmit={onSubmit}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Save' }))
+        expect(onSubmit).not.toHaveBeenCalled()
+    })
+
     it('shows an accessible error when a transfer uses the same account twice', async () => {
         const user = userEvent.setup()
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={defaultSections}
                 initialValues={{
@@ -464,6 +679,7 @@ describe('TransactionForm', () => {
 
         render(
             <TransactionForm
+                mode="edit"
                 accounts={[createAccount()]}
                 sections={defaultSections}
                 initialValues={{

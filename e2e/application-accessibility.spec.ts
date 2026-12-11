@@ -21,6 +21,7 @@ const timestamp = '2026-01-15T12:00:00.000Z'
 const account = {
     id: 'account-checking',
     name: 'Primary Checking',
+    isSystem: false,
     currentBalance: 850,
     goal: null,
     color: 'primary',
@@ -68,6 +69,7 @@ const transaction = {
     account: {
         id: account.id,
         name: account.name,
+        isSystem: account.isSystem,
         color: account.color,
         icon: account.icon,
     },
@@ -102,6 +104,7 @@ const populatedSummary: MonthlySummary = {
         {
             accountId: account.id,
             name: account.name,
+            isSystem: account.isSystem,
             color: account.color,
             icon: account.icon,
             incomeTotal: 0,

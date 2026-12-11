@@ -23,6 +23,7 @@ import { MAX_MONEY_AMOUNT } from '@/shared/money'
 type AccountFormProps = {
     initialValues?: AccountFormValues
     submitLabel: string
+    isSystem?: boolean
     isPending?: boolean
     isDeletePending?: boolean
     deleteDisabledReason?: string | null
@@ -43,6 +44,7 @@ const defaultValues: AccountFormValues = {
 export const AccountForm = ({
     initialValues,
     submitLabel,
+    isSystem = false,
     isPending = false,
     isDeletePending = false,
     deleteDisabledReason,
@@ -88,6 +90,11 @@ export const AccountForm = ({
             noValidate
         >
             <DrawerBody className="space-y-4 py-4">
+                {isSystem ? (
+                    <p className="text-sm text-muted-foreground" role="note">
+                        This is your default account. It can be edited but cannot be deleted.
+                    </p>
+                ) : null}
                 <TextField
                     id="account-name"
                     label="Account name"

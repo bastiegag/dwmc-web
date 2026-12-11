@@ -10,7 +10,8 @@ import TransactionForm from './TransactionForm'
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Chequing',
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1200,
         goal: null,
         color: 'destructive',
@@ -21,6 +22,7 @@ const accounts: Account[] = [
     {
         id: 'account-savings',
         name: 'Savings',
+        isSystem: false,
         currentBalance: 4000,
         goal: 6000,
         color: 'success',
@@ -89,6 +91,7 @@ const meta = {
     component: TransactionForm,
     tags: ['autodocs'],
     args: {
+        mode: 'create',
         accounts,
         sections,
         onSubmit: fn(),
@@ -98,12 +101,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const CreateExpense: Story = { args: { initialValues: values() } }
+export const CreateExpense: Story = { args: { mode: 'create', initialValues: values() } }
 export const CreateIncome: Story = {
-    args: { initialValues: values({ type: 'INCOME' }) },
+    args: { mode: 'create', initialValues: values({ type: 'INCOME' }) },
 }
 export const CreateTransfer: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             type: 'TRANSFER',
             accountId: null,
@@ -114,6 +118,7 @@ export const CreateTransfer: Story = {
 }
 export const Edit: Story = {
     args: {
+        mode: 'edit',
         initialValues: values({
             amount: 84.32,
             accountId: 'account-chequing',
@@ -124,6 +129,7 @@ export const Edit: Story = {
 }
 export const ValidationErrors: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             type: 'TRANSFER',
             amount: 0,
@@ -139,16 +145,18 @@ export const ValidationErrors: Story = {
     },
 }
 export const Pending: Story = {
-    args: { initialValues: values(), isPending: true },
+    args: { mode: 'create', initialValues: values(), isPending: true },
 }
 export const ServerError: Story = {
     args: {
+        mode: 'create',
         initialValues: values(),
         errorMessage: 'Unable to save transaction. Please try again.',
     },
 }
 export const LongValues: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             amount: 123456789.99,
             accountId: 'account-chequing',
@@ -159,6 +167,7 @@ export const LongValues: Story = {
 }
 export const MobileExpense: Story = {
     args: {
+        mode: 'edit',
         initialValues: values({
             amount: 84.32,
             accountId: 'account-chequing',
@@ -170,6 +179,7 @@ export const MobileExpense: Story = {
 }
 export const MobileTransfer: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             type: 'TRANSFER',
             amount: 350,

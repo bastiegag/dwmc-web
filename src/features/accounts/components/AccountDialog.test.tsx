@@ -116,6 +116,56 @@ describe('AccountDialog', () => {
         expect(onSubmit.mock.calls[0]?.[0]).not.toHaveProperty('currentBalance')
     })
 
+    it.each([0, 250, -250])(
+        'allows editing a default account with balance %s without exposing deletion UI',
+        async (currentBalance) => {
+            const user = userEvent.setup()
+            const account = createAccount({
+                isSystem: true,
+                name: 'Household account',
+                currentBalance,
+            })
+            const onSubmit = vi.fn()
+            const onDelete = vi.fn()
+            server.use(
+                http.get(`http://localhost:8787/accounts/${account.id}`, () =>
+                    HttpResponse.json({ data: account }),
+                ),
+            )
+            render(
+                <AccountDialog
+                    open
+                    mode="edit"
+                    account={account}
+                    initialValues={{ ...editValues, name: account.name, currentBalance }}
+                    onOpenChange={vi.fn()}
+                    onSubmit={onSubmit}
+                    onDelete={onDelete}
+                />,
+            )
+
+            expect(
+                await screen.findByText(
+                    'This is your default account. It can be edited but cannot be deleted.',
+                ),
+            ).toBeInTheDocument()
+            expect(screen.getByRole('textbox', { name: 'Account name' })).toBeEnabled()
+            expect(screen.queryByRole('button', { name: 'Delete account' })).not.toBeInTheDocument()
+            expect(screen.queryByText(/checking the latest saved balance/i)).not.toBeInTheDocument()
+            expect(
+                screen.queryByText(/balance must be zero before deleting/i),
+            ).not.toBeInTheDocument()
+            expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+            const name = screen.getByRole('textbox', { name: 'Account name' })
+            await user.clear(name)
+            await user.type(name, 'Renamed household account')
+            await user.click(screen.getByRole('button', { name: 'Save changes' }))
+            await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+            expect(onDelete).not.toHaveBeenCalled()
+        },
+    )
+
     it('does not close while a save is pending', async () => {
         const user = userEvent.setup()
         const onOpenChange = vi.fn()

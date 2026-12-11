@@ -10,6 +10,7 @@ import { AccountCard } from './AccountCard'
 const account: Account = {
     id: 'account-chequing',
     name: 'Chequing',
+    isSystem: false,
     currentBalance: 2450.5,
     goal: null,
     color: 'destructive',
@@ -66,6 +67,16 @@ export const SavingsGoalExceeded: Story = {
 }
 
 export const Default: Story = { args: { account } }
+export const ProtectedDefaultAccount: Story = {
+    args: {
+        account: {
+            ...account,
+            id: 'account-default',
+            name: 'Household account',
+            isSystem: true,
+        },
+    },
+}
 
 export const ZeroBalance: Story = {
     args: { account: { ...account, id: 'account-zero', name: 'Zero balance', currentBalance: 0 } },

@@ -11,8 +11,20 @@ const TIMESTAMP = '2026-01-01T00:00:00.000Z'
 
 const accounts: Account[] = [
     {
+        id: 'account-default',
+        name: 'Main account',
+        isSystem: true,
+        currentBalance: 0,
+        goal: null,
+        color: 'primary',
+        icon: 'wallet',
+        createdAt: TIMESTAMP,
+        updatedAt: TIMESTAMP,
+    },
+    {
         id: 'account-checking',
         name: 'Checking',
+        isSystem: false,
         currentBalance: 1000,
         goal: null,
         color: 'primary',
@@ -23,6 +35,7 @@ const accounts: Account[] = [
     {
         id: 'account-secondary',
         name: 'Secondary account',
+        isSystem: false,
         currentBalance: 500,
         goal: null,
         color: 'secondary',
@@ -41,6 +54,7 @@ export const accountHandlers = [
             data: account ?? {
                 id: params.id,
                 name: `Account ${params.id}`,
+                isSystem: false,
                 currentBalance: 1000,
                 goal: null,
                 color: 'primary',
@@ -56,6 +70,7 @@ export const accountHandlers = [
         const created: Account = {
             id: 'account-1',
             name: body.name,
+            isSystem: false,
             currentBalance: body.currentBalance ?? 0,
             goal: body.goal ?? null,
             color: body.color,
@@ -73,6 +88,7 @@ export const accountHandlers = [
         const existing: Account = accounts.find((account) => account.id === id) ?? {
             id,
             name: `Account ${id}`,
+            isSystem: false,
             currentBalance: 0,
             goal: null,
             color: 'primary',
@@ -99,6 +115,17 @@ export const accountHandlers = [
 
     http.delete(`${API_URL}/accounts/:id`, ({ params }) => {
         const index = accounts.findIndex((account) => account.id === params.id)
+        if (index >= 0 && accounts[index]?.isSystem) {
+            return HttpResponse.json(
+                {
+                    error: {
+                        code: 'CONFLICT',
+                        message: 'The default account cannot be deleted.',
+                    },
+                },
+                { status: 409 },
+            )
+        }
         if (index >= 0) accounts.splice(index, 1)
         return new HttpResponse(null, { status: 204 })
     }),

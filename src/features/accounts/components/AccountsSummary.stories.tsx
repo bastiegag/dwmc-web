@@ -12,6 +12,7 @@ const storyAccount = (
 ): Account => ({
     id,
     name,
+    isSystem: false,
     currentBalance,
     goal: null,
     color: 'primary',
@@ -22,7 +23,7 @@ const storyAccount = (
 })
 
 const positiveAccounts = [
-    storyAccount('checking', 'Chequing', 3500),
+    storyAccount('checking', 'Household account', 3500, { isSystem: true }),
     storyAccount('savings', 'Savings goal', 8000, {
         goal: 10000,
         color: 'success',

@@ -32,6 +32,7 @@ import { formatLocalDate, isValidDateOnly, parseDateOnly } from '@/shared/date/d
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
 
 type TransactionFormProps = {
+    mode: 'create' | 'edit'
     accounts: Account[]
     sections: SectionWithCategories[]
     optionsAvailable?: TransactionOptionAvailability
@@ -50,6 +51,7 @@ export type TransactionOptionAvailability = {
 }
 
 export const TransactionForm = ({
+    mode,
     accounts,
     sections,
     optionsAvailable,
@@ -62,19 +64,23 @@ export const TransactionForm = ({
     onSubmit,
 }: TransactionFormProps) => {
     const allowMissingAccountFields = useMemo<TransactionAccountField[]>(() => {
-        if (!initialValues) return []
+        if (mode !== 'edit' || !initialValues) return []
         if (initialValues.type === 'TRANSFER') {
             return (['fromAccountId', 'toAccountId'] as const).filter(
                 (field) => !initialValues[field],
             )
         }
         return initialValues.accountId ? [] : ['accountId']
-    }, [initialValues])
+    }, [initialValues, mode])
     const accountsAvailable = optionsAvailable?.accounts ?? true
     const categoriesAvailable = optionsAvailable?.categories ?? true
     const formSchema = useMemo(
-        () => createTransactionFormSchema(allowMissingAccountFields, initialValues?.type),
-        [allowMissingAccountFields, initialValues?.type],
+        () =>
+            createTransactionFormSchema(
+                allowMissingAccountFields,
+                mode === 'edit' ? initialValues?.type : undefined,
+            ),
+        [allowMissingAccountFields, initialValues?.type, mode],
     )
     const {
         register,
@@ -91,14 +97,17 @@ export const TransactionForm = ({
     useEffect(() => reset(initialValues ?? defaultTransactionFormValues), [initialValues, reset])
 
     const type = useWatch({ control, name: 'type' })
+    const accountId = useWatch({ control, name: 'accountId' })
     const categoryId = useWatch({ control, name: 'categoryId' })
     const hasMissingOriginalAccount =
-        initialValues?.type === type && initialValues.accountId === null
+        mode === 'edit' && initialValues?.type === type && initialValues.accountId === null
     const hasMissingOriginalSource =
+        mode === 'edit' &&
         initialValues?.type === 'TRANSFER' &&
         type === 'TRANSFER' &&
         initialValues.fromAccountId === null
     const hasMissingOriginalDestination =
+        mode === 'edit' &&
         initialValues?.type === 'TRANSFER' &&
         type === 'TRANSFER' &&
         initialValues.toAccountId === null
@@ -113,6 +122,25 @@ export const TransactionForm = ({
             setValue('toAccountId', null)
         }
     }, [type, setValue])
+
+    useEffect(() => {
+        if (
+            mode !== 'create' ||
+            type === 'TRANSFER' ||
+            (accountId !== null && accountId !== undefined) ||
+            !accountsAvailable
+        )
+            return
+
+        const defaultAccount = accounts.find((account) => account.isSystem)
+        if (defaultAccount) {
+            setValue('accountId', defaultAccount.id, {
+                shouldDirty: false,
+                shouldTouch: false,
+                shouldValidate: true,
+            })
+        }
+    }, [accountId, accounts, accountsAvailable, mode, setValue, type])
 
     useEffect(() => {
         if (type === 'TRANSFER' || categoryId || !categoriesAvailable) return

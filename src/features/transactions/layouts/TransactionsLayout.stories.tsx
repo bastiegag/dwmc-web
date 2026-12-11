@@ -33,6 +33,7 @@ const storyTransaction: Transaction = {
     account: {
         id: 'story-account',
         name: 'Everyday account',
+        isSystem: false,
         color: 'blue',
         icon: 'wallet',
     },
