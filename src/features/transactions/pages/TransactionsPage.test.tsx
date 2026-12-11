@@ -239,9 +239,10 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByRole('button', { name: 'Next transaction page' }))
         expect(await screen.findByText('Page 2')).toBeInTheDocument()
 
-        await user.click(
-            screen.getByRole('button', { name: 'Open transaction filters: June 2026' }),
-        )
+        const monthTrigger = screen.getByRole('button', {
+            name: 'Open transaction filters: June 2026',
+        })
+        await user.click(monthTrigger)
         expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
         expect(screen.queryByLabelText('Month')).not.toBeInTheDocument()
         expect(screen.queryByLabelText('Year')).not.toBeInTheDocument()
@@ -249,6 +250,7 @@ describe('TransactionsPage', () => {
         await user.click(await screen.findByRole('option', { name: 'Income' }))
         await user.type(screen.getByLabelText('Search'), 'market')
 
+        expect(monthTrigger).toHaveAttribute('aria-label', 'Open transaction filters: June 2026')
         expect(requests).toHaveLength(2)
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
             '/transactions/list?month=2026-06&source=dashboard',
@@ -256,6 +258,10 @@ describe('TransactionsPage', () => {
 
         await user.click(screen.getByRole('button', { name: 'Apply' }))
 
+        expect(monthTrigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: June 2026, 2 active filters',
+        )
         await waitFor(() => {
             expect(requests).toContainEqual({
                 page: '1',
@@ -293,7 +299,7 @@ describe('TransactionsPage', () => {
         expect(requests[0]?.searchParams.has('endDate')).toBe(false)
         await waitFor(() => {
             expect(screen.getByTestId('location-probe')).toHaveTextContent(
-                '/transactions/list?month=2026-11',
+                /^\/transactions\/list\?month=2026-11$/,
             )
         })
     })
@@ -309,12 +315,21 @@ describe('TransactionsPage', () => {
         )
         renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE')
 
-        await user.click(
-            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
-        )
+        const monthTrigger = screen.getByRole('button', {
+            name: 'Open transaction filters: November 2026, 1 active filter',
+        })
+        await user.click(monthTrigger)
         await user.click(screen.getByRole('button', { name: 'Reset' }))
+        expect(monthTrigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: November 2026, 1 active filter',
+        )
         await user.click(screen.getByRole('button', { name: 'Apply' }))
 
+        expect(monthTrigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: November 2026',
+        )
         await waitFor(() => {
             expect(
                 requests.some(
@@ -333,7 +348,17 @@ describe('TransactionsPage', () => {
         const user = userEvent.setup()
         renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE&search=market')
 
+        expect(
+            screen.getByRole('button', {
+                name: 'Open transaction filters: November 2026, 2 active filters',
+            }),
+        ).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Go to previous month' }))
+        expect(
+            screen.getByRole('button', {
+                name: 'Open transaction filters: October 2026, 2 active filters',
+            }),
+        ).toBeInTheDocument()
         expect(screen.getByTestId('location-probe')).toHaveTextContent(
             '/transactions/list?month=2026-10&search=market&type=EXPENSE',
         )
@@ -348,15 +373,22 @@ describe('TransactionsPage', () => {
         const user = userEvent.setup()
         renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE&search=market')
 
-        await user.click(
-            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
-        )
+        const monthTrigger = screen.getByRole('button', {
+            name: 'Open transaction filters: November 2026, 2 active filters',
+        })
+        await user.click(monthTrigger)
         await user.clear(screen.getByLabelText('Search'))
         await user.type(screen.getByLabelText('Search'), 'draft')
-        await user.click(screen.getByRole('button', { name: 'Cancel' }))
-        await user.click(
-            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        expect(monthTrigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: November 2026, 2 active filters',
         )
+        await user.click(screen.getByRole('button', { name: 'Cancel' }))
+        expect(monthTrigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: November 2026, 2 active filters',
+        )
+        await user.click(monthTrigger)
 
         expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Expense')
         expect(screen.getByLabelText('Search')).toHaveValue('market')
@@ -365,16 +397,39 @@ describe('TransactionsPage', () => {
 
     it('closes on Escape and restores focus to the month trigger', async () => {
         const user = userEvent.setup()
-        renderTransactionsPage()
+        renderTransactionsPage(null, '/transactions/list?month=2026-11&type=EXPENSE&search=market')
 
-        const trigger = screen.getByRole('button', { name: /^Open transaction filters:/ })
+        const trigger = screen.getByRole('button', {
+            name: 'Open transaction filters: November 2026, 2 active filters',
+        })
         await user.click(trigger)
         expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
 
         await user.keyboard('{Escape}')
 
         expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument()
+        expect(trigger).toHaveAttribute(
+            'aria-label',
+            'Open transaction filters: November 2026, 2 active filters',
+        )
         expect(trigger).toHaveFocus()
+    })
+
+    it('removes unavailable account and category filters from the indicator', async () => {
+        renderTransactionsPage(
+            null,
+            '/transactions/list?month=2026-11&accountId=missing-account&categoryId=missing-category',
+        )
+
+        expect(await screen.findByText('No transactions found')).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByTestId('location-probe')).toHaveTextContent(
+                /^\/transactions\/list\?month=2026-11$/,
+            )
+        })
+        expect(
+            screen.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        ).toBeInTheDocument()
     })
 
     it('defaults new transaction dates to the start of the selected month', async () => {

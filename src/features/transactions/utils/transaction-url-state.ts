@@ -44,6 +44,16 @@ export const normalizeTransactionFilterValues = (
     }
 }
 
+export const getActiveTransactionFilterCount = (filters: TransactionFilterValues): number => {
+    const normalizedFilters = normalizeTransactionFilterValues(filters)
+    return [
+        normalizedFilters.type,
+        normalizedFilters.accountId,
+        normalizedFilters.categoryId,
+        normalizedFilters.search,
+    ].filter(Boolean).length
+}
+
 const getLegacyMonth = (searchParams: URLSearchParams): string | undefined => {
     const month = searchParams.get('month')
     if (isValidMonth(month)) return month

@@ -85,6 +85,24 @@ export const InteractiveCenterAction: Story = {
     },
 }
 
+export const OneActiveFilter: Story = {
+    args: {
+        label: 'November 2026',
+        onCenterClick: fn(),
+        centerActionLabel: 'Open transaction filters',
+        centerActionIndicator: { count: 1, accessibleLabel: '1 active filter' },
+    },
+}
+
+export const MultipleActiveFilters: Story = {
+    args: {
+        label: 'November 2026',
+        onCenterClick: fn(),
+        centerActionLabel: 'Open transaction filters',
+        centerActionIndicator: { count: 3, accessibleLabel: '3 active filters' },
+    },
+}
+
 export const LongLabel: Story = {
     args: {
         label: 'November 2026',
@@ -101,8 +119,29 @@ export const MobileViewport: Story = {
     ),
 }
 
+export const MobileWithActiveFilters: Story = {
+    args: {
+        label: 'December 2026',
+        subtitle: '23 transactions',
+        onCenterClick: fn(),
+        centerActionLabel: 'Open transaction filters',
+        centerActionIndicator: { count: 3, accessibleLabel: '3 active filters' },
+    },
+    render: (args) => (
+        <div className="w-[320px]">
+            <MonthNavigator {...args} />
+        </div>
+    ),
+}
+
 export const DarkTheme: Story = {
-    args: { label: 'November 2026', subtitle: '23 transactions' },
+    args: {
+        label: 'November 2026',
+        subtitle: '23 transactions',
+        onCenterClick: fn(),
+        centerActionLabel: 'Open transaction filters',
+        centerActionIndicator: { count: 2, accessibleLabel: '2 active filters' },
+    },
     render: (args) => (
         <div className="dark rounded-xl bg-background p-4">
             <MonthNavigator {...args} />

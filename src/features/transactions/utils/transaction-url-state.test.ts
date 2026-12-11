@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
     buildTransactionSearchParams,
+    getActiveTransactionFilterCount,
     getTransactionNavigationSearch,
     getTransactionUrlStateKey,
     normalizeLegacyTransactionSearchParams,
@@ -72,6 +73,44 @@ describe('transaction URL state', () => {
                 ),
             ).filters,
         ).toEqual({ search: '', accountId: 'account-1' })
+    })
+
+    it.each([
+        ['month only', { search: '' }, 0],
+        ['type', { search: '', type: 'EXPENSE' }, 1],
+        ['account', { search: '', accountId: 'account-1' }, 1],
+        ['category', { search: '', categoryId: 'category-1' }, 1],
+        ['search', { search: 'market' }, 1],
+        ['type and account', { search: '', type: 'EXPENSE', accountId: 'account-1' }, 2],
+        [
+            'type, category, and search',
+            { search: 'market', type: 'EXPENSE', categoryId: 'category-1' },
+            3,
+        ],
+        [
+            'all supported filters',
+            {
+                search: 'market',
+                type: 'EXPENSE',
+                accountId: 'account-1',
+                categoryId: 'category-1',
+            },
+            4,
+        ],
+        ['empty search', { search: '' }, 0],
+        ['whitespace-only search', { search: ' \t ' }, 0],
+    ] as const)('counts active filters independently: %s', (_label, filters, count) => {
+        expect(getActiveTransactionFilterCount(filters)).toBe(count)
+    })
+
+    it('does not count the month, pagination, unrelated parameters, or invalid types', () => {
+        const { filters } = parseTransactionUrlState(
+            new URLSearchParams(
+                'month=2026-11&page=3&source=dashboard&search=%20%20&type=NOT_A_TYPE',
+            ),
+        )
+
+        expect(getActiveTransactionFilterCount(filters)).toBe(0)
     })
 
     it('preserves unrelated URL parameters and writes one canonical month with filters', () => {

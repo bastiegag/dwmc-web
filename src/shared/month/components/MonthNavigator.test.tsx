@@ -74,6 +74,50 @@ describe('MonthNavigator', () => {
         expect(onCenterClick).toHaveBeenCalledTimes(2)
     })
 
+    it('shows a compact indicator and includes its singular label once', async () => {
+        const user = userEvent.setup()
+        const onCenterClick = vi.fn()
+        render(
+            <MonthNavigator
+                label="December 2026"
+                onCenterClick={onCenterClick}
+                centerActionLabel="Open transaction filters"
+                centerActionIndicator={{ count: 1, accessibleLabel: '1 active filter' }}
+            />,
+        )
+
+        const centerButton = screen.getByRole('button', {
+            name: 'Open transaction filters: December 2026, 1 active filter',
+        })
+        const badge = centerButton.querySelector('[aria-hidden="true"]')
+        expect(badge).toHaveTextContent('1')
+        expect(badge).toHaveClass('bg-secondary')
+        expect(centerButton).toHaveAccessibleName(
+            'Open transaction filters: December 2026, 1 active filter',
+        )
+
+        await user.click(centerButton)
+        expect(onCenterClick).toHaveBeenCalledOnce()
+    })
+
+    it('hides a zero indicator without changing the center action label', () => {
+        render(
+            <MonthNavigator
+                label="December 2026"
+                onCenterClick={vi.fn()}
+                centerActionLabel="Open transaction filters"
+                centerActionIndicator={{ count: 0, accessibleLabel: '0 active filters' }}
+            />,
+        )
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Open transaction filters: December 2026',
+            }),
+        ).toBeInTheDocument()
+        expect(screen.queryByText('0', { exact: true })).not.toBeInTheDocument()
+    })
+
     it('keeps the label non-interactive when month selection is unavailable', () => {
         render(<MonthNavigator label="November 2026" />)
 

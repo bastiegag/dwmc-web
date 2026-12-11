@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-import { Button } from '@/components/ui'
+import { Badge, Button } from '@/components/ui'
 
 export type MonthNavigatorProps = {
     label: string
@@ -10,6 +10,10 @@ export type MonthNavigatorProps = {
     onNextMonth?: () => void
     onCenterClick?: () => void
     centerActionLabel?: string
+    centerActionIndicator?: {
+        count: number
+        accessibleLabel: string
+    }
     previousMonthDisabled?: boolean
     nextMonthDisabled?: boolean
 }
@@ -22,9 +26,12 @@ export const MonthNavigator = ({
     onNextMonth,
     onCenterClick,
     centerActionLabel = 'Open month options',
+    centerActionIndicator,
     previousMonthDisabled = false,
     nextMonthDisabled = false,
 }: MonthNavigatorProps) => {
+    const activeCenterActionIndicator =
+        centerActionIndicator && centerActionIndicator.count > 0 ? centerActionIndicator : undefined
     const subtitleContent = isSubtitleLoading ? (
         <span role="status">Loading…</span>
     ) : subtitle ? (
@@ -50,11 +57,26 @@ export const MonthNavigator = ({
                         <Button
                             variant="link"
                             className="h-auto max-w-full rounded-full px-2 py-1 text-foreground no-underline hover:bg-foreground/5 active:bg-foreground/10 whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                            aria-label={`${centerActionLabel}: ${label}`}
+                            aria-label={`${centerActionLabel}: ${label}${
+                                activeCenterActionIndicator
+                                    ? `, ${activeCenterActionIndicator.accessibleLabel}`
+                                    : ''
+                            }`}
                             onClick={onCenterClick}
                         >
-                            <span className="block max-w-full truncate text-sm font-medium leading-5 sm:text-base">
-                                {label}
+                            <span className="flex min-w-0 max-w-full items-center justify-center gap-1">
+                                <span className="min-w-0 truncate text-sm font-medium leading-5 sm:text-base">
+                                    {label}
+                                </span>
+                                {activeCenterActionIndicator ? (
+                                    <Badge
+                                        variant="secondary"
+                                        className="px-1.5 py-0 text-[10px] leading-4"
+                                        aria-hidden="true"
+                                    >
+                                        {activeCenterActionIndicator.count}
+                                    </Badge>
+                                ) : null}
                             </span>
                         </Button>
                         <span

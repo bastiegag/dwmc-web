@@ -365,7 +365,9 @@ test('normalizes legacy links and shares month and filter state between Overview
     )
     await expect(page.getByLabel('Go to previous month')).toBeVisible()
     await expect(
-        page.getByRole('button', { name: 'Open transaction filters: November 2026' }),
+        page.getByRole('button', {
+            name: 'Open transaction filters: November 2026, 2 active filters',
+        }),
     ).toBeVisible()
 
     await page
@@ -442,6 +444,114 @@ test('applies transaction filters without changing month or issuing draft reques
     expect(transactionRequests[1]?.searchParams.has('endDate')).toBe(false)
     expect(transactionRequests[1]?.searchParams.get('search')).toBe('coffee')
     expect(transactionRequests[1]?.searchParams.get('type')).toBe('EXPENSE')
+})
+
+test('keeps the active filter indicator synchronized with applied URL filters', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 10, 30, 12) })
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page)
+    await login(page)
+    await page.goto('/transactions/list?month=2026-11')
+
+    const monthTrigger = page.locator('button[aria-label^="Open transaction filters:"]')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: November 2026',
+    )
+    await expect(monthTrigger.getByText('1', { exact: true })).toHaveCount(0)
+
+    await monthTrigger.focus()
+    await page.keyboard.press('Enter')
+    let dialog = page.getByRole('dialog', { name: 'Filters' })
+    await expect(dialog).toBeVisible()
+    await chooseOption(page, 'Type', 'Expense')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: November 2026',
+    )
+    await dialog.getByRole('button', { name: 'Apply' }).click()
+    await expect(page).toHaveURL('/transactions/list?month=2026-11&type=EXPENSE')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: November 2026, 1 active filter',
+    )
+    await expect(monthTrigger).toContainText('1')
+
+    await monthTrigger.click()
+    dialog = page.getByRole('dialog', { name: 'Filters' })
+    await chooseOption(page, 'Account', 'Checking')
+    await dialog.getByRole('button', { name: 'Apply' }).click()
+    await expect(page).toHaveURL('/transactions/list?month=2026-11&type=EXPENSE&accountId=checking')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: November 2026, 2 active filters',
+    )
+
+    await page.getByLabel('Go to next month').click()
+    await expect(page).toHaveURL('/transactions/list?month=2026-12&type=EXPENSE&accountId=checking')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+    await page.reload()
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+    await page.goBack()
+    await expect(page).toHaveURL('/transactions/list?month=2026-11&type=EXPENSE&accountId=checking')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: November 2026, 2 active filters',
+    )
+    await page.goForward()
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+
+    await page
+        .getByRole('navigation', { name: 'Transactions views' })
+        .getByRole('link', { name: 'Overview' })
+        .click()
+    await expect(page).toHaveURL('/transactions?month=2026-12&type=EXPENSE&accountId=checking')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+    await page
+        .getByRole('navigation', { name: 'Transactions views' })
+        .getByRole('link', { name: 'History' })
+        .click()
+
+    await monthTrigger.focus()
+    await page.keyboard.press('Enter')
+    dialog = page.getByRole('dialog', { name: 'Filters' })
+    await dialog.getByRole('button', { name: 'Reset' }).click()
+    await expect(dialog.getByRole('combobox', { name: 'Type' })).toHaveText('All')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026, 2 active filters',
+    )
+
+    await monthTrigger.click()
+    dialog = page.getByRole('dialog', { name: 'Filters' })
+    await dialog.getByRole('button', { name: 'Reset' }).click()
+    await dialog.getByRole('button', { name: 'Apply' }).click()
+    await expect(page).toHaveURL('/transactions/list?month=2026-12')
+    await expect(monthTrigger).toHaveAttribute(
+        'aria-label',
+        'Open transaction filters: December 2026',
+    )
+    await expect(monthTrigger.getByText('1', { exact: true })).toHaveCount(0)
 })
 
 test('month navigation supports browser back and forward', async ({ page }) => {

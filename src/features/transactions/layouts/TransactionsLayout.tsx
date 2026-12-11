@@ -30,6 +30,7 @@ import {
     toTransactionFormValues,
 } from '@/features/transactions/utils/transaction-form-values'
 import {
+    getActiveTransactionFilterCount,
     getTransactionNavigationSearch,
     getTransactionUrlStateKey,
 } from '@/features/transactions/utils/transaction-url-state'
@@ -49,6 +50,14 @@ export const TransactionsLayout = () => {
     const { user } = useAuth()
     const { month, filters, updateMonth, updateFilters } = useTransactionUrlState()
     const selectionKey = getTransactionUrlStateKey(month, filters)
+    const activeFilterCount = getActiveTransactionFilterCount(filters)
+    const activeFilterIndicator =
+        activeFilterCount > 0
+            ? {
+                  count: activeFilterCount,
+                  accessibleLabel: `${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}`,
+              }
+            : undefined
     const [countReport, setCountReport] = useState<{
         selectionKey: string
         report: TransactionCountReport
@@ -225,6 +234,7 @@ export const TransactionsLayout = () => {
                     onNextMonth={() => updateMonth(addMonths(month, 1))}
                     onCenterClick={() => setFilterDialogOpen(true)}
                     centerActionLabel="Open transaction filters"
+                    centerActionIndicator={activeFilterIndicator}
                 />
                 {countIsError && currentCount ? (
                     <div className="flex justify-center">
