@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 
 import { Card, Progress } from '@/components/ui'
 
+import { calculateBudgetUsage } from '@/features/budgets/utils/budget-progress'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
 
 import { formatCurrency } from '@/lib/format-currency'
@@ -22,12 +23,11 @@ export const BudgetRemainingSummary = ({ sections }: BudgetRemainingSummaryProps
     const totalPlanned = sumGroupValues(sections.map((section) => section.totalPlanned))
     const totalSpent = sumGroupValues(sections.map((section) => section.totalSpent))
     const totalRemaining = sumGroupValues(sections.map((section) => section.totalRemaining))
-    const plannedCents = toMoneyCents(totalPlanned)
     const spentCents = toMoneyCents(totalSpent)
-    const usageTenths =
-        plannedCents > 0n ? (spentCents * 1000n + plannedCents / 2n) / plannedCents : null
-    const usagePercent = usageTenths === null ? null : Number(usageTenths) / 10
-    const visualProgress = usagePercent === null ? 0 : Math.min(Math.max(usagePercent, 0), 100)
+    const { percentage: usagePercent, visualProgress } = calculateBudgetUsage(
+        totalPlanned,
+        totalSpent,
+    )
     const overBudgetCount = sections
         .flatMap((section) => section.budgets)
         .filter((budget) => budget.isOverBudget || budget.remaining < 0).length

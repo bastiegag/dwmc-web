@@ -11,6 +11,7 @@ import {
 } from '@/components/ui'
 
 import type { Budget } from '@/features/budgets/types/budget.types'
+import { calculateBudgetUsage } from '@/features/budgets/utils/budget-progress'
 
 import { formatCurrency } from '@/lib/format-currency'
 
@@ -26,10 +27,11 @@ export const BudgetCategoryDetailsDialog = ({
     onOpenChange,
 }: BudgetCategoryDetailsDialogProps) => {
     const isOverBudget = budget.isOverBudget || budget.remaining < 0
-    const hasUsagePercent = budget.amount > 0 && Number.isFinite(budget.progress)
-    const usageDescription = hasUsagePercent
-        ? `${percentFormatter.format(Math.max(0, budget.progress))}% used`
-        : 'Percentage unavailable because no positive budget limit is set.'
+    const { percentage: usagePercent } = calculateBudgetUsage(budget.amount, budget.spent)
+    const usageDescription =
+        usagePercent === null
+            ? 'Percentage unavailable because no positive budget limit is set.'
+            : `${percentFormatter.format(usagePercent)}% used`
 
     return (
         <Dialog open onOpenChange={onOpenChange}>

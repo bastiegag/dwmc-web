@@ -38,6 +38,20 @@ describe('CircularProgress', () => {
             'stroke-dashoffset',
             '0',
         )
+        expect(fullProgress.querySelector('circle:nth-of-type(2)')).toHaveAttribute(
+            'stroke-linecap',
+            'butt',
+        )
+    })
+
+    it('keeps rounded stroke ends for partial progress', () => {
+        render(<CircularProgress value={50} aria-label="Partial progress" />)
+
+        expect(
+            screen
+                .getByRole('progressbar', { name: 'Partial progress' })
+                .querySelector('circle:nth-of-type(2)'),
+        ).toHaveAttribute('stroke-linecap', 'round')
     })
 
     it.each([null, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(

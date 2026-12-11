@@ -9,6 +9,39 @@ import { render, screen } from '@/test/utils/render'
 import { BudgetRemainingSummary } from './BudgetRemainingSummary'
 
 describe('BudgetRemainingSummary', () => {
+    it('uses weighted overall usage instead of averaging category percentages', () => {
+        const sections = groupBudgetsBySection([
+            createBudget({
+                id: 'budget-a',
+                amount: 100,
+                spent: 100,
+                remaining: 0,
+                progress: 100,
+                isOverBudget: false,
+            }),
+            createBudget({
+                id: 'budget-b',
+                amount: 300,
+                spent: 0,
+                remaining: 300,
+                progress: 0,
+                isOverBudget: false,
+                category: {
+                    ...createBudget().category,
+                    id: 'category-b',
+                    name: 'Utilities',
+                },
+            }),
+        ])
+        render(<BudgetRemainingSummary sections={sections} />)
+
+        expect(screen.getByText('25%')).toBeInTheDocument()
+        expect(screen.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
+            'aria-valuenow',
+            '25',
+        )
+    })
+
     it('sums planned, spent, and remaining amounts using cents', () => {
         const sections = groupBudgetsBySection([
             createBudget({

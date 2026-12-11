@@ -582,7 +582,7 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('heading', { name: 'Transactions', exact: true }).waitFor()
     await page.getByTestId('primary-action-button').click()
     const firstTransactionDialog = page.getByRole('dialog', { name: 'New Transaction' })
-    await firstTransactionDialog.getByLabel('Amount').fill('25')
+    await firstTransactionDialog.getByLabel('Amount').fill('100')
     await selectDate(page, firstTransactionDialog, '2026-06-15')
     await chooseOption(page, 'Account', 'Checking')
     await chooseOption(page, 'Category', 'Groceries')
@@ -591,7 +591,18 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await expect(page.getByText('June groceries')).toBeVisible()
 
     await page.goto('/budgets?month=2026-06')
-    await expectBudgetValues(page, 25, 75)
+    await expectBudgetValues(page, 100, 0)
+    const exhaustedProgress = budgetSection(page).getByRole('progressbar', {
+        name: 'Groceries budget usage',
+    })
+    await expect(exhaustedProgress).toHaveAttribute('aria-valuenow', '100')
+    const exhaustedRing = exhaustedProgress.locator('svg').first().locator('circle').nth(1)
+    await expect(exhaustedRing).toHaveAttribute('stroke-dashoffset', '0')
+    await expect(exhaustedRing).toHaveAttribute('stroke-linecap', 'butt')
+    await expect(page.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
+        'aria-valuenow',
+        '100',
+    )
 
     await page.goto('/transactions/list?month=2026-06')
     await expect(page.getByText('June groceries')).toBeVisible()

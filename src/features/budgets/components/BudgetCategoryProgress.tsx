@@ -2,6 +2,7 @@ import { FinanceSelectionBadge } from '@/components/form'
 import { CircularProgress } from '@/components/ui'
 
 import type { Budget } from '@/features/budgets/types/budget.types'
+import { calculateBudgetUsage } from '@/features/budgets/utils/budget-progress'
 
 import { formatCurrency } from '@/lib/format-currency'
 import { isSemanticColor } from '@/shared/semantic-colors'
@@ -15,14 +16,10 @@ const percentFormatter = new Intl.NumberFormat('en-CA', { maximumFractionDigits:
 
 export const BudgetCategoryProgress = ({ budget, onSelect }: BudgetCategoryProgressProps) => {
     const isOverBudget = budget.isOverBudget || budget.remaining < 0
-    const hasUsagePercent = budget.amount > 0 && Number.isFinite(budget.progress)
-    const usagePercent = hasUsagePercent ? Math.max(0, budget.progress) : null
-    const visualProgress =
-        usagePercent === null
-            ? budget.amount === 0 && budget.spent > 0
-                ? 100
-                : 0
-            : Math.min(usagePercent, 100)
+    const { percentage: usagePercent, visualProgress } = calculateBudgetUsage(
+        budget.amount,
+        budget.spent,
+    )
     const overBudgetAmount = Math.abs(budget.remaining)
     const usageDescription =
         usagePercent === null

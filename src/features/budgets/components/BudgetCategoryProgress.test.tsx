@@ -18,13 +18,13 @@ const renderProgress = (budget: ReturnType<typeof createBudget>, onSelect = vi.f
 }
 
 describe('BudgetCategoryProgress', () => {
-    it('shows backend spending progress and opens category details from the whole indicator', async () => {
+    it('derives spending progress from amounts and opens category details from the whole indicator', async () => {
         const user = userEvent.setup()
         const budget = createBudget({
             amount: 100,
             spent: 25,
             remaining: 75,
-            progress: 25,
+            progress: 0,
             isOverBudget: false,
         })
         const onSelect = renderProgress(budget)

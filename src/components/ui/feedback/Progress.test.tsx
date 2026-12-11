@@ -21,6 +21,14 @@ describe('Progress', () => {
         })
     })
 
+    it('fills the track at exactly 100%', () => {
+        render(<Progress value={100} />)
+
+        expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
+            transform: 'translateX(-0%)',
+        })
+    })
+
     it('applies the selected color to the indicator', () => {
         render(<Progress value={50} color="success" />)
 

@@ -69,7 +69,8 @@ When changing these areas, preserve or extend the relevant behavior:
 - Month navigation defaults and invalid-value fallback.
 - Navigation links preserve the selected month.
 - Transaction forms use the selected month for default dates.
-- Budget progress and over-budget states render backend values.
+- Budget progress derives usage from backend planned and spent amounts; visual
+  progress is clamped without changing backend financial values.
 - Mutation hooks invalidate every known affected query family, including cross-feature dependencies.
 - The contextual primary action registers and clears page actions.
 - Auth flows expose accessible validation and error states.

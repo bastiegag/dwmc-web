@@ -47,6 +47,29 @@ const zeroPlanned = groupBudgetsBySection([
         isOverBudget: true,
     }),
 ])
+const weightedUsage = groupBudgetsBySection([
+    createBudget({
+        id: 'budget-weighted-a',
+        amount: 100,
+        spent: 100,
+        remaining: 0,
+        progress: 100,
+        isOverBudget: false,
+    }),
+    createBudget({
+        id: 'budget-weighted-b',
+        amount: 300,
+        spent: 0,
+        remaining: 300,
+        progress: 0,
+        isOverBudget: false,
+        category: {
+            ...createBudget().category,
+            id: 'category-weighted-b',
+            name: 'Utilities',
+        },
+    }),
+])
 
 const meta = {
     title: 'Design System/Product/Budgets/Budget Remaining Summary',
@@ -68,6 +91,8 @@ export const OverBudget: Story = {
 export const ZeroPlannedBudget: Story = { args: { sections: zeroPlanned } }
 
 export const NoBudgets: Story = { args: { sections: [] } }
+
+export const WeightedUsage: Story = { args: { sections: weightedUsage } }
 
 export const DarkTheme: Story = {
     args: { sections: overBudget },

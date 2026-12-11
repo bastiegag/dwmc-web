@@ -101,7 +101,7 @@ export const CircularProgress = forwardRef<HTMLDivElement, CircularProgressProps
                             r={radius}
                             fill="none"
                             strokeWidth="4"
-                            strokeLinecap="round"
+                            strokeLinecap={progress === 100 ? 'butt' : 'round'}
                             strokeDasharray={circumference}
                             strokeDashoffset={circumference * (1 - progress / 100)}
                             vectorEffect="non-scaling-stroke"
