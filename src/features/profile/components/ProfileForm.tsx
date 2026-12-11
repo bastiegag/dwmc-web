@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { FormError, SelectField, TextField } from '@/components/form'
 import { Button } from '@/components/ui'
 
+import { getErrorMessage } from '@/shared/errors'
+
 import { useUpdateProfile } from '../hooks'
 import { profileFormSchema, type ProfileFormValues } from '../schemas/profile.schema'
 import { supportedCurrencies, type UserProfile } from '../types/profile.types'
@@ -29,9 +31,10 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
         control,
         handleSubmit,
         reset,
-        formState: { errors, isDirty, dirtyFields },
+        formState: { errors, isDirty, dirtyFields, isSubmitting },
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
+        mode: 'onBlur',
         defaultValues: getProfileFormValues(profile),
     })
     const dirtyFieldsRef = useRef(dirtyFields)
@@ -55,22 +58,25 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
         })
     }, [profile, profileIdentity, reset])
 
-    const onSubmit = (values: ProfileFormValues) =>
-        updateProfile.mutate(
-            {
+    const isFormBusy = updateProfile.isPending || isSubmitting
+
+    const onSubmit = async (values: ProfileFormValues) => {
+        try {
+            const updatedProfile = await updateProfile.mutateAsync({
                 firstName: values.firstName.trim() || null,
                 lastName: values.lastName.trim() || null,
                 displayName: values.displayName.trim() || null,
                 preferredCurrency: values.preferredCurrency,
-            },
-            {
-                onSuccess: (updatedProfile) => reset(getProfileFormValues(updatedProfile)),
-            },
-        )
+            })
+            reset(getProfileFormValues(updatedProfile))
+        } catch {
+            // React Query stores the mutation error and the form renders it below.
+        }
+    }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-3xl space-y-6">
-            <fieldset disabled={updateProfile.isPending} className="min-w-0 space-y-6 border-0 p-0">
+            <fieldset disabled={isFormBusy} className="min-w-0 space-y-6 border-0 p-0">
                 <section aria-labelledby="personal-information-heading" className="space-y-4">
                     <div>
                         <h2 id="personal-information-heading" className="text-lg font-semibold">
@@ -85,6 +91,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                             id="firstName"
                             label="First name"
                             autoComplete="given-name"
+                            disabled={isFormBusy}
                             error={errors.firstName?.message}
                             {...register('firstName')}
                         />
@@ -92,6 +99,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                             id="lastName"
                             label="Last name"
                             autoComplete="family-name"
+                            disabled={isFormBusy}
                             error={errors.lastName?.message}
                             {...register('lastName')}
                         />
@@ -100,6 +108,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                         id="displayName"
                         label="Display name"
                         autoComplete="nickname"
+                        disabled={isFormBusy}
                         error={errors.displayName?.message}
                         {...register('displayName')}
                     />
@@ -132,6 +141,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                                 onValueChange={field.onChange}
                                 onBlur={field.onBlur}
                                 ref={field.ref}
+                                disabled={isFormBusy}
                                 error={fieldState.error?.message}
                                 placeholder="Select a currency"
                             />
@@ -142,14 +152,23 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                 <Button
                     type="submit"
                     className="w-full sm:w-auto"
-                    isLoading={updateProfile.isPending}
+                    isLoading={isFormBusy}
                     loadingText="Saving..."
                 >
                     Save changes
                 </Button>
             </fieldset>
-            <FormError message={updateProfile.error?.message} />
-            {updateProfile.isSuccess && !updateProfile.isPending && !isDirty && (
+            <FormError
+                message={
+                    updateProfile.error
+                        ? getErrorMessage(
+                              updateProfile.error,
+                              'Unable to save your profile. Please try again.',
+                          )
+                        : undefined
+                }
+            />
+            {updateProfile.isSuccess && !isFormBusy && !isDirty && (
                 <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
                     Profile saved.
                 </p>

@@ -50,6 +50,25 @@ describe('ProfileForm', () => {
         expect(await screen.findByText(/80 characters or fewer/i)).toBeInTheDocument()
     })
 
+    it('validates on blur and clears the error after the value is corrected', async () => {
+        const user = userEvent.setup()
+        render(<ProfileForm profile={profile} />)
+
+        const displayName = screen.getByLabelText('Display name')
+        await user.type(displayName, 'x'.repeat(81))
+        await user.tab()
+
+        expect(await screen.findByText(/80 characters or fewer/i)).toBeInTheDocument()
+
+        await user.clear(displayName)
+        await user.type(displayName, 'Grace')
+        await user.tab()
+
+        await waitFor(() =>
+            expect(screen.queryByText(/80 characters or fewer/i)).not.toBeInTheDocument(),
+        )
+    })
+
     it('shows a server error and pending state', async () => {
         const user = userEvent.setup()
         let notifyRequestStarted: () => void = () => {}
@@ -92,6 +111,38 @@ describe('ProfileForm', () => {
         expect(screen.getByLabelText('First name')).toHaveValue('Grace')
         expect(screen.getByLabelText('Display name')).toHaveValue('Grace Hopper')
         expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument()
+    })
+
+    it('allows retrying after a rejected profile update', async () => {
+        const user = userEvent.setup()
+        let attempts = 0
+        server.use(
+            http.patch('http://localhost:8787/profile', async ({ request }) => {
+                attempts += 1
+                if (attempts === 1) {
+                    return HttpResponse.json(
+                        { error: { code: 'SERVER_ERROR', message: 'Temporary profile error.' } },
+                        { status: 500 },
+                    )
+                }
+
+                const values = (await request.json()) as Partial<typeof profile>
+                return HttpResponse.json({ data: { ...profile, ...values } })
+            }),
+        )
+        render(<ProfileForm profile={profile} />)
+
+        await user.clear(screen.getByLabelText('Display name'))
+        await user.type(screen.getByLabelText('Display name'), 'Grace')
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+        await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+            'Temporary profile error.',
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        expect(attempts).toBe(2)
     })
 
     it('announces success only after the profile mutation succeeds', async () => {

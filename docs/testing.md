@@ -65,6 +65,11 @@ responsive mobile drawer. On mobile, arrow-key navigation remains pending until
 Enter or Space activates an option; Escape preserves the committed value and
 restores focus to the trigger, while pointer selection remains immediate.
 
+Profile form tests should use `mode: 'onBlur'` expectations and deferred
+mutation responses for saving states. Assert that confirmed responses reset the
+form, rejected responses preserve entered values and remain retryable, and
+background profile refreshes do not overwrite dirty fields.
+
 Prioritize behavior, accessibility, ownership of state, month boundaries, validation, and regressions. Avoid brittle implementation-detail assertions and meaningless coverage chasing.
 
 ## Existing Cross-Feature Coverage
