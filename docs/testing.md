@@ -44,6 +44,15 @@ hash so the browser lifecycle remains deterministic.
 Unit-test pure month/date utilities, formatters, storage helpers, schemas, and transformations. Component and integration tests should cover forms, loading/error/empty states, navigation, dialog flows, query behavior, contextual actions, and API-error presentation. End-to-end tests should cover important authenticated workflows such as sign-in, transaction and budget entry, month navigation, responsive navigation, and the contextual action. Transactions Overview browser coverage should exercise aggregate rendering, filter-preserving History navigation, retry behavior, mutation refresh, and mobile overflow.
 Date-only values use the shared local-calendar helpers in `src/shared/date`; test local date formatting, month boundaries, and remembered transaction dates without parsing `YYYY-MM-DD` strings as UTC timestamps.
 Dashboard tests should verify that the current local month drives summary data regardless of URL month parameters, that obsolete Dashboard month parameters are removed without dropping unrelated parameters, and that month rollover updates without polling.
+Dashboard coverage should also verify independent monthly-summary, account, and
+budget loading/error states; current account balance versus monthly cash flow;
+budget totals and visual clamping; savings-goal progress; zero monthly activity
+with existing financial data; and cached data after background failures. Verify
+the Dashboard reuses Accounts and Budgets query keys, makes no budget-section or
+Overview/history request for its summary, and does not duplicate the account
+request when transaction options open. Playwright should check the Dashboard
+links, cross-page financial totals, transaction dialog behavior, and mobile
+overflow.
 
 Category and Section tests should also cover cursor-page consumption,
 protected system records, reassignment when deleting categories or sections,

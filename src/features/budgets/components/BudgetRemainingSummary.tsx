@@ -2,11 +2,11 @@ import { AlertTriangle } from 'lucide-react'
 
 import { Card, Progress } from '@/components/ui'
 
-import { calculateBudgetUsage } from '@/features/budgets/utils/budget-progress'
+import { calculateBudgetSummary } from '@/features/budgets/utils/calculate-budget-summary'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
 
 import { formatCurrency } from '@/lib/format-currency'
-import { fromMoneyCents, toMoneyCents } from '@/shared/money'
+import { toMoneyCents } from '@/shared/money'
 
 type BudgetRemainingSummaryProps = {
     sections: BudgetSectionGroup[]
@@ -16,23 +16,18 @@ const percentageFormatter = new Intl.NumberFormat('en-CA', {
     maximumFractionDigits: 1,
 })
 
-const sumGroupValues = (values: number[]) =>
-    fromMoneyCents(values.reduce((total, value) => total + toMoneyCents(value), 0n))
-
 export const BudgetRemainingSummary = ({ sections }: BudgetRemainingSummaryProps) => {
-    const totalPlanned = sumGroupValues(sections.map((section) => section.totalPlanned))
-    const totalSpent = sumGroupValues(sections.map((section) => section.totalSpent))
-    const totalRemaining = sumGroupValues(sections.map((section) => section.totalRemaining))
-    const spentCents = toMoneyCents(totalSpent)
-    const { percentage: usagePercent, visualProgress } = calculateBudgetUsage(
+    const {
         totalPlanned,
         totalSpent,
-    )
-    const overBudgetCount = sections
-        .flatMap((section) => section.budgets)
-        .filter((budget) => budget.isOverBudget || budget.remaining < 0).length
+        totalRemaining,
+        usagePercent,
+        visualProgress,
+        overBudgetCount,
+        isOverallOverBudget,
+    } = calculateBudgetSummary(sections.flatMap((section) => section.budgets))
+    const spentCents = toMoneyCents(totalSpent)
     const hasOverBudget = overBudgetCount > 0 || totalRemaining < 0
-    const isOverallOverBudget = totalRemaining < 0
     const progressDescription =
         usagePercent === null
             ? spentCents > 0n

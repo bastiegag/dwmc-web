@@ -843,6 +843,64 @@ test('creates and deletes an expense while keeping the account balance synchroni
     ).toBeVisible()
 })
 
+test('adds and edits recent transactions from Dashboard and refreshes financial totals', async ({
+    page,
+}) => {
+    await page.clock.install({ time: new Date(2026, 0, 15, 12) })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockAuthenticatedSession(page)
+    const createdTransactions: Array<Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>> = []
+    await setupTransactionApi(
+        page,
+        [
+            createTransaction('dashboard-edit', {
+                date: '2026-01-15',
+                merchant: 'Original Dashboard purchase',
+                amount: 25,
+            }),
+        ],
+        { onCreateRequest: (body) => createdTransactions.push(body) },
+    )
+    await login(page)
+    await page.goto('/dashboard?month=2026-01')
+
+    await page.getByRole('button', { name: /Original Dashboard purchase/ }).click()
+    const editDialog = page.getByRole('dialog', { name: 'Edit transaction' })
+    const merchantField = editDialog.getByLabel('Merchant (optional)')
+    await expect(merchantField).toHaveValue('Original Dashboard purchase')
+    const amountField = editDialog.getByLabel('Amount')
+    await amountField.click()
+    await expect(amountField).toHaveValue('25')
+    await amountField.fill('40')
+    await merchantField.fill('Updated Dashboard purchase')
+    await editDialog.getByRole('button', { name: 'Save' }).click()
+
+    await expect(page.getByText('Updated Dashboard purchase')).toBeVisible()
+    const totalBalance = page.getByText('Total current balance').locator('..')
+    await expect(totalBalance).toContainText(/1.*460,00/)
+
+    await page.getByTestId('primary-action-button').click()
+    const createDialog = page.getByRole('dialog', { name: 'New Transaction' })
+    await expect(createDialog).toBeVisible()
+    const createAmountField = createDialog.getByLabel('Amount')
+    await createAmountField.click()
+    await expect(createAmountField).toHaveValue('0')
+    await createAmountField.fill('75')
+    await chooseOption(page, 'Account', 'Checking')
+    await createDialog.getByLabel('Merchant (optional)').fill('New Dashboard purchase')
+    await createDialog.getByRole('button', { name: 'Save' }).click()
+
+    await expect(page.getByText('New Dashboard purchase')).toBeVisible()
+    await expect(totalBalance).toContainText(/1.*385,00/)
+    await expect.poll(() => createdTransactions.length).toBe(1)
+    expect(createdTransactions[0]).toMatchObject({
+        type: 'EXPENSE',
+        amount: 75,
+        merchant: 'New Dashboard purchase',
+        accountId: 'checking',
+    })
+})
+
 test('uses the renamed default account only for new income and expense transactions', async ({
     page,
 }) => {

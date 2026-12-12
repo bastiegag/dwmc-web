@@ -6,6 +6,9 @@ import { getTransactionDescription, TransactionRow } from '@/features/transactio
 type Props = {
     transactions: SummaryRecentTransaction[]
     month: string
+    isDataAvailable?: boolean
+    isLoading?: boolean
+    isError?: boolean
     sectionColorsById?: Readonly<Record<string, string>>
     onEdit: (transactionId: string) => void
 }
@@ -56,14 +59,33 @@ const RecentTransactionItem = function RecentTransactionItem({
 export const RecentTransactionsCard = ({
     transactions,
     month,
+    isDataAvailable = true,
+    isLoading = false,
+    isError = false,
     sectionColorsById = {},
     onEdit,
 }: Props) => {
     return (
         <Card title="Recent transactions">
-            {transactions.length === 0 ? (
+            {!isDataAvailable && isLoading ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                    Loading recent transactions.
+                </p>
+            ) : null}
+            {!isDataAvailable && isError ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                    Recent transactions are unavailable until monthly activity loads.
+                </p>
+            ) : null}
+            {!isDataAvailable && !isLoading && !isError ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                    Recent transactions are unavailable.
+                </p>
+            ) : null}
+            {isDataAvailable && transactions.length === 0 ? (
                 <div className="text-sm text-muted-foreground">No recent transactions.</div>
-            ) : (
+            ) : null}
+            {isDataAvailable && transactions.length > 0 ? (
                 <ul aria-label="Recent transactions" className="space-y-4">
                     {transactions.map((transaction) => (
                         <RecentTransactionItem
@@ -74,7 +96,7 @@ export const RecentTransactionsCard = ({
                         />
                     ))}
                 </ul>
-            )}
+            ) : null}
 
             <div className="mt-5 text-right">
                 <AppLink to={`/transactions/list?month=${month}`} className="text-sm">

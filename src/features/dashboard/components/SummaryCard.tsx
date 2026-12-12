@@ -2,16 +2,35 @@ import { formatCurrency } from '@/lib/format-currency'
 
 type SummaryCardProps = {
     label: string
-    value: number
+    value: number | null
+    isLoading?: boolean
+    isPrimary?: boolean
 }
 
-export const SummaryCard = ({ label, value }: SummaryCardProps) => (
-    <div className="grid min-w-0 grid-rows-[auto_auto] text-center">
-        <dt className="row-start-2 text-xs font-medium uppercase leading-tight tracking-wide text-foreground">
+export const SummaryCard = ({
+    label,
+    value,
+    isLoading = false,
+    isPrimary = false,
+}: SummaryCardProps) => (
+    <div className={`grid min-w-0 gap-1 ${isPrimary ? 'text-left' : 'text-left sm:text-center'}`}>
+        <dt
+            className={`text-xs font-medium uppercase leading-tight tracking-wide ${isPrimary ? 'text-foreground' : 'text-muted-foreground'}`}
+        >
             {label}
         </dt>
-        <dd className="row-start-1 m-0 min-w-0 break-words text-sm font-semibold leading-tight tabular-nums text-foreground sm:text-base lg:text-lg">
-            {formatCurrency(value)}
+        <dd
+            className={`m-0 min-w-0 break-words font-semibold leading-tight tabular-nums text-foreground ${isPrimary ? 'text-2xl sm:text-3xl' : 'text-base sm:text-lg'}`}
+        >
+            {value === null ? (
+                isLoading ? (
+                    <span role="status">Loading…</span>
+                ) : (
+                    'Unavailable'
+                )
+            ) : (
+                formatCurrency(value)
+            )}
         </dd>
     </div>
 )

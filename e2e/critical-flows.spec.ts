@@ -25,13 +25,18 @@ const login = async (page: Parameters<typeof mockAuthenticatedSession>[0]) => {
     await loginPage.login('test@example.com', 'Password123')
 }
 
-test('a new user can understand the empty application and reach core sections', async ({
+test('a new user can use the Dashboard without monthly activity and reach core sections', async ({
     page,
 }) => {
     await mockAuthenticatedSession(page, emptySummary)
     await login(page)
 
-    await expect(page.getByRole('heading', { name: 'No activity this month' })).toBeVisible()
+    await expect(page.getByText('Total current balance')).toBeVisible()
+    await expect(page.getByText('Income this month')).toBeVisible()
+    await expect(page.getByText('No recent transactions.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'No monthly budget yet' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'No savings goals configured' })).toBeVisible()
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Transactions' }).click()
     await page

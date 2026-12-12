@@ -1,30 +1,106 @@
-import { Card } from '@/components/ui'
+import { QueryState } from '@/components/feedback'
+import { Alert, AppLink, Card } from '@/components/ui'
 
 import type { MonthlySummary } from '@/features/dashboard/types/summary.types'
 
 import { SummaryCard } from './SummaryCard'
 
 type SummaryCardsProps = {
-    totals: MonthlySummary['totals']
+    month: string
+    currentBalance: number | null
+    isBalanceLoading: boolean
+    summary?: MonthlySummary
+    isSummaryLoading: boolean
+    isSummaryError: boolean
+    isSummaryFetching: boolean
+    summaryErrorMessage?: string | null
+    onRetrySummary: () => void
 }
 
-export const SummaryCards = ({ totals }: SummaryCardsProps) => {
-    const { incomeTotal, expenseTotal, netTotal, transactionCount } = totals
-
+export const SummaryCards = ({
+    month,
+    currentBalance,
+    isBalanceLoading,
+    summary,
+    isSummaryLoading,
+    isSummaryError,
+    isSummaryFetching,
+    summaryErrorMessage,
+    onRetrySummary,
+}: SummaryCardsProps) => {
     return (
-        <Card>
-            <dl
-                aria-label="Monthly totals"
-                className="grid grid-cols-3 gap-1 rounded-lg bg-muted px-2 py-3 sm:gap-3 sm:px-4 sm:py-4"
-            >
-                <SummaryCard label="Income" value={incomeTotal} />
-                <SummaryCard label="Expenses" value={expenseTotal} />
-                <SummaryCard label="Net balance" value={netTotal} />
-            </dl>
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-                {transactionCount} {transactionCount === 1 ? 'transaction' : 'transactions'} this
-                month
-            </p>
+        <Card
+            className="min-w-0"
+            title="Financial summary"
+            description="Current account balances are separate from this month's income and spending."
+        >
+            <section aria-label="Current account balance" className="rounded-lg bg-muted p-4">
+                <dl>
+                    <SummaryCard
+                        label="Total current balance"
+                        value={currentBalance}
+                        isLoading={isBalanceLoading}
+                        isPrimary
+                    />
+                </dl>
+            </section>
+
+            <section aria-labelledby="dashboard-monthly-activity" className="mt-5 space-y-3">
+                <header className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 id="dashboard-monthly-activity" className="text-sm font-semibold">
+                        This month
+                    </h3>
+                    <AppLink to={`/transactions?month=${month}`} className="text-sm">
+                        View transaction overview
+                    </AppLink>
+                </header>
+
+                {isSummaryError && summary ? (
+                    <Alert
+                        variant="warning"
+                        title="Monthly activity may be out of date"
+                        description={summaryErrorMessage || 'Please try refreshing this section.'}
+                        action={{
+                            label: 'Retry',
+                            disabled: isSummaryFetching,
+                            onClick: onRetrySummary,
+                        }}
+                        className="mb-0"
+                    />
+                ) : null}
+
+                <QueryState
+                    isLoading={isSummaryLoading && !summary}
+                    isError={isSummaryError && !summary}
+                    loadingLabel="Loading monthly activity"
+                    errorTitle="Could not load monthly activity"
+                    errorMessage={summaryErrorMessage}
+                    fallbackErrorMessage="Please refresh and try again."
+                    onRetry={onRetrySummary}
+                />
+
+                {summary ? (
+                    <>
+                        <dl
+                            aria-label="Monthly financial activity"
+                            className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-border p-3 sm:grid-cols-3"
+                        >
+                            <SummaryCard
+                                label="Income this month"
+                                value={summary.totals.incomeTotal}
+                            />
+                            <SummaryCard
+                                label="Expenses this month"
+                                value={summary.totals.expenseTotal}
+                            />
+                            <SummaryCard
+                                label="Net cash flow this month"
+                                value={summary.totals.netTotal}
+                            />
+                        </dl>
+                    </>
+                ) : null}
+            </section>
         </Card>
     )
 }

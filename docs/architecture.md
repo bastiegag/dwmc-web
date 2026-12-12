@@ -89,18 +89,19 @@ not-found page.
 
 ## State ownership
 
-| State                                                 | Owner                                                             |
-| ----------------------------------------------------- | ----------------------------------------------------------------- |
-| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.                  |
-| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                      |
-| Monthly summary                                       | Backend plus TanStack Query.                                      |
-| Transactions month and filters                        | Transactions URL query parameters; dialog edits temporary drafts. |
-| Selected month                                        | URL query parameter `month=YYYY-MM` on Budgets and Transactions.  |
-| Form inputs and validation                            | React Hook Form plus Zod.                                         |
-| Dialog visibility and temporary UI state              | Local component state.                                            |
-| Contextual primary action                             | Shared primary-action context registered by the active page.      |
-| Theme preference                                      | Existing ThemeProvider and its storage key.                       |
-| Last transaction date per month                       | Local-storage UX helper.                                          |
+| State                                                 | Owner                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------ |
+| Supabase session                                      | Supabase Auth, synchronized into TanStack Query.                   |
+| Accounts, categories, sections, transactions, budgets | Backend plus TanStack Query.                                       |
+| Monthly summary                                       | Backend plus TanStack Query.                                       |
+| Dashboard month                                       | Shared current local calendar month; no Dashboard period selector. |
+| Transactions month and filters                        | Transactions URL query parameters; dialog edits temporary drafts.  |
+| Selected month                                        | URL query parameter `month=YYYY-MM` on Budgets and Transactions.   |
+| Form inputs and validation                            | React Hook Form plus Zod.                                          |
+| Dialog visibility and temporary UI state              | Local component state.                                             |
+| Contextual primary action                             | Shared primary-action context registered by the active page.       |
+| Theme preference                                      | Existing ThemeProvider and its storage key.                        |
+| Last transaction date per month                       | Local-storage UX helper.                                           |
 
 TanStack Query keys include every response-changing filter, including `month`
 and the dashboard summary's `recentLimit`. Transactions History and Overview
@@ -122,6 +123,30 @@ invalidate them when category names/icons change, and section updates
 invalidate them when section names/colors change because Overview returns
 current category and section metadata. Category and section deletions already
 invalidate the transaction query family.
+
+## Dashboard financial home
+
+The Dashboard presents the current financial situation rather than duplicating
+Transactions Overview analysis. It loads the current-month monthly summary
+(including at most five recent transactions), current accounts, and current-month
+budgets independently and in parallel. It does not request Overview data,
+transaction history, or budget sections for its aggregate.
+
+The primary balance is the integer-cent sum of stored account balances, including
+system, zero-balance, negative-balance, and savings-goal accounts. Monthly income,
+expenses, and net cash flow come from the monthly summary response; net cash flow
+excludes transfers. Budget totals use the shared integer-cent budget summary and
+usage calculation. Savings goal percentages use the Accounts feature calculation,
+with only their visual progress indicators clamped.
+
+Each Dashboard section keeps its own loading, empty, retry, and stale-data state.
+The account and budget sections use the same TanStack Query keys as Accounts and
+Budgets, so cached results are reused across routes. Transaction options observe
+the Dashboard account query rather than issuing another account request; category
+and section options remain lazy and are fetched only when a transaction dialog
+opens or recent transaction color metadata is missing. Existing transaction,
+account, budget, category, and section mutation invalidations keep dependent
+Dashboard data synchronized.
 
 ## Month and navigation rules
 

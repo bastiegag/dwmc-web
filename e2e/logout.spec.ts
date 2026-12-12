@@ -11,7 +11,7 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        await expect(page.getByText('Income')).toBeVisible()
+        await expect(page.getByText('Income this month', { exact: true })).toBeVisible()
 
         await page.getByRole('button', { name: 'Open menu' }).click()
         await page.getByRole('button', { name: 'Logout' }).click()
@@ -55,7 +55,7 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        const incomeMetric = page.getByText('Income').locator('..')
+        const incomeMetric = page.getByText('Income this month', { exact: true }).locator('..')
         await expect(incomeMetric).toContainText(/1.?000/)
 
         await page.getByRole('button', { name: 'Open menu' }).click()

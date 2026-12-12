@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { Activity } from 'lucide-react'
+import { Alert } from '@/components/ui'
 
-import { QueryState } from '@/components/feedback'
-import { Alert, EmptyState } from '@/components/ui'
-
+import { calculateAccountsSummary, useAccounts } from '@/features/accounts'
 import { useAuth } from '@/features/auth'
-import AccountBreakdownCard from '@/features/dashboard/components/AccountBreakdownCard'
-import CategoryBreakdownCard from '@/features/dashboard/components/CategoryBreakdownCard'
+import { useBudgets } from '@/features/budgets'
+import { DashboardAccountsCard } from '@/features/dashboard/components/DashboardAccountsCard'
+import { DashboardBudgetCard } from '@/features/dashboard/components/DashboardBudgetCard'
+import { DashboardSavingsGoalsCard } from '@/features/dashboard/components/DashboardSavingsGoalsCard'
 import RecentTransactionsCard from '@/features/dashboard/components/RecentTransactionsCard'
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
@@ -40,6 +40,8 @@ export const DashboardPage = () => {
     const { user } = useAuth()
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
     const data = summaryQuery.data
+    const accountsQuery = useAccounts()
+    const budgetsQuery = useBudgets({ month })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
     const isDialogOpen = dialogMode !== null
@@ -59,11 +61,11 @@ export const DashboardPage = () => {
                 category?.sectionId && summarySectionColorsById[category.sectionId] === undefined,
         ) ?? false
     const {
-        accountsQuery,
+        accountsQuery: transactionAccountsQuery,
         sectionsQuery,
         sectionColorsById: optionSectionColorsById,
     } = useTransactionOptions({
-        accountsEnabled: isDialogOpen,
+        accountsEnabled: false,
         sectionsEnabled: isDialogOpen || hasMissingRecentSectionColor,
     })
     const sectionColorsById = useMemo(
@@ -101,15 +103,14 @@ export const DashboardPage = () => {
         onClick: openCreate,
     })
 
-    const isEmpty = data?.totals.transactionCount === 0
     const transactionOptionsState = (
         <TransactionOptionsState
             accounts={{
-                hasData: accountsQuery.data !== undefined,
-                isLoading: accountsQuery.isLoading,
-                isFetching: accountsQuery.isFetching,
-                error: accountsQuery.error,
-                onRetry: () => void accountsQuery.refetch(),
+                hasData: transactionAccountsQuery.data !== undefined,
+                isLoading: transactionAccountsQuery.isLoading,
+                isFetching: transactionAccountsQuery.isFetching,
+                error: transactionAccountsQuery.error,
+                onRetry: () => void transactionAccountsQuery.refetch(),
             }}
             categories={{
                 hasData: sectionsQuery.data !== undefined,
@@ -180,33 +181,6 @@ export const DashboardPage = () => {
                 <h1 id="dashboard-heading" className="sr-only">
                     Dashboard
                 </h1>
-                <QueryState
-                    isLoading={summaryQuery.isLoading}
-                    isError={summaryQuery.isError && !data}
-                    loadingLabel="Loading summary"
-                    errorTitle="Could not load summary"
-                    errorMessage={getErrorMessage(summaryQuery.error, '')}
-                    fallbackErrorMessage="Please refresh and try again."
-                    onRetry={() => void summaryQuery.refetch()}
-                />
-
-                {summaryQuery.isError && data ? (
-                    <Alert
-                        variant="destructive"
-                        role="status"
-                        title="Summary refresh failed"
-                        description={
-                            getErrorMessage(summaryQuery.error, '') ||
-                            'Please try again in a moment.'
-                        }
-                        action={{
-                            label: 'Retry',
-                            disabled: summaryQuery.isFetching,
-                            onClick: () => void summaryQuery.refetch(),
-                        }}
-                        className="mb-0"
-                    />
-                ) : null}
 
                 {!isDialogOpen && hasMissingRecentSectionColor && sectionsQuery.error ? (
                     <Alert
@@ -230,46 +204,70 @@ export const DashboardPage = () => {
                     />
                 ) : null}
 
-                {!summaryQuery.isLoading && data && isEmpty ? (
-                    <EmptyState
-                        icon={Activity}
-                        title="No activity this month"
-                        description="Add a transaction to see your dashboard summary."
+                <SummaryCards
+                    month={month}
+                    currentBalance={
+                        accountsQuery.data
+                            ? calculateAccountsSummary(accountsQuery.data).netBalance
+                            : null
+                    }
+                    isBalanceLoading={accountsQuery.isLoading && !accountsQuery.data}
+                    summary={data}
+                    isSummaryLoading={summaryQuery.isLoading}
+                    isSummaryError={summaryQuery.isError}
+                    isSummaryFetching={summaryQuery.isFetching}
+                    summaryErrorMessage={
+                        summaryQuery.isError ? getErrorMessage(summaryQuery.error, '') : null
+                    }
+                    onRetrySummary={() => void summaryQuery.refetch()}
+                />
+
+                <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-3">
+                    <DashboardBudgetCard
+                        budgets={budgetsQuery.data}
+                        month={month}
+                        isLoading={budgetsQuery.isLoading}
+                        isError={budgetsQuery.isError}
+                        isFetching={budgetsQuery.isFetching}
+                        errorMessage={
+                            budgetsQuery.isError ? getErrorMessage(budgetsQuery.error, '') : null
+                        }
+                        onRetry={() => void budgetsQuery.refetch()}
                     />
-                ) : null}
+                    <DashboardAccountsCard
+                        accounts={accountsQuery.data}
+                        isLoading={accountsQuery.isLoading}
+                        isError={accountsQuery.isError}
+                        isFetching={accountsQuery.isFetching}
+                        errorMessage={
+                            accountsQuery.isError ? getErrorMessage(accountsQuery.error, '') : null
+                        }
+                        onRetry={() => void accountsQuery.refetch()}
+                    />
+                    <DashboardSavingsGoalsCard
+                        accounts={accountsQuery.data}
+                        isLoading={accountsQuery.isLoading}
+                        isError={accountsQuery.isError}
+                    />
+                </div>
 
-                {!summaryQuery.isLoading && data && !isEmpty ? (
-                    <div className="space-y-6">
-                        <SummaryCards totals={data.totals} />
-
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                            <div className="lg:col-span-2">
-                                <CategoryBreakdownCard
-                                    title="Top expense categories"
-                                    items={data.topExpenseCategories}
-                                />
-                            </div>
-                            <div>
-                                <AccountBreakdownCard items={data.accountBreakdown} />
-                            </div>
-                        </div>
-
-                        <RecentTransactionsCard
-                            transactions={data.recentTransactions}
-                            sectionColorsById={sectionColorsById}
-                            month={month}
-                            onEdit={openEdit}
-                        />
-                    </div>
-                ) : null}
+                <RecentTransactionsCard
+                    transactions={data?.recentTransactions ?? []}
+                    isDataAvailable={data !== undefined}
+                    isLoading={summaryQuery.isLoading}
+                    isError={summaryQuery.isError}
+                    sectionColorsById={sectionColorsById}
+                    month={month}
+                    onEdit={openEdit}
+                />
             </section>
             <TransactionDialog
                 open={isDialogOpen}
                 mode={dialogMode === 'edit' ? 'edit' : 'create'}
-                accounts={accountsQuery.data ?? []}
+                accounts={transactionAccountsQuery.data ?? []}
                 sections={sectionsQuery.data ?? []}
                 optionsAvailable={{
-                    accounts: accountsQuery.data !== undefined,
+                    accounts: transactionAccountsQuery.data !== undefined,
                     categories: sectionsQuery.data !== undefined,
                 }}
                 optionsState={transactionOptionsState}

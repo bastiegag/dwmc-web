@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,7 @@ import { useCreateTransaction } from '@/features/transactions'
 import { PrimaryActionButton } from '@/shared/primary-action'
 import {
     createAccount,
+    createBudget,
     createSectionWithCategories,
     createTransaction,
 } from '@/test/fixtures/domain'
@@ -98,10 +99,10 @@ describe('DashboardPage', () => {
         vi.useRealTimers()
     })
 
-    it('renders heading and loading state', () => {
+    it('renders the Dashboard heading and monthly activity loading state', () => {
         render(<DashboardPage />)
         expect(screen.getByRole('heading', { name: /dashboard/i, level: 1 })).toBeInTheDocument()
-        expect(screen.getByRole('status')).toHaveTextContent(/loading summary/i)
+        expect(screen.getByText('Loading monthly activity')).toBeInTheDocument()
     })
 
     it('defaults Dashboard-created transactions to today, not a historical URL month', async () => {
@@ -121,18 +122,27 @@ describe('DashboardPage', () => {
         expect(screen.getByLabelText(/Date/)).toHaveTextContent('Mon, Nov 30')
     })
 
-    it('shows summary cards when data is present', async () => {
+    it('shows current balances, monthly cash flow, and recent transactions', async () => {
         vi.useFakeTimers({ toFake: ['Date'] })
         vi.setSystemTime(new Date(2026, 5, 15, 12))
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
-        expect(await screen.findByText('Income')).toBeInTheDocument()
-        expect(screen.getByText('Expenses')).toBeInTheDocument()
-        expect(screen.getByText('Net balance')).toBeInTheDocument()
-        expect(screen.getAllByText(/5.*000,00/)).toHaveLength(2)
-        expect(screen.getByText(/3.*200,00/)).toBeInTheDocument()
-        expect(screen.getByText(/1.*800,00/)).toBeInTheDocument()
-        expect(screen.getByText('23 transactions this month')).toBeInTheDocument()
-        expect(screen.getByText('Groceries')).toBeInTheDocument()
+        expect(await screen.findByText(/1\s*500,00\s*\$/)).toBeInTheDocument()
+        expect(screen.getByText('Total current balance')).toBeInTheDocument()
+        expect(screen.getByText('Income this month')).toBeInTheDocument()
+        expect(screen.getByText('Expenses this month')).toBeInTheDocument()
+        expect(screen.getByText('Net cash flow this month')).toBeInTheDocument()
+        expect(screen.getByText('Income this month').parentElement).toHaveTextContent(
+            /5\s*000,00\s*\$/,
+        )
+        expect(screen.getByText('Expenses this month').parentElement).toHaveTextContent(
+            /3\s*200,00\s*\$/,
+        )
+        expect(screen.getByText('Net cash flow this month').parentElement).toHaveTextContent(
+            /1\s*800,00\s*\$/,
+        )
+        expect(screen.getByRole('heading', { name: 'Monthly budget' })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Accounts' })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Savings goals' })).toBeInTheDocument()
         expect(screen.getByText('Grocery Store')).toBeInTheDocument()
         expect(screen.getByRole('link', { name: /view all transactions/i })).toHaveAttribute(
             'href',
@@ -140,13 +150,27 @@ describe('DashboardPage', () => {
         )
     })
 
-    it('uses summary section colors without loading transaction options while the dialog is closed', async () => {
+    it('loads the three Dashboard sources and does not request transaction options while the dialog is closed', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 5, 15, 12))
         let accountRequests = 0
+        let budgetRequests = 0
+        let budgetSectionRequests = 0
         let sectionRequests = 0
+        let requestedBudgetMonth: string | null = null
         server.use(
             http.get('http://localhost:8787/accounts*', () => {
                 accountRequests += 1
                 return HttpResponse.json({ data: [] })
+            }),
+            http.get('http://localhost:8787/budgets*', ({ request }) => {
+                budgetRequests += 1
+                requestedBudgetMonth = new URL(request.url).searchParams.get('month')
+                return HttpResponse.json({ data: [] })
+            }),
+            http.get('http://localhost:8787/budget-sections*', () => {
+                budgetSectionRequests += 1
+                return HttpResponse.json({ data: [], nextCursor: null })
             }),
             http.get('http://localhost:8787/sections*', () => {
                 sectionRequests += 1
@@ -157,10 +181,15 @@ describe('DashboardPage', () => {
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
 
         expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
+        await waitFor(() => {
+            expect(accountRequests).toBe(1)
+            expect(budgetRequests).toBe(1)
+        })
         expect(screen.getByRole('img', { name: 'expense transaction' })).toHaveClass(
             'bg-destructive',
         )
-        expect(accountRequests).toBe(0)
+        expect(requestedBudgetMonth).toBe('2026-06')
+        expect(budgetSectionRequests).toBe(0)
         expect(sectionRequests).toBe(0)
         expect(screen.queryByText('Loading transaction options...')).not.toBeInTheDocument()
         expect(screen.queryByText(/Could not load accounts/)).not.toBeInTheDocument()
@@ -200,7 +229,7 @@ describe('DashboardPage', () => {
         expect(transactionBadge).toHaveClass('bg-muted')
         expect(screen.queryByText('Loading transaction options...')).not.toBeInTheDocument()
         expect(sectionRequests).toBe(1)
-        expect(accountRequests).toBe(0)
+        expect(accountRequests).toBe(1)
         expect(sectionSearchParams?.get('includeCategories')).toBe('true')
         expect(sectionSearchParams?.has('enabled')).toBe(false)
 
@@ -247,10 +276,11 @@ describe('DashboardPage', () => {
         vi.setSystemTime(new Date(2026, 1, 15, 12))
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-02'] })
 
-        expect(
-            await screen.findByRole('heading', { name: /no activity this month/i }),
-        ).toBeInTheDocument()
-        expect(screen.queryByText('Income')).not.toBeInTheDocument()
+        expect(await screen.findByText('No recent transactions.')).toBeInTheDocument()
+        expect(screen.getByText('Total current balance')).toBeInTheDocument()
+        expect(screen.getByText('Income this month')).toBeInTheDocument()
+        expect(await screen.findByText(/1\s*500,00\s*\$/)).toBeInTheDocument()
+        expect(screen.getByText('Income this month').parentElement).toHaveTextContent(/0,00\s*\$/)
     })
 
     it('shows an error state when the summary request fails and retries successfully', async () => {
@@ -269,7 +299,46 @@ describe('DashboardPage', () => {
         expect(await screen.findByText('Summary unavailable')).toBeInTheDocument()
         server.resetHandlers()
         await user.click(screen.getByRole('button', { name: 'Retry' }))
-        expect(await screen.findByText('Income')).toBeInTheDocument()
+        expect(await screen.findByText('Income this month')).toBeInTheDocument()
+    })
+
+    it('keeps account and monthly summary sections available when budgets fail', async () => {
+        const user = userEvent.setup()
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 5, 15, 12))
+        let budgetRequests = 0
+        server.use(
+            http.get('http://localhost:8787/budgets*', () => {
+                budgetRequests += 1
+                if (budgetRequests === 1) {
+                    return HttpResponse.json(
+                        { error: { message: 'Budgets unavailable' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({
+                    data: [
+                        createBudget({
+                            amount: 100,
+                            spent: 80,
+                            remaining: 20,
+                            isOverBudget: false,
+                        }),
+                    ],
+                })
+            }),
+        )
+
+        render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
+
+        expect(await screen.findByText('Budgets unavailable')).toBeInTheDocument()
+        expect(screen.getByText('Grocery Store')).toBeInTheDocument()
+        expect(await screen.findByText(/1\s*500,00\s*\$/)).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Retry budgets' }))
+
+        expect(await screen.findByText('Total planned')).toBeInTheDocument()
+        expect(screen.getByText('Grocery Store')).toBeInTheDocument()
+        expect(budgetRequests).toBe(2)
     })
 
     it('announces transaction option loading inside the open transaction dialog', async () => {
@@ -326,12 +395,12 @@ describe('DashboardPage', () => {
         )
 
         expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
-        expect(requestCount).toBe(0)
+        expect(requestCount).toBe(1)
         await user.click(await screen.findByTestId('primary-action-button'))
-        expect(await screen.findByText('Accounts unavailable')).toBeInTheDocument()
-        expect(screen.getByRole('dialog', { name: 'New Transaction' })).toBeInTheDocument()
+        const dialog = screen.getByRole('dialog', { name: 'New Transaction' })
+        expect(await within(dialog).findByText('Accounts unavailable')).toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: 'Retry accounts' }))
+        await user.click(within(dialog).getByRole('button', { name: 'Retry accounts' }))
         await waitFor(() =>
             expect(screen.queryByText('Accounts unavailable')).not.toBeInTheDocument(),
         )
@@ -362,20 +431,21 @@ describe('DashboardPage', () => {
         )
 
         expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
-        expect(accountRequests).toBe(0)
+        await waitFor(() => expect(accountRequests).toBe(1))
 
         await user.click(screen.getByTestId('primary-action-button'))
         expect(await screen.findByRole('combobox', { name: 'Account' })).toBeEnabled()
-        await waitFor(() => expect(accountRequests).toBe(1))
+        expect(accountRequests).toBe(1)
 
         await user.click(screen.getByRole('button', { name: 'Close transaction dialog' }))
         await user.click(screen.getByRole('button', { name: 'Trigger transaction mutation' }))
         await waitFor(() => expect(transactionCreates).toBe(1))
+        await waitFor(() => expect(accountRequests).toBeGreaterThan(1))
 
-        const requestsBeforeReopen = accountRequests
+        const requestsAfterMutation = accountRequests
         await user.click(screen.getByTestId('primary-action-button'))
         expect(await screen.findByRole('combobox', { name: 'Account' })).toBeEnabled()
-        await waitFor(() => expect(accountRequests).toBeGreaterThan(requestsBeforeReopen))
+        expect(accountRequests).toBe(requestsAfterMutation)
     })
 
     it('keeps visible summary data when a background refresh fails', async () => {
@@ -390,7 +460,7 @@ describe('DashboardPage', () => {
             { initialEntries: ['/dashboard?month=2026-06'] },
         )
 
-        expect(await screen.findByText('23 transactions this month')).toBeInTheDocument()
+        expect(await screen.findByText('Net cash flow this month')).toBeInTheDocument()
 
         server.use(
             http.get('http://localhost:8787/summary/monthly*', () =>
@@ -403,9 +473,9 @@ describe('DashboardPage', () => {
         await user.click(screen.getByRole('button', { name: 'Refresh dashboard summary' }))
 
         expect(await screen.findByText('Summary unavailable')).toBeInTheDocument()
-        expect(screen.getByText('Income')).toBeInTheDocument()
-        expect(screen.getByText('23 transactions this month')).toBeInTheDocument()
-        expect(screen.getByRole('status')).toHaveTextContent(/summary refresh failed/i)
+        expect(screen.getByText('Income this month')).toBeInTheDocument()
+        expect(screen.getByText('Net cash flow this month')).toBeInTheDocument()
+        expect(screen.getByText('Monthly activity may be out of date')).toBeInTheDocument()
     })
 
     it('uses the current month, ignores stale month parameters, and preserves other URL state', async () => {
@@ -449,9 +519,7 @@ describe('DashboardPage', () => {
             { initialEntries: ['/dashboard?month=2026-05&campaign=summer'] },
         )
 
-        expect(
-            await screen.findByRole('heading', { name: /no activity this month/i }),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('No recent transactions.')).toBeInTheDocument()
         await waitFor(() => {
             expect(requestedMonth).toBe('2026-11')
             expect(requestedRecentLimit).toBe('5')
@@ -535,7 +603,7 @@ describe('DashboardPage', () => {
 
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
         expect(await screen.findByText('Grocery Store')).toBeInTheDocument()
-        expect(accountOptionRequests).toBe(0)
+        expect(accountOptionRequests).toBe(1)
         expect(sectionOptionRequests).toBe(0)
         await user.click(await screen.findByRole('button', { name: /Grocery Store/ }))
 
