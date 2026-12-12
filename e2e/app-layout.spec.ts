@@ -1,6 +1,48 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+
+import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
+import { mockAuthenticatedSession, mockBudgetApi } from './auth-fixtures.js'
 import { LoginPage } from './pages/login.page.js'
-import { mockAuthenticatedSession } from './auth-fixtures.js'
+
+const budgetMonth = '2026-06'
+const budgetTimestamp = '2026-06-01T00:00:00.000Z'
+const mockBudgetSection = {
+    id: 'budget-section-food',
+    userProfileId: 'mock-user-id',
+    name: 'Food',
+    month: budgetMonth,
+    createdAt: budgetTimestamp,
+    updatedAt: budgetTimestamp,
+} satisfies BudgetSection
+const mockBudget = {
+    id: 'budget-groceries',
+    budgetSectionId: mockBudgetSection.id,
+    budgetSection: {
+        id: mockBudgetSection.id,
+        name: mockBudgetSection.name,
+        month: budgetMonth,
+    },
+    month: budgetMonth,
+    amount: 100,
+    spent: 25,
+    remaining: 75,
+    progress: 25,
+    isOverBudget: false,
+    transactionCount: 1,
+    createdAt: budgetTimestamp,
+    updatedAt: budgetTimestamp,
+    category: {
+        id: 'category-groceries',
+        name: 'Groceries',
+        icon: 'shopping-cart',
+        sectionId: 'section-food',
+        section: {
+            id: 'section-food',
+            name: 'Food categories',
+            color: 'success',
+        },
+    },
+} satisfies Budget
 
 test.describe('App Layout', () => {
     test.beforeEach(async ({ page }) => {
@@ -12,12 +54,115 @@ test.describe('App Layout', () => {
         await expect(page).toHaveURL('/dashboard')
     })
 
+    test('integrates section navigation with the top bar on mobile and desktop', async ({
+        page,
+    }) => {
+        const routes = [
+            {
+                path: '/transactions?month=2026-06&search=coffee',
+                navigation: 'Transactions views',
+                activeLink: 'Overview',
+                heading: 'Transactions',
+            },
+            {
+                path: '/transactions/list?month=2026-06&search=coffee',
+                navigation: 'Transactions views',
+                activeLink: 'History',
+                heading: 'Transactions',
+            },
+            {
+                path: '/budgets?month=2026-06',
+                navigation: 'Budget views',
+                activeLink: 'Plan',
+                heading: 'Budgets',
+            },
+            {
+                path: '/budgets/remaining?month=2026-06',
+                navigation: 'Budget views',
+                activeLink: 'Remaining',
+                heading: 'Budgets',
+            },
+        ]
+
+        for (const viewport of [
+            { width: 390, height: 844 },
+            { width: 1280, height: 720 },
+        ]) {
+            await page.setViewportSize(viewport)
+
+            for (const route of routes) {
+                await page.goto(route.path)
+
+                const topBar = page.getByRole('banner')
+                const sectionNavigation = page.getByRole('navigation', { name: route.navigation })
+                const heading = page.getByRole('heading', { name: route.heading, exact: true })
+                await expect(sectionNavigation).toBeVisible()
+                await expect(
+                    sectionNavigation.getByRole('link', { name: route.activeLink }),
+                ).toHaveAttribute('aria-current', 'page')
+                await expect(page.getByRole('navigation', { name: route.navigation })).toHaveCount(
+                    1,
+                )
+                await expect(heading).toBeVisible()
+
+                const [topBarBox, navigationBox, headingBox, topBarStyle, navigationStyle] =
+                    await Promise.all([
+                        topBar.boundingBox(),
+                        sectionNavigation.boundingBox(),
+                        heading.boundingBox(),
+                        topBar.evaluate((element) => {
+                            const style = getComputedStyle(element)
+                            return {
+                                backgroundColor: style.backgroundColor,
+                                color: style.color,
+                            }
+                        }),
+                        sectionNavigation.evaluate((element) => {
+                            const style = getComputedStyle(element)
+                            return {
+                                backgroundColor: style.backgroundColor,
+                                color: style.color,
+                                marginTop: style.marginTop,
+                                borderTopWidth: style.borderTopWidth,
+                                borderRadius: style.borderRadius,
+                                boxShadow: style.boxShadow,
+                            }
+                        }),
+                    ])
+
+                expect(topBarBox).not.toBeNull()
+                expect(navigationBox).not.toBeNull()
+                expect(headingBox).not.toBeNull()
+                if (!topBarBox || !navigationBox || !headingBox) {
+                    throw new Error('Header or page content is missing its layout box.')
+                }
+
+                expect(navigationBox.x).toBeCloseTo(topBarBox.x, 1)
+                expect(navigationBox.width).toBeCloseTo(topBarBox.width, 1)
+                expect(navigationBox.y).toBeCloseTo(topBarBox.y + topBarBox.height, 1)
+                expect(navigationBox.y + navigationBox.height).toBeLessThan(headingBox.y)
+                expect(navigationStyle.backgroundColor).toBe(topBarStyle.backgroundColor)
+                expect(navigationStyle.color).toBe(topBarStyle.color)
+                expect(navigationStyle.marginTop).toBe('0px')
+                expect(navigationStyle.borderTopWidth).toBe('0px')
+                expect(navigationStyle.borderRadius).toBe('0px')
+                expect(navigationStyle.boxShadow).toBe('none')
+                if (viewport.width >= 1024) {
+                    expect(topBarBox.x).toBeGreaterThan(0)
+                } else {
+                    expect(topBarBox.x).toBe(0)
+                }
+            }
+        }
+    })
+
     test.describe('Mobile viewport', () => {
         test.use({ viewport: { width: 375, height: 667 } })
 
         test('shows the mobile bottom navigation', async ({ page }) => {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
             await expect(page.getByTestId('desktop-sidebar')).not.toBeVisible()
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
         test('floating action button opens the transaction dialog on the dashboard', async ({
@@ -47,12 +192,35 @@ test.describe('App Layout', () => {
             await expect(opener).toBeFocused()
         })
 
-        test('floating action button opens the budget dialog on the budgets page', async ({
-            page,
-        }) => {
-            await page.goto('/budgets')
-            await page.getByTestId('primary-action-button').click()
-            await expect(page.getByRole('heading', { name: 'New Budget' })).toBeVisible()
+        test('keeps budget creation scoped to Plan sections', async ({ page }) => {
+            await mockBudgetApi(page, {
+                budgetSections: [mockBudgetSection],
+                budgets: [mockBudget],
+            })
+            await page.goto(`/budgets?month=${budgetMonth}`)
+
+            const planLink = page.getByRole('link', { name: 'Plan' })
+            await expect(planLink).toHaveAttribute('aria-current', 'page')
+            await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+
+            const foodSection = page.getByRole('region', { name: 'Food' })
+            await expect(foodSection.getByText('Groceries')).toBeVisible()
+            await foodSection.getByRole('button', { name: 'Add category to Food budget' }).click()
+
+            const budgetDialog = page.getByRole('dialog', { name: 'New Budget' })
+            await expect(budgetDialog).toBeVisible()
+            await expect(budgetDialog).toContainText('Food')
+            await budgetDialog.getByRole('button', { name: 'Close budget dialog' }).click()
+
+            const remainingLink = page.getByRole('link', { name: 'Remaining' })
+            await remainingLink.click()
+            await expect(remainingLink).toHaveAttribute('aria-current', 'page')
+            await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0)
+            await expect(
+                page.getByRole('button', { name: 'Add category to Food budget' }),
+            ).toHaveCount(0)
+            await expect(page.getByRole('heading', { name: 'Food', level: 2 })).toBeVisible()
         })
 
         test('keeps the floating action accessible on the right', async ({ page }) => {
@@ -134,9 +302,13 @@ test.describe('App Layout', () => {
         test.use({ viewport: { width: 1280, height: 720 } })
 
         test('skip link targets the focusable main content', async ({ page }) => {
+            const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+            await expect(page.getByTestId('desktop-sidebar')).toBeAttached()
+            await page.evaluate(() => {
+                ;(document.activeElement as HTMLElement | null)?.blur()
+            })
             await page.keyboard.press('Tab')
 
-            const skipLink = page.getByRole('link', { name: 'Skip to main content' })
             await expect(skipLink).toBeFocused()
             await expect(skipLink).toHaveAttribute('href', '#main-content')
             const hasVisibleFocus = await skipLink.evaluate((element) => {
@@ -160,41 +332,56 @@ test.describe('App Layout', () => {
 
             const dialog = page.getByRole('dialog', { name: 'New Transaction' })
             await expect(dialog).toBeVisible()
-            const type = dialog.getByRole('combobox', { name: 'Type' })
-            await type.focus()
-            await page.keyboard.press('Space')
-            await page.keyboard.press('Home')
-            await page.keyboard.press('ArrowDown')
-            await page.keyboard.press('ArrowDown')
-            await page.keyboard.press('Enter')
+            const type = dialog.getByRole('radiogroup', { name: 'Type' })
+            const expense = type.getByRole('radio', { name: 'Expense' })
+            await expense.focus()
+            await page.keyboard.press('ArrowRight')
 
-            await expect(type).toContainText(/transfer/i)
-            await expect(dialog.getByRole('combobox', { name: 'From account' })).toBeVisible()
-            await expect(dialog.getByRole('combobox', { name: 'To account' })).toBeVisible()
+            await expect(type.getByRole('radio', { name: 'Transfer' })).toHaveAttribute(
+                'aria-checked',
+                'true',
+            )
+            await expect(dialog.getByRole('button', { name: /^From account:/ })).toBeVisible()
+            await expect(dialog.getByRole('button', { name: /^To account:/ })).toBeVisible()
         })
 
         test('shows the desktop sidebar', async ({ page }) => {
             await expect(page.getByTestId('desktop-sidebar')).toBeVisible()
             await expect(page.getByTestId('mobile-bottom-nav')).not.toBeVisible()
+            const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+            await expect(navigation.getByRole('link')).toHaveCount(4)
+            for (const section of ['Dashboard', 'Transactions', 'Budgets', 'Accounts']) {
+                await expect(navigation.getByRole('link', { name: section })).toBeVisible()
+            }
+            await expect(navigation.getByRole('link', { name: 'Tools' })).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
         })
 
-        test('month navigator updates the URL', async ({ page }) => {
-            await page.goto('/dashboard?month=2026-12')
+        test('month navigator updates the Transactions URL', async ({ page }) => {
+            await page.goto('/transactions?month=2026-12')
 
             await page.getByLabel('Go to next month').click()
-            await expect(page).toHaveURL('/dashboard?month=2027-01')
+            await expect(page).toHaveURL('/transactions?month=2027-01')
         })
 
-        test('month navigation replaces history instead of adding month entries', async ({
+        test('monthly navigation replaces history instead of adding month entries', async ({
             page,
         }) => {
-            await page.goto('/dashboard?month=2026-05')
+            await page.goto('/budgets?month=2026-05')
             const historyLength = await page.evaluate(() => window.history.length)
 
             await page.getByLabel('Go to next month').click()
 
-            await expect(page).toHaveURL('/dashboard?month=2026-06')
+            await expect(page).toHaveURL('/budgets?month=2026-06')
             await expect.poll(() => page.evaluate(() => window.history.length)).toBe(historyLength)
+        })
+
+        test('does not render a month navigator on the Dashboard', async ({ page }) => {
+            await page.goto('/dashboard?month=2026-12')
+
+            await expect(page).toHaveURL('/dashboard')
+            await expect(page.getByLabel('Go to previous month')).toBeHidden()
+            await expect(page.getByLabel('Go to next month')).toBeHidden()
         })
     })
 })

@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { axe } from 'vitest-axe'
-import { render, screen, waitFor } from '@/test/utils/render'
 import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+
 import { ResetPasswordForm } from '@/features/auth/components/ResetPasswordForm'
 import { useResetPassword } from '@/features/auth/hooks'
+
+import { render, screen, waitFor } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks', () => ({
     useResetPassword: vi.fn(),

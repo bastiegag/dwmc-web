@@ -1,6 +1,6 @@
-import type { User, Session } from '@supabase/supabase-js'
+import type { Session, User } from '@supabase/supabase-js'
 
-export type { User, Session }
+export type { Session, User }
 
 export class AuthServiceError extends Error {
     readonly code?: string

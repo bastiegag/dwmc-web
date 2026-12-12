@@ -1,152 +1,81 @@
-import { useState } from 'react'
+import { Pencil, Plus } from 'lucide-react'
+
+import { Badge, Button, Card } from '@/components/ui'
+
 import type { SectionWithCategories } from '@/features/categories/types'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    Badge,
-    Button,
-    Card,
-} from '@/components/ui'
-import { getErrorMessage } from '@/shared/errors'
+
+import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
+
 import { CategoryList } from './CategoryList'
 
 type SectionCardProps = {
     section: SectionWithCategories
     onEditSection: (section: SectionWithCategories) => void
-    onArchiveSection: (section: SectionWithCategories) => Promise<void> | void
+    onAddCategory: (sectionId: string) => void
     onEditCategory: (category: SectionWithCategories['categories'][number]) => void
-    onArchiveCategory: (
-        category: SectionWithCategories['categories'][number],
-    ) => Promise<void> | void
 }
 
 export const SectionCard = ({
     section,
     onEditSection,
-    onArchiveSection,
+    onAddCategory,
     onEditCategory,
-    onArchiveCategory,
 }: SectionCardProps) => {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-    const [archiveError, setArchiveError] = useState<string | null>(null)
-    const [isArchiving, setIsArchiving] = useState(false)
+    const colorClassName = isSemanticColor(section.color)
+        ? getSemanticColorClassName(section.color)
+        : undefined
 
     return (
         <Card className="min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                    <h2 className="flex min-w-0 flex-wrap items-center gap-2 text-lg">
+            <section aria-labelledby={`section-${section.id}-heading`} className="space-y-2">
+                <header className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
-                            className="inline-block h-3 w-3 shrink-0 rounded-full border"
-                            style={{ backgroundColor: section.color }}
+                            className={`mt-1.5 size-3 shrink-0 rounded-full border border-border ${colorClassName ?? 'bg-muted'}`}
                             aria-hidden="true"
                         />
-                        <span className="break-words">{section.name}</span>
-                        {section.isArchived ? <Badge variant="secondary">Archived</Badge> : null}
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        {section.categories.length}{' '}
-                        {section.categories.length === 1 ? 'category' : 'categories'}
-                    </p>
-                </div>
+                        <div className="min-w-0">
+                            <h2
+                                id={`section-${section.id}-heading`}
+                                className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
+                            >
+                                <span className="break-words">{section.name}</span>
+                                {section.isSystem ? <Badge variant="outline">Default</Badge> : null}
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                {section.categories.length}{' '}
+                                {section.categories.length === 1 ? 'category' : 'categories'}
+                            </p>
+                        </div>
+                    </div>
 
-                <div className="flex shrink-0 flex-wrap gap-2">
                     <Button
                         type="button"
                         variant="link"
-                        className="min-h-11 no-underline hover:bg-accent/10"
-                        size="sm"
-                        onClick={() => onEditSection(section)}
+                        icon
+                        className="min-h-11 min-w-11 shrink-0"
                         aria-label={`Edit section ${section.name}`}
+                        onClick={() => onEditSection(section)}
                     >
-                        Edit
+                        <Pencil aria-hidden="true" />
                     </Button>
-                    {!section.isArchived ? (
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="min-h-11 no-underline hover:bg-accent/10"
-                            size="sm"
-                            onClick={() => {
-                                setArchiveError(null)
-                                setIsConfirmOpen(true)
-                            }}
-                            aria-label={`Archive section ${section.name}`}
-                        >
-                            Archive
-                        </Button>
-                    ) : null}
-                </div>
-            </div>
-            <div className="mt-4">
+                </header>
                 <CategoryList
                     categories={section.categories}
+                    sectionColor={section.color}
                     onEditCategory={onEditCategory}
-                    onArchiveCategory={onArchiveCategory}
                 />
-            </div>
-
-            <AlertDialog
-                open={isConfirmOpen}
-                onOpenChange={(open, eventDetails) => {
-                    if (!open && isArchiving) {
-                        eventDetails.cancel()
-                        return
-                    }
-                    setIsConfirmOpen(open)
-                }}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Archive section?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This will archive <strong>{section.name}</strong> and all categories in
-                            it. Existing transactions and budgets will remain associated with those
-                            categories.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    {archiveError ? (
-                        <p role="alert" className="text-sm text-destructive-border">
-                            {archiveError}
-                        </p>
-                    ) : null}
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isArchiving}>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                            asChild
-                            disabled={isArchiving}
-                            onClick={async (event) => {
-                                event.preventDefault()
-                                setIsArchiving(true)
-                                setArchiveError(null)
-                                try {
-                                    await onArchiveSection(section)
-                                    setIsConfirmOpen(false)
-                                } catch (error) {
-                                    setArchiveError(
-                                        getErrorMessage(
-                                            error,
-                                            'Unable to archive section. Please try again.',
-                                        ),
-                                    )
-                                } finally {
-                                    setIsArchiving(false)
-                                }
-                            }}
-                        >
-                            <Button type="button" color="destructive" variant="contained">
-                                {isArchiving ? 'Archiving...' : 'Archive'}
-                            </Button>
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                <Button
+                    type="button"
+                    variant="link"
+                    className="min-h-11 w-full justify-start"
+                    aria-label={`Add category to ${section.name}`}
+                    onClick={() => onAddCategory(section.id)}
+                >
+                    <Plus aria-hidden="true" />
+                    Add category
+                </Button>
+            </section>
         </Card>
     )
 }

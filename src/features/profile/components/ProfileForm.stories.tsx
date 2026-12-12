@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { delay, http, HttpResponse } from 'msw'
 import { expect } from 'storybook/test'
-import { ProfileForm } from './ProfileForm'
+
 import type { UserProfile } from '@/features/profile/types/profile.types'
+
+import { ThemeProvider } from '@/shared/theme'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
+import { ProfileForm } from './ProfileForm'
 
 const profile: UserProfile = {
     id: 'profile-story',
@@ -97,4 +101,22 @@ export const SuccessFeedback: Story = {
             'Profile saved.',
         )
     },
+}
+
+export const Mobile: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Desktop: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    decorators: [
+        (Story) => (
+            <ThemeProvider defaultTheme="dark">
+                <Story />
+            </ThemeProvider>
+        ),
+    ],
 }

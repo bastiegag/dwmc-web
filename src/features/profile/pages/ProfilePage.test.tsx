@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { server } from '@/test/mocks/server'
+
 import { ProfilePage } from './ProfilePage'
 
 vi.mock('@/features/auth', () => ({
@@ -42,11 +45,23 @@ describe('ProfilePage', () => {
         vi.stubEnv('VITE_API_URL', API_URL)
     })
 
+    afterEach(() => {
+        vi.unstubAllEnvs()
+    })
+
     it('renders cached profile data when a background refresh fails and retries', async () => {
         const user = userEvent.setup()
         const { queryClient } = renderPage()
 
         expect(await screen.findByLabelText('First name')).toHaveValue('Ada')
+        expect(screen.getByRole('heading', { name: 'Profile' })).toBeVisible()
+        expect(screen.getByText('Email address')).toBeVisible()
+        expect(screen.getByText('ada@example.com')).toBeVisible()
+        expect(screen.getByText('Read-only')).toBeVisible()
+        expect(screen.getByRole('heading', { name: 'Personal information' })).toBeVisible()
+        expect(
+            screen.getByRole('heading', { name: 'Personal information' }).closest('.rounded-xl'),
+        ).not.toBeNull()
 
         let shouldFailRefresh = true
         server.use(
