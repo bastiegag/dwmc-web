@@ -19,6 +19,7 @@ export const useUpdateCategory = () => {
                 queryClient.invalidateQueries({ queryKey: categoryQueryKeys.lists() }),
                 queryClient.invalidateQueries({ queryKey: sectionQueryKeys.lists() }),
                 queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: transactionQueryKeys.overviews() }),
                 queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
             ])

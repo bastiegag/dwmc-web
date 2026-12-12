@@ -7,6 +7,7 @@ import {
     getTransactionUrlStateKey,
     normalizeLegacyTransactionSearchParams,
     parseTransactionUrlState,
+    toTransactionOverviewRequestParams,
     toTransactionRequestParams,
 } from './transaction-url-state'
 
@@ -153,6 +154,23 @@ describe('transaction URL state', () => {
             type: 'EXPENSE',
             accountId: 'account-1',
             page: 2,
+        })
+    })
+
+    it('requests monthly overview with normalized filters and no pagination', () => {
+        expect(
+            toTransactionOverviewRequestParams('2026-11', {
+                search: ' market ',
+                type: 'EXPENSE',
+                accountId: ' account-1 ',
+                categoryId: ' category-1 ',
+            }),
+        ).toEqual({
+            month: '2026-11',
+            search: 'market',
+            type: 'EXPENSE',
+            accountId: 'account-1',
+            categoryId: 'category-1',
         })
     })
 

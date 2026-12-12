@@ -81,6 +81,7 @@ const setupTransactionApi = async (
     options: {
         failCreate?: boolean
         failDelete?: boolean
+        failOverviewCount?: number
         deletePending?: Promise<void>
         onDeleteRequest?: () => void
         checkingAccountName?: string
@@ -94,6 +95,7 @@ const setupTransactionApi = async (
     ]
     const transactions = [...initialTransactions]
     let nextId = 1
+    let overviewRequestCount = 0
 
     const getBalance = (account: Account) => {
         let balance = account.currentBalance
@@ -333,6 +335,125 @@ const setupTransactionApi = async (
         })
     })
 
+    await page.route(/\/api\/v1\/transactions\/overview(?:\?.*)?$/, async (route) => {
+        overviewRequestCount += 1
+        if (overviewRequestCount <= (options.failOverviewCount ?? 0)) {
+            return route.fulfill({
+                status: 500,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    error: {
+                        code: 'INTERNAL_ERROR',
+                        message: 'Overview temporarily unavailable',
+                    },
+                }),
+            })
+        }
+
+        const url = new URL(route.request().url())
+        const month = url.searchParams.get('month') ?? '2026-01'
+        const search = url.searchParams.get('search')
+        const type = url.searchParams.get('type')
+        const accountId = url.searchParams.get('accountId')
+        const categoryId = url.searchParams.get('categoryId')
+        const matchingTransactions = transactions.filter(
+            (transaction) =>
+                monthOf(transaction.date) === month &&
+                (!search ||
+                    transaction.merchant?.includes(search) ||
+                    transaction.note?.includes(search)) &&
+                (!type || transaction.type === type) &&
+                (!accountId || transaction.accountId === accountId) &&
+                (!categoryId || transaction.categoryId === categoryId),
+        )
+        const totalsByType = (transactionType: Transaction['type']) =>
+            matchingTransactions
+                .filter((transaction) => transaction.type === transactionType)
+                .reduce((total, transaction) => total + transaction.amount, 0)
+        const incomeTotal = totalsByType('INCOME')
+        const expenseTotal = totalsByType('EXPENSE')
+        const transferTotal = totalsByType('TRANSFER')
+        const [year, monthNumber] = month.split('-').map(Number)
+        const daysInMonth = new Date(Date.UTC(year ?? 2026, monthNumber ?? 1, 0)).getUTCDate()
+        const dailyCashFlow = Array.from({ length: daysInMonth }, (_, index) => {
+            const date = `${month}-${String(index + 1).padStart(2, '0')}`
+            const transactionsForDay = matchingTransactions.filter(
+                (transaction) => transaction.date === date,
+            )
+            const sum = (transactionType: Transaction['type']) =>
+                transactionsForDay
+                    .filter((transaction) => transaction.type === transactionType)
+                    .reduce((total, transaction) => total + transaction.amount, 0)
+            const dailyIncome = sum('INCOME')
+            const dailyExpense = sum('EXPENSE')
+
+            return {
+                date,
+                incomeTotal: dailyIncome,
+                expenseTotal: dailyExpense,
+                transferTotal: sum('TRANSFER'),
+                netTotal: dailyIncome - dailyExpense,
+            }
+        })
+        const expenseCategories = new Map<
+            string | null,
+            { total: number; transactionCount: number }
+        >()
+        for (const transaction of matchingTransactions) {
+            if (transaction.type !== 'EXPENSE') continue
+            const categoryId = transaction.categoryId
+            const current = expenseCategories.get(categoryId) ?? { total: 0, transactionCount: 0 }
+            current.total += transaction.amount
+            current.transactionCount += 1
+            expenseCategories.set(categoryId, current)
+        }
+        const expenseBreakdown = [...expenseCategories.entries()]
+            .sort(
+                ([leftId, left], [rightId, right]) =>
+                    right.total - left.total || (leftId ?? '').localeCompare(rightId ?? ''),
+            )
+            .map(([categoryId, totals]) => {
+                const hasDefaultCategory = categoryId === 'category-uncategorized'
+                return {
+                    categoryId,
+                    name: hasDefaultCategory ? 'Uncategorized' : null,
+                    icon: hasDefaultCategory ? 'coins' : null,
+                    section: hasDefaultCategory
+                        ? { id: 'section-other', name: 'Other', color: 'secondary' }
+                        : null,
+                    total: totals.total,
+                    transactionCount: totals.transactionCount,
+                    percentage: expenseTotal === 0 ? 0 : (totals.total / expenseTotal) * 100,
+                }
+            })
+
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: {
+                    month,
+                    totals: {
+                        incomeTotal,
+                        expenseTotal,
+                        transferTotal,
+                        netTotal: incomeTotal - expenseTotal,
+                        transactionCount: matchingTransactions.length,
+                    },
+                    counts: {
+                        income: matchingTransactions.filter(({ type }) => type === 'INCOME').length,
+                        expense: matchingTransactions.filter(({ type }) => type === 'EXPENSE')
+                            .length,
+                        transfer: matchingTransactions.filter(({ type }) => type === 'TRANSFER')
+                            .length,
+                    },
+                    dailyCashFlow,
+                    expenseBreakdown,
+                },
+            }),
+        })
+    })
+
     return { accounts, transactions }
 }
 
@@ -377,7 +498,8 @@ test('normalizes legacy links and shares month and filter state between Overview
     await expect(page).toHaveURL(
         '/transactions?source=test&month=2026-11&search=coffee&type=EXPENSE',
     )
-    await expect(page.getByRole('heading', { name: 'Transaction insights' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Monthly totals' })).toBeVisible()
+    await expect(page.getByText('No matching transactions')).toBeVisible()
     await expect(page.getByText('0 transactions')).toBeVisible()
 
     await page
@@ -388,6 +510,115 @@ test('normalizes legacy links and shares month and filter state between Overview
         '/transactions/list?source=test&month=2026-11&search=coffee&type=EXPENSE',
     )
     await expect(page.getByText('No transactions found')).toBeVisible()
+})
+
+test('loads filtered Overview aggregates without requesting a transaction list for count', async ({
+    page,
+}) => {
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page, [
+        createTransaction('overview-match', {
+            date: '2026-11-18',
+            merchant: 'market purchase',
+            amount: 75,
+        }),
+        createTransaction('overview-no-match', {
+            date: '2026-11-19',
+            merchant: 'coffee',
+            amount: 20,
+        }),
+    ])
+    await login(page)
+    const overviewRequests: URL[] = []
+    let historyRequestCount = 0
+    page.on('request', (request) => {
+        const url = new URL(request.url())
+        if (request.method() !== 'GET') return
+        if (url.pathname.endsWith('/api/v1/transactions/overview')) overviewRequests.push(url)
+        if (url.pathname.endsWith('/api/v1/transactions')) historyRequestCount += 1
+    })
+
+    await page.goto('/transactions?month=2026-11&type=EXPENSE&accountId=checking&search=market')
+    await expect(page.getByRole('heading', { name: 'Monthly totals' })).toBeVisible()
+    await expect(page.getByText('1 expense transaction')).toBeVisible()
+    await expect(page.getByText('1 transaction')).toBeVisible()
+    expect(overviewRequests).toHaveLength(1)
+    expect(historyRequestCount).toBe(0)
+    expect(overviewRequests[0]?.searchParams.get('month')).toBe('2026-11')
+    expect(overviewRequests[0]?.searchParams.get('type')).toBe('EXPENSE')
+    expect(overviewRequests[0]?.searchParams.get('accountId')).toBe('checking')
+    expect(overviewRequests[0]?.searchParams.get('search')).toBe('market')
+    for (const unsupported of ['page', 'pageSize', 'startDate', 'endDate']) {
+        expect(overviewRequests[0]?.searchParams.has(unsupported)).toBe(false)
+    }
+
+    await page
+        .getByRole('navigation', { name: 'Transactions views' })
+        .getByRole('link', { name: 'History' })
+        .click()
+    await expect(page).toHaveURL(
+        '/transactions/list?month=2026-11&search=market&type=EXPENSE&accountId=checking',
+    )
+    await expect(page.getByText('market purchase')).toBeVisible()
+    await page
+        .getByRole('navigation', { name: 'Transactions views' })
+        .getByRole('link', { name: 'Overview' })
+        .click()
+    await expect(page).toHaveURL(
+        '/transactions?month=2026-11&search=market&type=EXPENSE&accountId=checking',
+    )
+})
+
+test('retries an initial overview error and renders the empty month state', async ({ page }) => {
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page, [], { failOverviewCount: 4 })
+    await login(page)
+    await page.goto('/transactions?month=2026-01')
+
+    const errorAlert = page.getByRole('alert')
+    await expect(errorAlert).toContainText('Could not load transaction overview', {
+        timeout: 15_000,
+    })
+    await expect(errorAlert).toContainText('Overview temporarily unavailable')
+    await errorAlert.getByRole('button', { name: 'Retry' }).click()
+
+    await expect(page.getByText('No transactions this month')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Monthly totals' })).toBeVisible()
+    await expect(page.getByText('0 transactions')).toBeVisible()
+})
+
+test('refreshes Overview after creating a transaction on mobile without horizontal overflow', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.clock.install({ time: new Date(2026, 0, 15, 12) })
+    await mockAuthenticatedSession(page)
+    await setupTransactionApi(page)
+    const overviewRequests: URL[] = []
+    page.on('request', (request) => {
+        const url = new URL(request.url())
+        if (request.method() === 'GET' && url.pathname.endsWith('/api/v1/transactions/overview')) {
+            overviewRequests.push(url)
+        }
+    })
+    await login(page)
+    await page.goto('/transactions?month=2026-01')
+    await expect(page.getByText('No transactions this month')).toBeVisible()
+    await page.getByTestId('primary-action-button').click()
+    const dialog = page.getByRole('dialog', { name: 'New Transaction' })
+    await dialog.getByLabel('Amount').fill('75')
+    await chooseOption(page, 'Account', 'Checking')
+    await dialog.getByLabel('Merchant (optional)').fill('Overview purchase')
+    await dialog.getByRole('button', { name: 'Save' }).click()
+
+    await expect(page.getByText('1 expense transaction')).toBeVisible()
+    await expect(page.getByText('1 transaction')).toBeVisible()
+    await expect.poll(() => overviewRequests.length).toBeGreaterThan(1)
+    const dimensions = await page.evaluate(() => ({
+        clientWidth: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+    }))
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
 })
 
 test('applies transaction filters without changing month or issuing draft requests', async ({

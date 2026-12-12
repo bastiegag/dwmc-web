@@ -103,8 +103,10 @@ not-found page.
 | Last transaction date per month                       | Local-storage UX helper.                                          |
 
 TanStack Query keys include every response-changing filter, including `month`
-and the dashboard summary's `recentLimit`. Mutations invalidate affected query
-families rather than manually refetching. Cross-feature invalidation is
+and the dashboard summary's `recentLimit`. Transactions History and Overview
+use distinct query-key families; Overview keys include the selected month and
+normalized applied filters without pagination. Mutations invalidate affected
+query families rather than manually refetching. Cross-feature invalidation is
 intentional when a transaction affects accounts, budgets, or dashboard data.
 Account create, update, and delete mutations invalidate account queries.
 Account updates also invalidate transaction and Dashboard queries because
@@ -115,6 +117,11 @@ because the backend updates stored balances with each transaction change.
 Delete mutations also invalidate dependent transaction, budget, and dashboard
 queries when the backend reassigns or removes related records. Deleted entity
 detail queries are removed from the cache.
+Transaction mutations invalidate monthly Overview queries. Category updates
+invalidate them when category names/icons change, and section updates
+invalidate them when section names/colors change because Overview returns
+current category and section metadata. Category and section deletions already
+invalidate the transaction query family.
 
 ## Month and navigation rules
 

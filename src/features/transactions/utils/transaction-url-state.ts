@@ -1,4 +1,5 @@
 import type {
+    GetTransactionOverviewParams,
     GetTransactionsParams,
     TransactionFilterValues,
     TransactionType,
@@ -145,6 +146,17 @@ export const toTransactionRequestParams = (
         month,
         ...normalizeTransactionFilterValues(filters),
         page,
+    }
+}
+
+export const toTransactionOverviewRequestParams = (
+    month: string,
+    filters: TransactionFilterValues,
+): GetTransactionOverviewParams => {
+    if (!isValidMonth(month)) throw new RangeError('Invalid transaction month.')
+    return {
+        month,
+        ...normalizeTransactionFilterValues(filters),
     }
 }
 

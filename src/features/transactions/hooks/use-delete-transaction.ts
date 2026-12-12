@@ -15,6 +15,7 @@ export const useDeleteTransaction = () => {
         onSuccess: async (_data, id) => {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: transactionQueryKeys.overviews() }),
                 queryClient.invalidateQueries({ queryKey: accountQueryKeys.all }),
                 queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),

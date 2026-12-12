@@ -28,6 +28,9 @@ describe('useUpdateTransaction', () => {
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: transactionQueryKeys.overviews(),
+            })
+            expect(invalidateSpy).toHaveBeenCalledWith({
                 queryKey: transactionQueryKeys.detail('tx-1'),
             })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })

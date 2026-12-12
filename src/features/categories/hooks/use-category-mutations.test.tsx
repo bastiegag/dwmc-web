@@ -69,6 +69,9 @@ describe('category and section mutations', () => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: categoryQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: transactionQueryKeys.overviews(),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })
@@ -119,6 +122,9 @@ describe('category and section mutations', () => {
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: categoryQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sectionQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: transactionQueryKeys.overviews(),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })

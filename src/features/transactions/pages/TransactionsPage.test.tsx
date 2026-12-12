@@ -14,11 +14,15 @@ import { TransactionsLayout } from '@/features/transactions/layouts/Transactions
 import { TransactionsOverviewPage } from '@/features/transactions/pages/TransactionsOverviewPage'
 import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage'
 
+import { formatCurrency } from '@/lib/format-currency'
 import { formatLocalDate } from '@/shared/date'
 import { PrimaryActionButton } from '@/shared/primary-action'
-import { createTransaction } from '@/test/fixtures/domain'
+import { createTransaction, createTransactionOverview } from '@/test/fixtures/domain'
 import { server } from '@/test/mocks/server'
-import { render, screen } from '@/test/utils/render'
+import { render, screen, within } from '@/test/utils/render'
+
+const normalizeCurrency = (value: string) => value.replace(/\u00a0/g, ' ')
+const getOverviewTotals = () => within(screen.getByLabelText('Monthly financial totals'))
 
 const LocationProbe = () => {
     const location = useLocation()
@@ -38,6 +42,45 @@ const RefreshTransactions = () => {
             Refresh transactions
         </button>
     )
+}
+
+const RefreshOverview = () => {
+    const queryClient = useQueryClient()
+
+    return (
+        <button
+            type="button"
+            onClick={() =>
+                void queryClient.invalidateQueries({ queryKey: transactionQueryKeys.overviews() })
+            }
+        >
+            Refresh overview
+        </button>
+    )
+}
+
+const createEmptyOverview = (month: string) => {
+    const [year, monthNumber] = month.split('-').map(Number)
+    const daysInMonth = new Date(Date.UTC(year ?? 2026, monthNumber ?? 1, 0)).getUTCDate()
+    return createTransactionOverview({
+        month,
+        totals: {
+            incomeTotal: 0,
+            expenseTotal: 0,
+            transferTotal: 0,
+            netTotal: 0,
+            transactionCount: 0,
+        },
+        counts: { income: 0, expense: 0, transfer: 0 },
+        dailyCashFlow: Array.from({ length: daysInMonth }, (_, index) => ({
+            date: `${month}-${String(index + 1).padStart(2, '0')}`,
+            incomeTotal: 0,
+            expenseTotal: 0,
+            transferTotal: 0,
+            netTotal: 0,
+        })),
+        expenseBreakdown: [],
+    })
 }
 
 const renderTransactionsPage = (children: ReactNode = null, initialEntry = '/transactions/list') =>
@@ -112,7 +155,7 @@ describe('TransactionsPage', () => {
         expect(await screen.findByText('Transactions unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load transactions')
         expect(screen.queryByText('No transactions found')).not.toBeInTheDocument()
-        await user.click(screen.getByRole('button', { name: 'Retry' }))
+        await user.click(screen.getByRole('button', { name: /^Retry$/ }))
 
         expect(await screen.findByText('No transactions found')).toBeInTheDocument()
         expect(requestCount).toBe(2)
@@ -439,5 +482,168 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByTestId('primary-action-button'))
 
         expect(screen.getByLabelText(/Date/)).toHaveTextContent('May 1')
+    })
+
+    it('uses one overview request for page data and count, with only normalized supported filters', async () => {
+        const overviewRequests: URL[] = []
+        let historyRequestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions/overview', ({ request }) => {
+                const url = new URL(request.url)
+                overviewRequests.push(url)
+                return HttpResponse.json({
+                    data: createTransactionOverview({ month: url.searchParams.get('month') ?? '' }),
+                })
+            }),
+            http.get('http://localhost:8787/transactions', () => {
+                historyRequestCount += 1
+                return HttpResponse.json({
+                    data: [],
+                    meta: { page: 1, pageSize: 25, total: 0, totalPages: 0 },
+                })
+            }),
+        )
+
+        renderTransactionsPage(
+            null,
+            '/transactions?month=2026-11&type=EXPENSE&accountId=%20account-1%20&search=%20market%20',
+        )
+
+        expect(await screen.findByRole('heading', { name: 'Monthly totals' })).toBeInTheDocument()
+        expect(screen.getByText('3 transactions')).toBeInTheDocument()
+        expect(
+            getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
+        ).toBeInTheDocument()
+        expect(overviewRequests).toHaveLength(1)
+        expect(historyRequestCount).toBe(0)
+        expect(overviewRequests[0]?.searchParams.get('month')).toBe('2026-11')
+        expect(overviewRequests[0]?.searchParams.get('type')).toBe('EXPENSE')
+        expect(overviewRequests[0]?.searchParams.get('accountId')).toBe('account-1')
+        expect(overviewRequests[0]?.searchParams.get('search')).toBe('market')
+        for (const unsupported of ['page', 'pageSize', 'startDate', 'endDate']) {
+            expect(overviewRequests[0]?.searchParams.has(unsupported)).toBe(false)
+        }
+
+        const historyLink = screen.getByRole('link', { name: 'View transaction history' })
+        const historyUrl = new URL(historyLink.getAttribute('href') ?? '', 'http://localhost')
+        expect(historyUrl.pathname).toBe('/transactions/list')
+        expect(historyUrl.searchParams.get('month')).toBe('2026-11')
+        expect(historyUrl.searchParams.get('type')).toBe('EXPENSE')
+        expect(historyUrl.searchParams.get('accountId')).toBe('account-1')
+        expect(historyUrl.searchParams.get('search')).toBe('market')
+    })
+
+    it('does not show the old month data while a newly selected month is loading', async () => {
+        const user = userEvent.setup()
+        let enterNextMonth!: () => void
+        let releaseNextMonth!: () => void
+        const nextMonthEntered = new Promise<void>((resolve) => {
+            enterNextMonth = resolve
+        })
+        const nextMonthPending = new Promise<void>((resolve) => {
+            releaseNextMonth = resolve
+        })
+        server.use(
+            http.get('http://localhost:8787/transactions/overview', async ({ request }) => {
+                const month = new URL(request.url).searchParams.get('month') ?? '2026-11'
+                if (month === '2026-12') {
+                    enterNextMonth()
+                    await nextMonthPending
+                    return HttpResponse.json({ data: createEmptyOverview(month) })
+                }
+                return HttpResponse.json({ data: createTransactionOverview({ month }) })
+            }),
+        )
+
+        renderTransactionsPage(null, '/transactions?month=2026-11')
+        await screen.findByLabelText('Monthly financial totals')
+        expect(
+            getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
+        ).toBeInTheDocument()
+
+        try {
+            await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+            await nextMonthEntered
+            expect(screen.getByText('Loading monthly overview')).toBeInTheDocument()
+            expect(screen.queryByLabelText('Monthly financial totals')).not.toBeInTheDocument()
+            expect(screen.getByTestId('location-probe')).toHaveTextContent('month=2026-12')
+        } finally {
+            releaseNextMonth()
+        }
+
+        expect(await screen.findByText('No transactions this month')).toBeInTheDocument()
+    })
+
+    it('retries an initial overview error and shows valid empty results', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions/overview', () => {
+                requestCount += 1
+                if (requestCount === 1) {
+                    return HttpResponse.json(
+                        { error: { code: 'INTERNAL_ERROR', message: 'Overview unavailable' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({ data: createEmptyOverview('2026-11') })
+            }),
+        )
+
+        renderTransactionsPage(null, '/transactions?month=2026-11&type=EXPENSE')
+        expect(await screen.findByText('Overview unavailable')).toBeInTheDocument()
+        expect(screen.getByRole('alert')).toHaveTextContent('Could not load transaction overview')
+        await user.click(screen.getByRole('button', { name: 'Retry' }))
+
+        expect(await screen.findByText('No matching transactions')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Monthly totals' })).toBeInTheDocument()
+        expect(
+            getOverviewTotals()
+                .getByText('Income')
+                .parentElement?.textContent?.replace(/\u00a0/g, ' '),
+        ).toContain(normalizeCurrency(formatCurrency(0)))
+        expect(requestCount).toBe(2)
+    })
+
+    it('preserves same-selection overview data and offers a retry after background failure', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions/overview', ({ request }) => {
+                requestCount += 1
+                if (requestCount === 2) {
+                    return HttpResponse.json(
+                        { error: { code: 'INTERNAL_ERROR', message: 'Overview refresh failed' } },
+                        { status: 500 },
+                    )
+                }
+                return HttpResponse.json({
+                    data: createTransactionOverview({
+                        month: new URL(request.url).searchParams.get('month') ?? '2026-11',
+                    }),
+                })
+            }),
+        )
+
+        renderTransactionsPage(<RefreshOverview />, '/transactions?month=2026-11')
+        await screen.findByLabelText('Monthly financial totals')
+        expect(
+            getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
+        ).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Refresh overview' }))
+
+        expect(await screen.findAllByText('Overview refresh failed')).toHaveLength(2)
+        expect(
+            getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
+        ).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: /^Retry$/ }))
+
+        await waitFor(() => {
+            expect(requestCount).toBe(3)
+            expect(screen.queryByText('Overview refresh failed')).not.toBeInTheDocument()
+        })
+        expect(
+            getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
+        ).toBeInTheDocument()
     })
 })

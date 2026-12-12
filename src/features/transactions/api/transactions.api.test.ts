@@ -7,6 +7,7 @@ import {
     createTransaction,
     deleteTransaction,
     getTransaction,
+    getTransactionOverview,
     getTransactions,
     updateTransaction,
 } from './transactions.api'
@@ -53,6 +54,50 @@ describe('transactions API', () => {
 
         expect(apiClient).toHaveBeenNthCalledWith(1, '/transactions')
         expect(apiClient).toHaveBeenNthCalledWith(2, '/transactions')
+    })
+
+    it('serializes only overview filters and unwraps the data envelope', async () => {
+        const overview = {
+            month: '2026-12',
+            totals: {
+                incomeTotal: 42.5,
+                expenseTotal: 21.25,
+                transferTotal: 5,
+                netTotal: 21.25,
+                transactionCount: 3,
+            },
+            counts: { income: 1, expense: 1, transfer: 1 },
+            dailyCashFlow: [],
+            expenseBreakdown: [],
+        }
+        vi.mocked(apiClient).mockResolvedValue({ data: overview })
+
+        await expect(
+            getTransactionOverview({
+                month: '2026-12',
+                type: 'EXPENSE',
+                accountId: ' account-1 ',
+                categoryId: '  ',
+                search: ' market ',
+            }),
+        ).resolves.toEqual(overview)
+
+        expect(apiClient).toHaveBeenCalledWith(
+            '/transactions/overview?month=2026-12&type=EXPENSE&accountId=account-1&search=market',
+        )
+    })
+
+    it('omits empty optional overview filters', async () => {
+        vi.mocked(apiClient).mockResolvedValue({ data: { month: '2026-12' } })
+
+        await getTransactionOverview({
+            month: '2026-12',
+            accountId: ' ',
+            categoryId: '',
+            search: ' \t ',
+        })
+
+        expect(apiClient).toHaveBeenCalledWith('/transactions/overview?month=2026-12')
     })
 
     it('unwraps single transaction responses and sends CRUD requests', async () => {

@@ -1,7 +1,9 @@
 import type {
     CreateTransactionPayload,
+    GetTransactionOverviewParams,
     GetTransactionsParams,
     Transaction,
+    TransactionOverview,
     TransactionsMeta,
     UpdateTransactionPayload,
 } from '@/features/transactions/types/transaction.types'
@@ -33,6 +35,25 @@ export const getTransactions = async (
         `/transactions${buildQuery(params)}`,
     )
     return response
+}
+
+const buildOverviewQuery = (params: GetTransactionOverviewParams) => {
+    const query = new URLSearchParams()
+    query.set('month', params.month)
+    if (params.type) query.set('type', params.type)
+    if (params.accountId?.trim()) query.set('accountId', params.accountId.trim())
+    if (params.categoryId?.trim()) query.set('categoryId', params.categoryId.trim())
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    return query.toString()
+}
+
+export const getTransactionOverview = async (
+    params: GetTransactionOverviewParams,
+): Promise<TransactionOverview> => {
+    const response = await apiClient<{ data: TransactionOverview }>(
+        `/transactions/overview?${buildOverviewQuery(params)}`,
+    )
+    return response.data
 }
 
 export const getTransaction = async (id: string): Promise<Transaction> => {

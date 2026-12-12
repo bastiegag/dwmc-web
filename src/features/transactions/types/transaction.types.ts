@@ -62,6 +62,58 @@ export type GetTransactionsParams = {
     pageSize?: number
 }
 
+export type GetTransactionOverviewParams = {
+    month: string
+    type?: TransactionType
+    accountId?: string
+    categoryId?: string
+    search?: string
+}
+
+export type TransactionOverviewTotals = {
+    incomeTotal: number
+    expenseTotal: number
+    transferTotal: number
+    netTotal: number
+    transactionCount: number
+}
+
+export type TransactionOverviewCounts = {
+    income: number
+    expense: number
+    transfer: number
+}
+
+export type TransactionOverviewDailyCashFlow = {
+    date: string
+    incomeTotal: number
+    expenseTotal: number
+    transferTotal: number
+    netTotal: number
+}
+
+export type TransactionOverviewExpenseBreakdown = {
+    categoryId: string | null
+    name: string | null
+    icon: string | null
+    section: {
+        id: string
+        name: string
+        color: string
+    } | null
+    total: number
+    transactionCount: number
+    percentage: number
+}
+
+export type TransactionOverview = {
+    month: string
+    totals: TransactionOverviewTotals
+    counts: TransactionOverviewCounts
+    dailyCashFlow: TransactionOverviewDailyCashFlow[]
+    expenseBreakdown: TransactionOverviewExpenseBreakdown[]
+}
+
 export type CreateTransactionPayload =
     | {
           type: 'INCOME'

@@ -41,7 +41,7 @@ hash so the browser lifecycle remains deterministic.
 
 ## What to Test
 
-Unit-test pure month/date utilities, formatters, storage helpers, schemas, and transformations. Component and integration tests should cover forms, loading/error/empty states, navigation, dialog flows, query behavior, contextual actions, and API-error presentation. End-to-end tests should cover important authenticated workflows such as sign-in, transaction and budget entry, month navigation, responsive navigation, and the contextual action.
+Unit-test pure month/date utilities, formatters, storage helpers, schemas, and transformations. Component and integration tests should cover forms, loading/error/empty states, navigation, dialog flows, query behavior, contextual actions, and API-error presentation. End-to-end tests should cover important authenticated workflows such as sign-in, transaction and budget entry, month navigation, responsive navigation, and the contextual action. Transactions Overview browser coverage should exercise aggregate rendering, filter-preserving History navigation, retry behavior, mutation refresh, and mobile overflow.
 Date-only values use the shared local-calendar helpers in `src/shared/date`; test local date formatting, month boundaries, and remembered transaction dates without parsing `YYYY-MM-DD` strings as UTC timestamps.
 Dashboard tests should verify that the current local month drives summary data regardless of URL month parameters, that obsolete Dashboard month parameters are removed without dropping unrelated parameters, and that month rollover updates without polling.
 
@@ -54,6 +54,14 @@ Transaction form tests should cover deleted account relations in historical
 transactions, including transfers with one or both account relations missing.
 The form should retain unchanged missing relations during edits without
 requiring users to select a replacement.
+
+Transactions Overview tests should verify its strict aggregate API request,
+normalized month/filter query keys, backend totals and type counts, date-only
+daily chart/table values, nullable category metadata, zero and filtered-empty
+states, and initial versus background request failures. Verify that Overview
+reports its count from the aggregate response without issuing a History list
+query, and that transaction/category/section mutations invalidate Overview
+queries where their data or metadata can change.
 
 Account form tests should cover positive, negative, and zero current balances;
 metadata-only edits that omit the balance; optional positive goals on any

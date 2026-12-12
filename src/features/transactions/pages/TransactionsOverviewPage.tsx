@@ -1,59 +1,127 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
-import { useTransactions } from '@/features/transactions/hooks'
+import { Activity } from 'lucide-react'
+
+import { QueryState } from '@/components/feedback'
+import { Alert, EmptyState } from '@/components/ui'
+
+import { TransactionActivityCounts } from '@/features/transactions/components/TransactionActivityCounts'
+import { TransactionCashFlowChart } from '@/features/transactions/components/TransactionCashFlowChart'
+import { TransactionExpenseBreakdown } from '@/features/transactions/components/TransactionExpenseBreakdown'
+import { TransactionOverviewTotals } from '@/features/transactions/components/TransactionOverviewTotals'
+import { useTransactionOverview } from '@/features/transactions/hooks'
 import { useTransactionsLayoutContext } from '@/features/transactions/layouts/transactions-layout-context'
-import { toTransactionRequestParams } from '@/features/transactions/utils/transaction-url-state'
+import {
+    getActiveTransactionFilterCount,
+    toTransactionOverviewRequestParams,
+} from '@/features/transactions/utils/transaction-url-state'
+
+import { getErrorMessage } from '@/shared/errors'
 
 export const TransactionsOverviewPage = () => {
     const { month, filters, selectionKey, transactionSearch, reportCount } =
         useTransactionsLayoutContext()
     const params = useMemo(
-        () => ({
-            ...toTransactionRequestParams(month, filters, 1),
-            pageSize: 1,
-        }),
+        () => toTransactionOverviewRequestParams(month, filters),
         [month, filters],
     )
-    const transactionsQuery = useTransactions(params)
-    const refetchTransactions = transactionsQuery.refetch
-    const retry = useCallback(() => void refetchTransactions(), [refetchTransactions])
-    const total = transactionsQuery.data?.meta?.total
+    const overviewQuery = useTransactionOverview(params)
+    const refetchOverview = overviewQuery.refetch
+    const retry = useCallback(() => void refetchOverview(), [refetchOverview])
+    const overview = overviewQuery.data
+    const total = overview?.totals.transactionCount
+    const activeFilterCount = getActiveTransactionFilterCount(filters)
 
     useEffect(() => {
         reportCount(selectionKey, {
             total: typeof total === 'number' ? total : undefined,
-            isLoading: transactionsQuery.isLoading || transactionsQuery.isFetching,
+            isLoading: overviewQuery.isLoading || overviewQuery.isFetching,
             isError:
-                transactionsQuery.isError ||
-                (transactionsQuery.data !== undefined && typeof total !== 'number'),
+                overviewQuery.isError ||
+                (overviewQuery.data !== undefined && typeof total !== 'number'),
             retry,
         })
     }, [
         selectionKey,
         reportCount,
         total,
-        transactionsQuery.isLoading,
-        transactionsQuery.isFetching,
-        transactionsQuery.isError,
-        transactionsQuery.data,
+        overviewQuery.isLoading,
+        overviewQuery.isFetching,
+        overviewQuery.isError,
+        overviewQuery.data,
         retry,
     ])
 
     return (
-        <section className="space-y-3" aria-labelledby="transactions-overview-heading">
-            <h2 id="transactions-overview-heading" className="text-lg font-semibold">
-                Transaction insights
+        <section className="space-y-6" aria-labelledby="transactions-overview-heading">
+            <h2 id="transactions-overview-heading" className="sr-only">
+                Monthly transaction overview
             </h2>
-            <p className="max-w-prose text-sm text-muted-foreground">
-                Transaction insights and visualizations will be added here.
-            </p>
-            <Link
-                to={{ pathname: '/transactions/list', search: transactionSearch }}
-                className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-                Browse transaction history
-            </Link>
+
+            {overviewQuery.isError && overview ? (
+                <Alert
+                    variant="warning"
+                    title="Overview refresh failed"
+                    description={
+                        getErrorMessage(overviewQuery.error, '') ||
+                        'Your displayed data may be out of date. Please try again.'
+                    }
+                    action={{
+                        label: 'Retry',
+                        disabled: overviewQuery.isFetching,
+                        onClick: retry,
+                    }}
+                    className="mb-0"
+                />
+            ) : null}
+
+            <QueryState
+                isLoading={overviewQuery.isLoading && !overview}
+                isError={overviewQuery.isError && !overview}
+                loadingLabel="Loading monthly overview"
+                errorTitle="Could not load transaction overview"
+                errorMessage={getErrorMessage(overviewQuery.error, '')}
+                fallbackErrorMessage="Please refresh and try again in a moment."
+                onRetry={retry}
+            />
+
+            {overview ? (
+                <div className="space-y-6">
+                    {overview.totals.transactionCount === 0 ? (
+                        <EmptyState
+                            icon={Activity}
+                            title={
+                                activeFilterCount > 0
+                                    ? 'No matching transactions'
+                                    : 'No transactions this month'
+                            }
+                            description={
+                                activeFilterCount > 0
+                                    ? 'Try adjusting the applied filters to see other activity.'
+                                    : 'Add a transaction to see monthly cash flow and spending.'
+                            }
+                            className="py-6"
+                        />
+                    ) : null}
+
+                    <TransactionOverviewTotals totals={overview.totals} />
+                    <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+                        <TransactionCashFlowChart dailyCashFlow={overview.dailyCashFlow} />
+                        <TransactionExpenseBreakdown items={overview.expenseBreakdown} />
+                    </div>
+                    <TransactionActivityCounts counts={overview.counts} />
+
+                    <div className="flex justify-start">
+                        <Link
+                            to={{ pathname: '/transactions/list', search: transactionSearch }}
+                            className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        >
+                            View transaction history
+                        </Link>
+                    </div>
+                </div>
+            ) : null}
         </section>
     )
 }

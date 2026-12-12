@@ -90,6 +90,24 @@ query parameters remain available to API clients. The client does not send
 `month` alongside date bounds. The dashboard summary request currently includes
 `recentLimit: 5` from the page.
 
+The Transactions Overview page uses
+`GET /api/v1/transactions/overview?month=YYYY-MM` through its dedicated
+`getTransactionOverview` API function and query hook. Its strict request accepts
+`month` (required), and optional `type`, `accountId`, `categoryId`, and `search`.
+It does not accept pagination or date-bound parameters. The API response is
+unwrapped from `{ "data": ... }` and contains backend-calculated monthly totals,
+per-type counts, one UTC date-only row for every day, and expense groups with
+current category and section metadata. `accountId` matches only
+`Transaction.accountId`, including the existing Transaction History semantics;
+it does not match transfer source or destination account fields.
+
+Overview query keys include the selected month and normalized applied filters
+and are separate from History list keys. Transaction create, edit, and delete
+invalidate overview queries. Category name/icon changes and section name/color
+changes also invalidate them because the expense groups include current
+metadata. See [the backend API contract](../../dwmc-api/docs/api.md#monthly-transaction-overview)
+for the response fields, calculations, empty behavior, and error responses.
+
 Section, category, and budget section list clients consume the backend cursor contract internally and fetch all pages for selector-facing data. Budget section queries are scoped to the selected `month=YYYY-MM`. Budget creation and edits send `budgetSectionId`; budget updates do not send a month. Lists include all remaining records. Deletion permanently removes records; there is no restore flow.
 
 Current invalidation behavior is documented in [architecture](architecture.md). Mutation hooks invalidate the known dependent query families, including cross-feature views such as budgets and the dashboard when transactions change.

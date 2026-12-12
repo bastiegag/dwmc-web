@@ -16,6 +16,7 @@ export const useUpdateTransaction = () => {
             updateTransaction(id, input),
         onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: transactionQueryKeys.overviews() })
             queryClient.invalidateQueries({ queryKey: transactionQueryKeys.detail(variables.id) })
             queryClient.invalidateQueries({ queryKey: accountQueryKeys.all })
             queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() })

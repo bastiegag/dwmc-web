@@ -15,6 +15,7 @@ export const useCreateTransaction = () => {
         mutationFn: (input: CreateTransactionPayload) => createTransaction(input),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: transactionQueryKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: transactionQueryKeys.overviews() })
             queryClient.invalidateQueries({ queryKey: accountQueryKeys.all })
             queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() })

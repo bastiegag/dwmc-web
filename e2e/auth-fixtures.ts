@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
+import type { TransactionOverview } from '../src/features/transactions/types/transaction.types'
 
 export const MOCK_ACCESS_TOKEN =
     'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtb2NrLXVzZXItaWQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoyMDAwMDAwMDAwfQ.'
@@ -36,6 +37,34 @@ const MOCK_SUMMARY: MonthlySummary = {
     topIncomeCategories: [],
     accountBreakdown: [],
     recentTransactions: [],
+}
+
+const createEmptyTransactionOverview = (month: string): TransactionOverview => {
+    const [year, monthNumber] = month.split('-').map(Number)
+    const daysInMonth = new Date(Date.UTC(year ?? 2026, monthNumber ?? 1, 0)).getUTCDate()
+
+    return {
+        month,
+        totals: {
+            incomeTotal: 0,
+            expenseTotal: 0,
+            transferTotal: 0,
+            netTotal: 0,
+            transactionCount: 0,
+        },
+        counts: { income: 0, expense: 0, transfer: 0 },
+        dailyCashFlow: Array.from({ length: daysInMonth }, (_, index) => {
+            const date = `${month}-${String(index + 1).padStart(2, '0')}`
+            return {
+                date,
+                incomeTotal: 0,
+                expenseTotal: 0,
+                transferTotal: 0,
+                netTotal: 0,
+            }
+        }),
+        expenseBreakdown: [],
+    }
 }
 
 type MockBudgetData = {
@@ -99,6 +128,14 @@ export const mockAuthenticatedSession = async (
             body: JSON.stringify({ data: summary }),
         }),
     )
+    await page.route(/\/api\/v1\/transactions\/overview(?:\?.*)?$/, (route) => {
+        const month = new URL(route.request().url()).searchParams.get('month') ?? '2026-01'
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: createEmptyTransactionOverview(month) }),
+        })
+    })
     await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
         route.fulfill({
             status: 200,
